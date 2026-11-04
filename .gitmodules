@@ -1,0 +1,15 @@
+[submodule "packages/build"]
+	path = packages/build
+	url = git@github.com:UiloOrg/cli-build.git
+[submodule "packages/create"]
+	path = packages/create
+	url = git@github.com:UiloOrg/cli-create.git
+[submodule "packages/dev"]
+	path = packages/dev
+	url = git@github.com:UiloOrg/cli-dev.git
+[submodule "packages/publish"]
+	path = packages/publish
+	url = git@github.com:UiloOrg/cli-publish.git
+[submodule "packages/validate"]
+	path = packages/validate
+	url = git@github.com:UiloOrg/cli-validate.git
