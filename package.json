@@ -1,0 +1,29 @@
+{
+  "name": "@uilo/cli",
+  "version": "0.1.0",
+  "description": "Uilo 子应用工具链聚合入口",
+  "type": "module",
+  "bin": {
+    "uilo": "./dist/index.js"
+  },
+  "main": "./dist/index.js",
+  "scripts": {
+    "build": "tsup src/index.ts --format esm --clean",
+    "typecheck": "tsc --noEmit",
+    "lint": "tsc --noEmit",
+    "test": "vitest run --passWithNoTests"
+  },
+  "dependencies": {
+    "@uilo/cli-build": "workspace:*",
+    "@uilo/cli-create": "workspace:*",
+    "@uilo/cli-dev": "workspace:*",
+    "@uilo/cli-publish": "workspace:*",
+    "@uilo/cli-validate": "workspace:*",
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "tsup": "^8.3.5",
+    "typescript": "^5.7.2",
+    "vitest": "^2.1.8"
+  }
+}
