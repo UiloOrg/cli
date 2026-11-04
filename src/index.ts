@@ -1,9 +1,9 @@
-import { Command } from 'commander';
 import { buildApp } from '@uilo/cli-build';
 import { createApp } from '@uilo/cli-create';
 import { runDev } from '@uilo/cli-dev';
 import { publishApp } from '@uilo/cli-publish';
 import { validateApp } from '@uilo/cli-validate';
+import { Command } from 'commander';
 
 const program = new Command();
 
