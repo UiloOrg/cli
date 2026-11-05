@@ -1,15 +1,20 @@
 [submodule "packages/build"]
 	path = packages/build
 	url = git@github.com:UiloOrg/cli-build.git
+	branch = main
 [submodule "packages/create"]
 	path = packages/create
 	url = git@github.com:UiloOrg/cli-create.git
+	branch = main
 [submodule "packages/dev"]
 	path = packages/dev
 	url = git@github.com:UiloOrg/cli-dev.git
+	branch = main
 [submodule "packages/publish"]
 	path = packages/publish
 	url = git@github.com:UiloOrg/cli-publish.git
+	branch = main
 [submodule "packages/validate"]
 	path = packages/validate
 	url = git@github.com:UiloOrg/cli-validate.git
+	branch = main
