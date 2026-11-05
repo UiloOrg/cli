@@ -1,3 +1,5 @@
+import { createRequire } from 'node:module';
+
 import { buildApp } from '@uilo/cli-build';
 import { createApp } from '@uilo/cli-create';
 import { runDev } from '@uilo/cli-dev';
@@ -5,9 +7,17 @@ import { publishApp } from '@uilo/cli-publish';
 import { validateApp } from '@uilo/cli-validate';
 import { Command } from 'commander';
 
+const pkg = createRequire(import.meta.url)('../package.json') as {
+  description?: string;
+  version: string;
+};
+
 const program = new Command();
 
-program.name('uilo').description('Uilo 子应用工具链').version('0.1.0');
+program
+  .name('uilo')
+  .description(pkg.description ?? 'Uilo 子应用工具链')
+  .version(pkg.version);
 
 program
   .command('create <name>')
