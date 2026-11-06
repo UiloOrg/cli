@@ -18,3 +18,7 @@
 	path = packages/validate
 	url = git@github.com:UiloOrg/cli-validate.git
 	branch = main
+[submodule "docs/uilo-rules"]
+	path = docs/uilo-rules
+	url = git@github.com:UiloOrg/agent-rules.git
+	branch = main
