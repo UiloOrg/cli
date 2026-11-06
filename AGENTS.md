@@ -1,7 +1,7 @@
 # @uilo/cli — 子项目规则
 
-> 规则源：`docs/uilo-rules/`（submodule）。首次 clone 后执行 `git submodule update --init`。
-> 本文件只写子仓特有内容；通用规则以规则源为准，不在此复制。
+> 共享规则：`docs/agents/`（由根仓生成，勿手改）；独立规则：`docs/agents.local/`。
+> 本文件写子仓定位、命令与独立规则；共享规则按需生成。
 
 ## 定位
 
@@ -19,10 +19,10 @@ pnpm lint
 
 ## 改动面 → 先读
 
-- `docs/uilo-rules/docs/agents/架构与仓库.md`
-- `docs/uilo-rules/docs/agents/发布与更新.md`
-- `docs/uilo-rules/docs/agents/版本与兼容.md`
-- `docs/uilo-rules/docs/agents/测试框架.md`
+- `docs/agents/架构与仓库.md`
+- `docs/agents/发布与更新.md`
+- `docs/agents/版本与兼容.md`
+- `docs/agents/测试框架.md`
 
 ## 红线
 
@@ -32,5 +32,5 @@ pnpm lint
 
 ## 独立开发
 
-- 先 `git submodule update --init`；规则在 `docs/uilo-rules/`。
+- 共享规则已随仓生成在 `docs/agents/`；独立规则写 `docs/agents.local/`。
 - 内部包依赖走私有 registry（M1 内部包分发后可用）；在此之前请在根 workspace 内开发。
