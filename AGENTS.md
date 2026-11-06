@@ -10,10 +10,10 @@
 
 ## 强制读取
 
-- `docs/agents/架构与仓库.md`
-- `docs/agents/发布与更新.md`
-- `docs/agents/版本与兼容.md`
-- `docs/agents/测试框架.md`
+- `docs/agents/core/架构与仓库.md`
+- `docs/agents/release/发布与更新.md`
+- `docs/agents/core/版本与兼容.md`
+- `docs/agents/testing/测试框架.md`
 
 ## 强制红线
 
