@@ -14,21 +14,24 @@
     "test": "vitest run --passWithNoTests",
     "lint:fix": "eslint . --fix",
     "format": "prettier --write .",
-    "prepare": "simple-git-hooks"
+    "prepare": "simple-git-hooks",
+    "format:check": "prettier --check .",
+    "ci": "node scripts/ci.mjs",
+    "test:rules": "node scripts/rules-check.mjs"
   },
   "dependencies": {
-    "@uilo/cli-build": "workspace:*",
-    "@uilo/cli-create": "workspace:*",
-    "@uilo/cli-dev": "workspace:*",
-    "@uilo/cli-publish": "workspace:*",
-    "@uilo/cli-validate": "workspace:*",
+    "@uilo/cli-build": "^0.1.0",
+    "@uilo/cli-create": "^0.1.0",
+    "@uilo/cli-dev": "^0.1.0",
+    "@uilo/cli-publish": "^0.1.0",
+    "@uilo/cli-validate": "^0.1.0",
     "commander": "^12.1.0"
   },
   "devDependencies": {
     "tsup": "^8.3.5",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8",
-    "@uilo/lint-config": "workspace:*",
+    "@uilo/lint-config": "^0.1.0",
     "eslint": "^9.17.0",
     "lint-staged": "^15.2.11",
     "prettier": "^3.4.2",
@@ -39,5 +42,7 @@
   },
   "engines": {
     "node": ">=24"
-  }
+  },
+  "packageManager": "pnpm@9.15.0",
+  "prettier": "@uilo/lint-config/prettier"
 }
