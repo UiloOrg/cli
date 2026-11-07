@@ -18,18 +18,6 @@
 	path = packages/validate
 	url = git@github.com:UiloOrg/cli-validate.git
 	branch = main
-[submodule "docs/agents/core"]
-	path = docs/agents/core
-	url = git@github.com:UiloOrg/agent-rules-core.git
-	branch = main
-[submodule "docs/agents/testing"]
-	path = docs/agents/testing
-	url = git@github.com:UiloOrg/agent-rules-testing.git
-	branch = main
-[submodule "docs/agents/release"]
-	path = docs/agents/release
-	url = git@github.com:UiloOrg/agent-rules-release.git
-	branch = main
 [submodule "packages/config"]
 	path = packages/config
 	url = git@github.com:UiloOrg/cli-config.git
