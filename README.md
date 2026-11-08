@@ -2,6 +2,18 @@
 
 > Uilo 子应用工具链聚合入口
 
+## 安装
+
+```bash
+pnpm add -D @uilo/cli
+```
+
+## 使用
+
+```bash
+pnpm exec uilo --help
+```
+
 ## 用途
 
 工具链聚合仓：汇总 create/dev/build/validate/publish。
