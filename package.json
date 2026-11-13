@@ -56,5 +56,8 @@
   "publishConfig": {
     "registry": "http://localhost:4873",
     "access": "restricted"
-  }
+  },
+  "files": [
+    "dist"
+  ]
 }
