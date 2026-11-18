@@ -27,3 +27,9 @@
 [submodule "packages/rules"]
 	path = packages/rules
 	url = git@github.com:UiloOrg/cli-rules.git
+[submodule "packages/test-utils"]
+	path = packages/test-utils
+	url = git@github.com:UiloOrg/test-utils.git
+[submodule "packages/lint-config"]
+	path = packages/lint-config
+	url = git@github.com:UiloOrg/lint-config.git
