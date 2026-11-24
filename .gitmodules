@@ -33,3 +33,6 @@
 [submodule "packages/lint-config"]
 	path = packages/lint-config
 	url = git@github.com:UiloOrg/lint-config.git
+[submodule "packages/skeleton"]
+	path = packages/skeleton
+	url = git@github.com:UiloOrg/cli-skeleton.git
