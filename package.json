@@ -17,7 +17,7 @@
     "prepare": "simple-git-hooks",
     "format:check": "prettier --check .",
     "ci": "uilo-ci",
-    "test:rules": "uilo-rules check"
+    "test:rules": "uilo-rules validate && uilo-rules check-rules && uilo-rules index --check && uilo-rules check"
   },
   "dependencies": {
     "@uilo/cli-build": "^0.1.0",
@@ -54,7 +54,6 @@
     "url": "https://github.com/UiloOrg/cli.git"
   },
   "publishConfig": {
-    "registry": "http://localhost:4873",
     "access": "restricted"
   },
   "files": [
