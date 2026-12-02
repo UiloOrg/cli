@@ -15,10 +15,10 @@
 - `docs/agents/release/发布与更新.md`
 - `docs/agents/core/版本与兼容.md`
 - `docs/agents/testing/测试框架.md`
+- 父仓批量操作子仓：见根仓 `docs/agents/workspace` 规则子仓（无依赖与共享资源冲突时用子代理并发，否则串行）。
 
 ## 强制红线
 
-- 批量操作三级子仓（同步指针、批量检查、批量改配置）：无依赖与共享资源冲突时用子代理并发，否则串行；细则见 `docs/agents/core/规则体系.md`。
 - 先提交并推送三级子仓，再更新本仓指针。
 - CLI 不启动第二份 Electron。
 - 测试只放 `tests/`。
