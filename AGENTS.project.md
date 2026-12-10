@@ -8,15 +8,6 @@
 - 定位：CLI 工具集聚合仓（create/dev/build/validate/publish 三级子模块）。
 - 命令：`pnpm install`、`pnpm build`、`pnpm test`、`pnpm typecheck`、`pnpm lint`
 
-## 强制读取
-
-- `docs/agents/core/规则体系.md`（必读：规则分层、读取顺序、归属判定）
-- `docs/agents/core/架构与仓库.md`
-- `docs/agents/release/发布与更新.md`
-- `docs/agents/core/版本与兼容.md`
-- `docs/agents/testing/测试框架.md`
-- 父仓批量操作子仓：见根仓 `docs/agents/workspace` 规则子仓（无依赖与共享资源冲突时用子代理并发，否则串行）。
-
 ## 强制红线
 
 - 先提交并推送三级子仓，再更新本仓指针。
