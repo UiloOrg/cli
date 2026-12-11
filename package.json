@@ -1,6 +1,6 @@
 {
   "name": "@uilo/cli",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Uilo 子应用工具链聚合入口",
   "type": "module",
   "bin": {
@@ -18,16 +18,15 @@
     "format:check": "prettier --check .",
     "ci": "uilo-ci",
     "test:rules": "uilo-rules validate && uilo-rules check-rules && uilo-rules index --check && uilo-rules check",
-    "postinstall": "uilo-rules index --write",
     "release": "uilo-release"
   },
   "dependencies": {
-    "@uilo/cli-build": "^0.1.0",
-    "@uilo/cli-create": "^0.1.0",
-    "@uilo/cli-dev": "^0.1.0",
-    "@uilo/cli-docs": "^0.1.0",
-    "@uilo/cli-publish": "^0.1.0",
-    "@uilo/cli-validate": "^0.1.0",
+    "@uilo/cli-build": "^0.1.1",
+    "@uilo/cli-create": "^0.1.1",
+    "@uilo/cli-dev": "^0.1.1",
+    "@uilo/cli-docs": "^0.3.4",
+    "@uilo/cli-publish": "^0.1.1",
+    "@uilo/cli-validate": "^0.1.1",
     "commander": "^12.1.0",
     "@uilo/config": "^0.2.0"
   },
@@ -39,7 +38,7 @@
     "tsup": "^8.3.5",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8",
-    "@uilo/cli-publish": "^0.1.0",
+    "@uilo/cli-publish": "^0.1.1",
     "@uilo/config": "^0.2.0"
   },
   "simple-git-hooks": {

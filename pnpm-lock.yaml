@@ -9,23 +9,23 @@ importers:
   .:
     dependencies:
       '@uilo/cli-build':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.1.1
+        version: 0.1.1
       '@uilo/cli-create':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.1.1
+        version: 0.1.1
       '@uilo/cli-dev':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.1.1
+        version: 0.1.1
       '@uilo/cli-docs':
-        specifier: ^0.1.0
-        version: 0.1.12
+        specifier: ^0.3.4
+        version: 0.3.4(@playwright/test@1.65.2)(@typescript-eslint/utils@8.72.1(eslint@9.39.5)(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@5.4.21)(vue@3.5.47(typescript@5.9.3)))(vite@5.4.21)(vitest@2.1.9)
       '@uilo/cli-publish':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.1.1
+        version: 0.1.1
       '@uilo/cli-validate':
-        specifier: ^0.1.0
-        version: 0.1.0
+        specifier: ^0.1.1
+        version: 0.1.1
       '@uilo/config':
         specifier: ^0.2.0
         version: 0.2.0(@playwright/test@1.65.2)(@typescript-eslint/utils@8.72.1(eslint@9.39.5)(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@5.4.21)(vue@3.5.47(typescript@5.9.3)))(typescript@5.9.3)(vite@5.4.21)(vitest@2.1.9)
@@ -793,29 +793,30 @@ packages:
     resolution: {integrity: sha512-SB8xqipSzZHUePCCLNeYxqnxq83X61/qzNhjQGbTfjxGZIeOEP7tBgWYX05Tcd6CgE02WdTJnh5b8kMZJ/+bnQ==}
     engines: {node: ^18.18.0 || ^20.9.0 || >=21.1.0}
 
-  '@uilo/cli-build@0.1.0':
-    resolution: {integrity: sha512-zNWAAZOFylqRXlzgFmDig0mtTT0RUZUBxPTBpWc63IyHuLsgXVbcalyTFBN6Ohw7F+3xAVfu+9PXvk/HWcz9yA==, tarball: http://127.0.0.1:4873/@uilo/cli-build/-/cli-build-0.1.0.tgz}
+  '@uilo/cli-build@0.1.1':
+    resolution: {integrity: sha512-wLrJPCXdg5WdoHDK8rWghFvw5iKr2chwLUVumfOi6XjhGVMc71GJ5uMQQQuA0DeFS8M3fu80Cwsm/e2dEAG/Kw==, tarball: http://127.0.0.1:4873/@uilo/cli-build/-/cli-build-0.1.1.tgz}
     engines: {node: '>=24'}
 
-  '@uilo/cli-create@0.1.0':
-    resolution: {integrity: sha512-aAs/rbt9F23ld44Br9KGsr57IO5AO+ma5pi9WBEMakvr3K4saZW/rA6xflvTduF9nrfibUKK4Hpzl3MBSebyFw==, tarball: http://127.0.0.1:4873/@uilo/cli-create/-/cli-create-0.1.0.tgz}
+  '@uilo/cli-create@0.1.1':
+    resolution: {integrity: sha512-R55db0gwqEJnXRt1TPWMNgezLuNnz1rdnMz2Fs+rn31PfJg6+zHxMPSgNwhRvUyFnLYNSC+/N7dugt8Mkjn/uA==, tarball: http://127.0.0.1:4873/@uilo/cli-create/-/cli-create-0.1.1.tgz}
     engines: {node: '>=24'}
 
-  '@uilo/cli-dev@0.1.0':
-    resolution: {integrity: sha512-BSY8yY/zYiV8Gppwn7DyOSoL5mdZo2zKpv7Jw+FmnJSDqMuPVaER+yzZRbJ0jlrH6aEm3RFFpSdZIamKKTqtKw==, tarball: http://127.0.0.1:4873/@uilo/cli-dev/-/cli-dev-0.1.0.tgz}
+  '@uilo/cli-dev@0.1.1':
+    resolution: {integrity: sha512-btgFXtCkJShE0kBzYwuybF7ksqt/9GEXNQrbNvEY2VKBDMPSFm+Ajzm1ocsRZsIJvWb2ur2qv7gJKSkZTQx/fw==, tarball: http://127.0.0.1:4873/@uilo/cli-dev/-/cli-dev-0.1.1.tgz}
     engines: {node: '>=24'}
 
-  '@uilo/cli-docs@0.1.12':
-    resolution: {integrity: sha512-HX7ENEQap3BGV6NsQM9nb2Fn+1ZqyaFFCtqgn50rmwzSqjbCgYSyuTk2FO7PJXc7V3zdaqbuHvyPxv8XwmNtQQ==, tarball: http://127.0.0.1:4873/@uilo/cli-docs/-/cli-docs-0.1.12.tgz}
+  '@uilo/cli-docs@0.3.4':
+    resolution: {integrity: sha512-D+UBE7vJQ0ADb9eCMaqOi9lpMeXfx/09CCPrNzIZxNlXbqs+A7vyB3ixt+0upMysCz0YZIkVHNvxF2uOEbQQLQ==, tarball: http://127.0.0.1:4873/@uilo/cli-docs/-/cli-docs-0.3.4.tgz}
     engines: {node: '>=24'}
     hasBin: true
 
-  '@uilo/cli-publish@0.1.0':
-    resolution: {integrity: sha512-7KyrjgUuzl9hM0SLr3k04pjPxJeyCWkttbqU3xYMKM+zTFhtQqwQ9BPFcKvEokfIqZtwvgBOzIJ88eqFlIgN7g==, tarball: http://127.0.0.1:4873/@uilo/cli-publish/-/cli-publish-0.1.0.tgz}
+  '@uilo/cli-publish@0.1.1':
+    resolution: {integrity: sha512-CZs2885fXZTZtgyriLMp+UrNoua46uHyty1xLEJIeLPT7gRpgwI0uTCmb8C93DAyQrM6KKDUkwfOELMgxAVfJw==, tarball: http://127.0.0.1:4873/@uilo/cli-publish/-/cli-publish-0.1.1.tgz}
     engines: {node: '>=24'}
+    hasBin: true
 
-  '@uilo/cli-validate@0.1.0':
-    resolution: {integrity: sha512-pzM0tCaLq6dBWMZCPqWW8QYuDHr+5LPWFcUCHnbewkNB9d2Q0dgZb3Vg+9tIKvzW1LjzADzZj517vsLkGM+1fA==, tarball: http://127.0.0.1:4873/@uilo/cli-validate/-/cli-validate-0.1.0.tgz}
+  '@uilo/cli-validate@0.1.1':
+    resolution: {integrity: sha512-EJqdWlzLosEnvmX54JQwi/jLSjgE6+7J+Ry4prQjdZCi8b3RmTMydA8znggAcqRHaJPqbb4nb5MLeNGuM0RpTA==, tarball: http://127.0.0.1:4873/@uilo/cli-validate/-/cli-validate-0.1.1.tgz}
     engines: {node: '>=24'}
 
   '@uilo/config@0.2.0':
@@ -3383,19 +3384,29 @@ snapshots:
       '@typescript-eslint/types': 8.72.1
       eslint-visitor-keys: 5.0.1
 
-  '@uilo/cli-build@0.1.0': {}
+  '@uilo/cli-build@0.1.1': {}
 
-  '@uilo/cli-create@0.1.0': {}
+  '@uilo/cli-create@0.1.1': {}
 
-  '@uilo/cli-dev@0.1.0': {}
+  '@uilo/cli-dev@0.1.1': {}
 
-  '@uilo/cli-docs@0.1.12':
+  '@uilo/cli-docs@0.3.4(@playwright/test@1.65.2)(@typescript-eslint/utils@8.72.1(eslint@9.39.5)(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@5.4.21)(vue@3.5.47(typescript@5.9.3)))(vite@5.4.21)(vitest@2.1.9)':
     dependencies:
+      '@uilo/config': 0.2.0(@playwright/test@1.65.2)(@typescript-eslint/utils@8.72.1(eslint@9.39.5)(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@5.4.21)(vue@3.5.47(typescript@5.9.3)))(typescript@5.9.3)(vite@5.4.21)(vitest@2.1.9)
       typescript: 5.9.3
+    transitivePeerDependencies:
+      - '@playwright/test'
+      - '@typescript-eslint/utils'
+      - '@vitejs/plugin-vue'
+      - eslint-import-resolver-node
+      - jiti
+      - supports-color
+      - vite
+      - vitest
 
-  '@uilo/cli-publish@0.1.0': {}
+  '@uilo/cli-publish@0.1.1': {}
 
-  '@uilo/cli-validate@0.1.0': {}
+  '@uilo/cli-validate@0.1.1': {}
 
   '@uilo/config@0.2.0(@playwright/test@1.65.2)(@typescript-eslint/utils@8.72.1(eslint@9.39.5)(typescript@5.9.3))(@vitejs/plugin-vue@5.2.4(vite@5.4.21)(vue@3.5.47(typescript@5.9.3)))(typescript@5.9.3)(vite@5.4.21)(vitest@2.1.9)':
     dependencies:
