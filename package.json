@@ -16,6 +16,9 @@
     "format": "prettier --write .",
     "prepare": "simple-git-hooks",
     "format:check": "prettier --check .",
+    "docs:gen": "uilo-docs",
+    "docs:dev": "vitepress dev docs",
+    "docs:build": "pnpm docs:gen && vitepress build docs",
     "ci": "uilo-ci",
     "test:rules": "uilo-rules index --write && uilo-rules validate && uilo-rules check-rules && uilo-rules index --check && uilo-rules check",
     "release": "uilo-release"
@@ -39,6 +42,8 @@
     "tsup": "^8.3.5",
     "typescript": "^5.7.2",
     "vitest": "^2.1.8",
+    "vitepress": "^1.6.4",
+    "@uilo/docs-theme": "^0.1.0",
     "@uilo/cli-publish": "^0.1.2",
     "@uilo/config": "^0.2.0",
     "@uilo/cli-rules": "^0.2.0"

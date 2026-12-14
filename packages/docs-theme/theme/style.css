@@ -1,0 +1,41 @@
+:root {
+  --uilo-docs-border: var(--vp-c-divider);
+  --uilo-docs-muted: var(--vp-c-text-2);
+}
+
+.doc-table {
+  width: 100%;
+  margin: var(--uilo-space-4, 1rem) 0;
+  border-collapse: collapse;
+  font-size: var(--uilo-font-size-sm, 0.875rem);
+}
+
+.doc-table th,
+.doc-table td {
+  padding: var(--uilo-space-2, 0.5rem) var(--uilo-space-3, 0.625rem);
+  border: var(--uilo-border-width, 0.0625rem) solid var(--uilo-docs-border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.doc-table th {
+  background: var(--vp-c-bg-soft);
+  font-weight: 600;
+}
+
+.doc-table td code {
+  white-space: nowrap;
+}
+
+.doc-muted {
+  color: var(--uilo-docs-muted);
+}
+
+.doc-link {
+  color: var(--vp-c-brand-1);
+  text-decoration: none;
+}
+
+.doc-link:hover {
+  text-decoration: underline;
+}

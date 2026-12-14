@@ -18,3 +18,14 @@ tests/artifacts/
 
 # 本机规则（不提交）
 /AGENTS.local.md
+docs/cli/
+docs/packages/
+docs/components/
+docs/zh-CN/cli/
+docs/zh-CN/packages/
+docs/zh-CN/components/
+docs/.vitepress/sidebar.json
+docs/.vitepress/cache/
+docs/.vitepress/dist/
+docs/.uilo-docs/
+docs/i18n-missing.json
