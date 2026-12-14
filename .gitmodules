@@ -1,3 +1,7 @@
+[submodule "docs/agents/core"]
+	path = docs/agents/core
+	url = git@github.com:UiloOrg/agent-rules-core.git
+
 [submodule "packages/build"]
 	path = packages/build
 	url = git@github.com:UiloOrg/cli-build.git
