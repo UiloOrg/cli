@@ -16,7 +16,7 @@ pnpm exec uilo --help
 
 ## 用途
 
-工具链聚合仓：汇总 create/dev/build/validate/publish。
+工具链聚合仓：汇总 create/dev/build/validate/publish、工程配置与规则校验。
 
 ## 命令
 
@@ -39,6 +39,8 @@ pnpm exec uilo --help
 - `packages/build` → `@uilo/cli-build`
 - `packages/validate` → `@uilo/cli-validate`
 - `packages/publish` → `@uilo/cli-publish`
+- `packages/config` → `@uilo/config`
+- `packages/rules` → `@uilo/cli-rules`
 
 ## 规则与克隆
 
