@@ -1,0 +1,51 @@
+{
+  "name": "@uilo/cli-ci",
+  "version": "0.1.0",
+  "description": "Uilo 仓库 CI 编排命令行：按顺序执行已有检查脚本",
+  "type": "module",
+  "bin": {
+    "uilo-ci": "./src/cli.mjs"
+  },
+  "files": [
+    "src",
+    "locales"
+  ],
+  "scripts": {
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "lint": "eslint .",
+    "test": "node --test tests/*.test.mjs",
+    "test:rules": "uilo-rules index --write && uilo-rules validate && uilo-rules check-rules && uilo-rules index --check",
+    "ci": "node src/cli.mjs",
+    "prepare": "simple-git-hooks",
+    "release": "uilo-release"
+  },
+  "dependencies": {
+    "@uilo/cli-i18n": "^0.1.0",
+    "commander": "^12.1.0"
+  },
+  "devDependencies": {
+    "@uilo/cli-publish": "^0.1.2",
+    "@uilo/config": "^0.2.12",
+    "eslint": "^9.17.0",
+    "prettier": "^3.4.2",
+    "@uilo/cli-rules": "^0.2.0",
+    "lint-staged": "^15.2.11",
+    "simple-git-hooks": "^2.11.1"
+  },
+  "engines": {
+    "node": ">=24"
+  },
+  "packageManager": "pnpm@9.15.0",
+  "prettier": "@uilo/config/prettier",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/UiloOrg/cli-ci.git"
+  },
+  "publishConfig": {
+    "access": "restricted"
+  },
+  "simple-git-hooks": {
+    "pre-commit": "pnpm exec lint-staged"
+  }
+}

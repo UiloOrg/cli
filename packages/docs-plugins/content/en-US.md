@@ -18,12 +18,12 @@ export default defineUiloConfig({
 });
 ```
 
-- `changelog`: reads `CHANGELOG.md` / `CHANGELOG.zh-CN.md` per locale, writes pages and appends a sidebar group.
-- `reports`: reads component coverage and status from `index.json` and renders localized report pages.
-- `playground`: builds playground `meta.ts` from the props parsed by the core instead of scanning sources again.
+- [`changelog`](#changelog): reads `CHANGELOG.md` / `CHANGELOG.zh-CN.md` per locale, writes pages and appends a sidebar group.
+- [`reports`](#reports): reads component coverage and status from `index.json` and renders localized report pages.
+- [`playground`](#playground): builds playground `meta.ts` from the props parsed by the core instead of scanning sources again.
 
 ## Boundaries
 
 - Plugins only consume `SiteContext.entries` and explicit options and never scan sources themselves.
 - Plugins produce content through `writePage` / `emitFile`; the core writes and validates once.
-- A failing plugin leaves no partial output; `uilo-docs check` runs plugin `validate` hooks.
+- A failing plugin leaves no partial output; [`uilo-docs check`](/packages/cli-docs#check) runs plugin `validate` hooks.

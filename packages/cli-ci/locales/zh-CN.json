@@ -1,0 +1,19 @@
+{
+  "cli": {
+    "ci": {
+      "help": {
+        "description": "Uilo 仓库 CI 编排命令行",
+        "root": "仓库根目录",
+        "lang": "输出语言",
+        "json": "以 JSON 输出结果"
+      },
+      "running": "执行：{step}",
+      "skip": "跳过：{step}（未定义脚本）",
+      "resultPassed": "CI 结果：通过",
+      "resultFailed": "CI 结果：失败：{steps}",
+      "error": {
+        "missingPackage": "{root} 下缺少 package.json"
+      }
+    }
+  }
+}

@@ -53,7 +53,7 @@ const findTableEnd = (tokens, start) => {
 const toContentTable = (headers, rows) =>
   `<ContentTable :headers='${escapeAttr(JSON.stringify(headers))}' :rows='${escapeAttr(
     JSON.stringify(rows),
-  )}' />\n`;
+  )}' :type-links="typeLinks" />\n`;
 
 export const tableComponentPlugin = (md) => {
   md.core.ruler.push('uilo-table-component', (state) => {

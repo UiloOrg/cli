@@ -1,0 +1,20 @@
+{
+  "cli": {
+    "command": {
+      "create": "Create an app scaffold",
+      "dev": "Run locally with AppContext injection",
+      "build": "Build asar, resources and the native installer",
+      "validate": "Validate version constraints and the resources manifest",
+      "publish": "Upload resources and platform metadata",
+      "lang": "Output language",
+      "json": "Structured output"
+    },
+    "common": {
+      "missingHub": "Missing UILO_HUB_URL or UILO_TOKEN",
+      "created": "Created {name}",
+      "built": "Built {name}",
+      "validated": "Validated {name}@{version}",
+      "published": "Published {name}@{version}"
+    }
+  }
+}

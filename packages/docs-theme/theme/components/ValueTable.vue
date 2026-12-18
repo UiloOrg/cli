@@ -2,47 +2,56 @@
 import { useData } from 'vitepress';
 import { computed } from 'vue';
 
+import { plainText } from '../format';
+
+import DocTable from './DocTable.vue';
+
 const props = defineProps<{
-  values?: {
+  values: {
     name: string;
     type: string;
-    value?: string;
-    description?: string;
+    value: string;
+    description: string;
     descriptionEn?: string;
   }[];
-  typeLinks?: Record<string, string>;
+  typeLinks?: Record<string, string> | undefined;
 }>();
 
 const { lang } = useData();
-const isEn = computed(() => String(lang.value ?? '').startsWith('en'));
-const values = computed(() => props.values ?? []);
-const text = (value?: string, valueEn?: string) => (isEn.value ? valueEn || '' : value || '');
+const isEn = computed(() => lang.value.startsWith('en'));
+const labels = computed(() =>
+  isEn.value
+    ? { variable: 'Variable', type: 'Type', value: 'Value', description: 'Description' }
+    : { variable: '变量', type: '类型', value: '值', description: '说明' },
+);
+const descriptionOf = (item: { description: string; descriptionEn?: string }): string =>
+  (isEn.value ? item.descriptionEn || '' : item.description) || '—';
+
+const columns = computed(() => [
+  { key: 'name', title: labels.value.variable, kind: 'code' as const },
+  { key: 'type', title: labels.value.type, kind: 'type' as const },
+  { key: 'value', title: labels.value.value, kind: 'value' as const },
+  { key: 'description', title: labels.value.description, kind: 'text' as const },
+]);
+
+const rows = computed(() =>
+  props.values.map((item) => ({
+    name: item.name,
+    type: item.type,
+    value: item.value,
+    description: plainText(descriptionOf(item)),
+  })),
+);
 </script>
 
 <template>
-  <table v-if="values.length" class="doc-table">
-    <thead>
-      <tr>
-        <th>{{ isEn ? 'Name' : '名称' }}</th>
-        <th>{{ isEn ? 'Type' : '类型' }}</th>
-        <th>{{ isEn ? 'Value' : '值' }}</th>
-        <th>{{ isEn ? 'Description' : '说明' }}</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr v-for="item in values" :key="item.name">
-        <td>
-          <code>{{ item.name }}</code>
-        </td>
-        <td>
-          <code>{{ item.type }}</code>
-        </td>
-        <td>
-          <code v-if="item.value">{{ item.value }}</code
-          ><span v-else>—</span>
-        </td>
-        <td>{{ text(item.description, item.descriptionEn) || '—' }}</td>
-      </tr>
-    </tbody>
-  </table>
+  <section class="api value-api">
+    <DocTable :columns="columns" :rows="rows" :type-links="typeLinks" />
+  </section>
 </template>
+
+<style scoped>
+.value-api {
+  margin-top: var(--uilo-space-3);
+}
+</style>

@@ -3,20 +3,45 @@ import { cli } from '@uilo/config/rules';
 
 export default defineUiloConfig({
   rules: cli,
+  cli: {
+    i18n: {
+      source: 'zh-CN',
+      default: 'en-US',
+      locales: ['zh-CN', 'en-US'],
+      dir: 'locales',
+    },
+  },
   docs: {
     package: {
-      kind: 'library',
+      kind: 'cli',
       name: '@uilo/cli',
       slug: 'cli',
       siteId: 'cli',
-      sitePath: '/',
+      title: { 'zh-CN': 'Uilo 命令行入口', 'en-US': 'Uilo CLI Entry' },
+      summary: {
+        'zh-CN': '聚合 create / dev / build / validate / publish 等子应用生命周期命令。',
+        'en-US':
+          'Aggregates child-app lifecycle commands: create, dev, build, validate and publish.',
+      },
+      whenToUse: {
+        'zh-CN': '日常开发、构建、校验与发布子应用时直接使用 uilo 命令。',
+        'en-US':
+          'Use the uilo command for day-to-day child-app development, build, validation and release.',
+      },
+      sitePath: 'cli/cli',
       category: { 'zh-CN': '命令行', 'en-US': 'CLI' },
       since: '0.1.2',
     },
     site: {
       siteId: 'cli',
-      outDir: 'docs',
-      sources: [{ dir: 'packages', group: 'cli' }],
+      readmes: true,
+      input: {
+        entries: [
+          { dir: '.', group: 'cli' },
+          { dir: 'packages/*', group: 'cli' },
+        ],
+      },
+      output: { root: 'docs' },
       ignore: [],
       components: 'theme',
       routes: {
@@ -25,9 +50,51 @@ export default defineUiloConfig({
         cli: 'cli',
         guide: 'guide',
       },
+      areas: [
+        {
+          id: 'cli',
+          path: 'cli',
+          title: { 'zh-CN': '命令行', 'en-US': 'CLI' },
+          label: { 'zh-CN': '命令总览', 'en-US': 'All commands' },
+          intro: {
+            'zh-CN': 'Uilo CLI 可执行命令与命令行配套工具。',
+            'en-US': 'Uilo CLI executables and command-line companions.',
+          },
+          kinds: ['cli'],
+          groupOverrides: {
+            'cli-docs': { 'zh-CN': '命令行', 'en-US': 'CLI' },
+          },
+        },
+        {
+          id: 'libraries',
+          path: 'packages',
+          title: { 'zh-CN': '工具库', 'en-US': 'Libraries' },
+          label: { 'zh-CN': '工具库总览', 'en-US': 'All libraries' },
+          intro: {
+            'zh-CN': '供子应用与工具链复用的工程库。',
+            'en-US': 'Engineering libraries reused by child apps and toolchains.',
+          },
+          kinds: ['library', 'guide'],
+          slugs: ['cli-docs'],
+        },
+      ],
+      overview: {
+        style: 'list',
+        path: 'tools',
+        title: { 'zh-CN': 'CLI 与工具库', 'en-US': 'CLI & Libraries' },
+        label: { 'zh-CN': '工具总览', 'en-US': 'All tools' },
+        intro: {
+          'zh-CN': '按类别浏览 Uilo CLI 与工程工具库，了解各自用途与适用场景。',
+          'en-US':
+            'Browse Uilo CLIs and engineering libraries by category to find the right tool for each task.',
+        },
+      },
       categories: {
         cli: { label: { 'zh-CN': '命令行', 'en-US': 'CLI' }, order: 10 },
-        tools: { label: { 'zh-CN': '工具', 'en-US': 'Tools' }, order: 20 },
+        app: { label: { 'zh-CN': '应用开发', 'en-US': 'App Lifecycle' }, order: 20 },
+        config: { label: { 'zh-CN': '工程配置', 'en-US': 'Project Config' }, order: 30 },
+        docs: { label: { 'zh-CN': '文档工具链', 'en-US': 'Docs Toolchain' }, order: 40 },
+        support: { label: { 'zh-CN': '测试与运行时', 'en-US': 'Testing & Runtime' }, order: 50 },
       },
     },
   },

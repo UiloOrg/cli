@@ -18,12 +18,12 @@ export default defineUiloConfig({
 });
 ```
 
-- `changelog`：按语言读取 `CHANGELOG.md` / `CHANGELOG.zh-CN.md`，生成页面并追加 sidebar。
-- `reports`：读取 `index.json` 的组件覆盖率与状态，生成中英文报告页。
-- `playground`：从核心解析出的组件 props 生成演练场 `meta.ts`，不再自行扫描源码。
+- [`changelog`](#changelog)：按语言读取 `CHANGELOG.md` / `CHANGELOG.zh-CN.md`，生成页面并追加 sidebar。
+- [`reports`](#reports)：读取 `index.json` 的组件覆盖率与状态，生成中英文报告页。
+- [`playground`](#playground)：从核心解析出的组件 props 生成演练场 `meta.ts`，不再自行扫描源码。
 
 ## 边界
 
 - 插件只消费 `SiteContext.entries` 与显式 options，禁止自行扫描 sources。
 - 插件通过 `writePage` / `emitFile` 产出内容，核心统一写盘与校验。
-- 插件失败不写半成品；`uilo-docs check` 会执行插件的 `validate` 钩子。
+- 插件失败不写半成品；[`uilo-docs check`](/zh-CN/packages/cli-docs#check) 会执行插件的 `validate` 钩子。

@@ -1,0 +1,19 @@
+{
+  "cli": {
+    "ci": {
+      "help": {
+        "description": "Uilo repository CI orchestration CLI",
+        "root": "Repository root",
+        "lang": "Output language",
+        "json": "Output result as JSON"
+      },
+      "running": "Run: {step}",
+      "skip": "Skip: {step} (script not defined)",
+      "resultPassed": "CI result: passed",
+      "resultFailed": "CI result: failed: {steps}",
+      "error": {
+        "missingPackage": "Missing package.json under {root}"
+      }
+    }
+  }
+}

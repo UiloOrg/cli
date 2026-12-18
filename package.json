@@ -27,26 +27,28 @@
     "@uilo/cli-build": "^0.1.2",
     "@uilo/cli-create": "^0.1.2",
     "@uilo/cli-dev": "^0.1.2",
-    "@uilo/cli-docs": "^0.3.5",
+    "@uilo/cli-docs": "^0.4.9",
+    "@uilo/cli-i18n": "^0.1.0",
     "@uilo/cli-publish": "^0.1.2",
+    "@uilo/cli-rules": "^0.2.0",
     "@uilo/cli-validate": "^0.1.2",
-    "commander": "^12.1.0",
-    "@uilo/config": "^0.2.0",
-    "@uilo/cli-rules": "^0.2.0"
+    "@uilo/config": "^0.2.18",
+    "commander": "^12.1.0"
   },
   "devDependencies": {
+    "@uilo/cli-publish": "^0.1.2",
+    "@uilo/cli-rules": "^0.2.0",
+    "@uilo/config": "^0.2.18",
+    "@uilo/docs-theme": "^0.1.13",
     "eslint": "^9.17.0",
     "lint-staged": "^15.2.11",
     "prettier": "^3.4.2",
     "simple-git-hooks": "^2.11.1",
     "tsup": "^8.3.5",
     "typescript": "^5.7.2",
-    "vitest": "^2.1.8",
     "vitepress": "^1.6.4",
-    "@uilo/docs-theme": "^0.1.0",
-    "@uilo/cli-publish": "^0.1.2",
-    "@uilo/config": "^0.2.0",
-    "@uilo/cli-rules": "^0.2.0"
+    "vitest": "^2.1.8",
+    "@uilo/cli-ci": "^0.1.0"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm exec lint-staged"
@@ -64,6 +66,7 @@
     "access": "restricted"
   },
   "files": [
-    "dist"
+    "dist",
+    "locales"
   ]
 }
