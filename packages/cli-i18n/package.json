@@ -20,11 +20,10 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "test": "node --test tests/*.test.mjs",
-    "ci": "uilo-ci",
-    "test:rules": "uilo-rules index --write && uilo-rules validate && uilo-rules check-rules && uilo-rules index --check"
+    "ci": "uilo-ci"
   },
   "devDependencies": {
-    "@uilo/config": "^0.2.12",
+    "@uilo/config": "^0.2.20",
     "eslint": "^9.17.0",
     "prettier": "^3.4.2",
     "@uilo/cli-ci": "^0.1.0"

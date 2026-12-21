@@ -16,8 +16,8 @@ importers:
         specifier: ^0.1.0
         version: 0.1.0
       '@uilo/config':
-        specifier: ^0.2.12
-        version: 0.2.12(@playwright/test@1.66.0)(@typescript-eslint/parser@8.75.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.75.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3)))(supports-color@7.2.0)(typescript@6.0.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))
+        specifier: ^0.2.20
+        version: 0.2.20(@playwright/test@1.66.0)(@typescript-eslint/parser@8.75.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.75.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3)))(supports-color@7.2.0)(typescript@6.0.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))
       eslint:
         specifier: ^9.17.0
         version: 9.39.4(supports-color@7.2.0)
@@ -528,8 +528,15 @@ packages:
   '@isaacs/nonrecursive-glob-match@1.1.0':
     resolution: {integrity: sha512-GPm/Dbvk5RLmhRnxXIa7nTpK0xtl4E0wj0MslsuNiJ1FIROU+2+9lgUC/dgF7Ey4QCWhfEsgxilMRMCdHPfDfw==}
 
+  '@jridgewell/resolve-uri@3.1.3':
+    resolution: {integrity: sha512-lhTtjtoEArWBjismtfS761S9Hlyn+nIZqOZVYoZ1Xn82PMNMVnk+jj/NhC4fAXGTs7ydONcJiR5vyQBTMDu27g==}
+    engines: {node: '>=6.0.0'}
+
   '@jridgewell/sourcemap-codec@1.6.0':
     resolution: {integrity: sha512-T7jf+5zgsZHwNJ4lvQ7/aezbyk0nNX+zJVWpmHA7VYsEx7a7qr5Rg5IbtJFqkgze5Y2sruq1RUY8Q837Od7iFw==}
+
+  '@jridgewell/trace-mapping@0.3.31':
+    resolution: {integrity: sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw==}
 
   '@keyv/bigmap@1.3.1':
     resolution: {integrity: sha512-WbzE9sdmQtKy8vrNPa9BRnwZh5UF4s1KTmSK0KUVLo3eff5BlQNNWDnFOouNpKfPKDnms9xynJjsMYjMaT/aFQ==}
@@ -706,6 +713,9 @@ packages:
   '@types/estree@1.0.11':
     resolution: {integrity: sha512-YBdNe5JcjYR0sPhJW1QIeRCmI11YhYvaRuGCs9+WCeTTb+Yhb2BE2XMe5/wAqF10FK5g3+q1PDhQABfT7aX0gg==}
 
+  '@types/istanbul-lib-coverage@2.0.6':
+    resolution: {integrity: sha512-2QF/t/auWm0lsy8XtKVPG19v3sSOQlJe/YHZgfjb/KBBHOGSV+J2q/S671rcq9uTBrLAXmZpqJiaQbMT+zNU1w==}
+
   '@types/json-schema@7.0.15':
     resolution: {integrity: sha512-5+fP8P8MFNC+AyZCDxrB2pkZFPGzqQWUzpSeuuVLvm8VMcorNYavBqoFcxK8bQz4Qsbn4oUEEem4wDLfcysGHA==}
 
@@ -784,8 +794,8 @@ packages:
     resolution: {integrity: sha512-kKeWp5qWXWdEg5kPb45LlxH0y4QZtjyZicfqV1ziBUO9MQFxCxKOSoaoPhhbdQZyeqn/9YNZf1YNFUdv+0mKLg==, tarball: http://127.0.0.1:4873/@uilo/cli-i18n/-/cli-i18n-0.1.0.tgz}
     engines: {node: '>=24'}
 
-  '@uilo/config@0.2.12':
-    resolution: {integrity: sha512-jf9vAhsJxI/5RHck9Ja7ic3xkgbwdkYzqf48NONeqkUZ/0l32Jw5hCLGJd267gIy1tQSNuMRzcOakUiy6ZTjag==, tarball: http://127.0.0.1:4873/@uilo/config/-/config-0.2.12.tgz}
+  '@uilo/config@0.2.20':
+    resolution: {integrity: sha512-kaXyMhCaZWrgIour4SrW6PlXK+3RvmUGFAXwNBZwtfdEHl6RhUJq15n84S8u9Pu0LK1hDUbhexv89GzhxSTt8Q==, tarball: http://127.0.0.1:4873/@uilo/config/-/config-0.2.20.tgz}
     engines: {node: '>=24'}
     peerDependencies:
       '@playwright/test': ^1.49.1
@@ -1150,6 +1160,9 @@ packages:
   conventional-changelog-conventionalcommits@10.4.1:
     resolution: {integrity: sha512-jS1LRFSbRoAr6JbhhRy1JYfNNUj5LM3+v49hRE03CgccsiYqgdVj/RTmrw4J1rylrqijHwdOlJWiJa61JHOgHg==}
     engines: {node: '>=22'}
+
+  convert-source-map@2.0.0:
+    resolution: {integrity: sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==}
 
   core-js-compat@3.51.0:
     resolution: {integrity: sha512-52r6fkXgxv4GLMjmFcMWRx7X9bw071xTTdrDcdyPGRqU2oE+9pCG0bAOMifSBdLw0JRBZKEF0q3B55qPlLuE8g==}
@@ -2434,6 +2447,10 @@ packages:
   util-deprecate@1.0.2:
     resolution: {integrity: sha512-EPD5q1uXyFxJpCrLnCc1nHnq3gOa6DZBocAIiI2TaSCA7VCJ1UJDMagCzIkXNsUYfD1daK//LTEQ8xiIbrHtcw==}
 
+  v8-to-istanbul@9.3.0:
+    resolution: {integrity: sha512-kiGUalWN+rgBJ/1OHZsBtU4rXZOfj/7rKQxULKlIzwzQSvMJUUNgPwJEEh7gU6xEVxC0ahoOBvN2YI8GH6FNgA==}
+    engines: {node: '>=10.12.0'}
+
   validate-npm-package-license@3.0.4:
     resolution: {integrity: sha512-DpKm2Ui/xN7/HQKCtpZxoRWBhZ9Z0kqtygG8XCgNQ8ZlDnxuQmWhj566j8fN4Cu3/JmbhsDo7fcAJq4s9h27Ew==}
 
@@ -2942,7 +2959,14 @@ snapshots:
 
   '@isaacs/nonrecursive-glob-match@1.1.0': {}
 
+  '@jridgewell/resolve-uri@3.1.3': {}
+
   '@jridgewell/sourcemap-codec@1.6.0': {}
+
+  '@jridgewell/trace-mapping@0.3.31':
+    dependencies:
+      '@jridgewell/resolve-uri': 3.1.3
+      '@jridgewell/sourcemap-codec': 1.6.0
 
   '@keyv/bigmap@1.3.1(keyv@5.6.0)':
     dependencies:
@@ -3049,6 +3073,8 @@ snapshots:
   '@sonarsource/analyzer-commons-configurations@2.31.0-5284': {}
 
   '@types/estree@1.0.11': {}
+
+  '@types/istanbul-lib-coverage@2.0.6': {}
 
   '@types/json-schema@7.0.15': {}
 
@@ -3158,7 +3184,7 @@ snapshots:
     dependencies:
       '@uilo/i18n': 0.1.4
 
-  '@uilo/config@0.2.12(@playwright/test@1.66.0)(@typescript-eslint/parser@8.75.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.75.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3)))(supports-color@7.2.0)(typescript@6.0.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))':
+  '@uilo/config@0.2.20(@playwright/test@1.66.0)(@typescript-eslint/parser@8.75.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.75.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.47(typescript@6.0.3)))(supports-color@7.2.0)(typescript@6.0.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))':
     dependencies:
       '@eslint/js': 9.39.5
       '@playwright/test': 1.66.0
@@ -3179,6 +3205,7 @@ snapshots:
       stylelint-declaration-strict-value: 1.13.0(stylelint@16.26.1(supports-color@7.2.0)(typescript@6.0.3))
       stylelint-order: 6.0.4(stylelint@16.26.1(supports-color@7.2.0)(typescript@6.0.3))
       typescript-eslint: 8.75.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
+      v8-to-istanbul: 9.3.0
       vite: 6.4.6(yaml@2.9.1)
       vite-plugin-lib-inject-css: 2.2.2(vite@6.4.6(yaml@2.9.1))
       vitest: 2.1.9(supports-color@7.2.0)
@@ -3521,6 +3548,8 @@ snapshots:
   conventional-changelog-conventionalcommits@10.4.1:
     dependencies:
       '@conventional-changelog/template': 1.4.1
+
+  convert-source-map@2.0.0: {}
 
   core-js-compat@3.51.0:
     dependencies:
@@ -5049,6 +5078,12 @@ snapshots:
       punycode: 2.3.1
 
   util-deprecate@1.0.2: {}
+
+  v8-to-istanbul@9.3.0:
+    dependencies:
+      '@jridgewell/trace-mapping': 0.3.31
+      '@types/istanbul-lib-coverage': 2.0.6
+      convert-source-map: 2.0.0
 
   validate-npm-package-license@3.0.4:
     dependencies:

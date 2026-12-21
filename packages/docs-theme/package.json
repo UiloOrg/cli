@@ -57,7 +57,7 @@
     "access": "restricted"
   },
   "dependencies": {
-    "@uilo/config": "^0.2.17",
+    "@uilo/config": "^0.2.20",
     "@uilo/kit-clipboard": "^0.1.3",
     "@uilo/kit-icon": "^0.2.2",
     "@uilo/kit-table": "^0.2.2",
