@@ -32,7 +32,7 @@
     "prepare": "simple-git-hooks"
   },
   "peerDependencies": {
-    "@uilo/cli-docs": "^0.4.8"
+    "@uilo/cli-docs": "^0.5.0"
   },
   "devDependencies": {
     "@uilo/config": "^0.2.14",
