@@ -13,7 +13,8 @@
 
 - 所有子仓的 `docs/agents/<主题>` 在 `.gitmodules` 注册为 `agent-rules-<主题>` submodule。
 - 父仓内 `pnpm rules:link` 转相对软链节省空间，注册与 gitlink 保留；独立 clone 用 `--recurse-submodules`。
-- 每仓 `AGENTS.project.md` + `AGENTS.local.md` + `docs/` 规则索引，由 `uilo-rules fix --only agents` 生成 `AGENTS.md`；产物加入 `.gitignore`。
+- 每仓 `AGENTS.project.md` + `AGENTS.local.md` + `docs/` 规则索引，由 `uilo-rules build` 按配置生成 `AGENTS.md` / `CLAUDE.md`；产物加入 `.gitignore`。
+- 规则索引按公共 / 项目来源分组，可选 `rules.skills` 按每个 glob 独立分组生成 Skill 索引（只读 `SKILL.md` 元数据，不内联、不复制、不分发）；每组只写一次统一本地绝对基准目录，条目相对，绝对目录不入库。
 
 ## 校验
 
@@ -21,7 +22,7 @@
 pnpm test:rules                  # 规则父仓：check --only rules
 uilo-rules check                 # 使用侧：只读聚合校验
 uilo-rules check --only agents --workspace # 校验 AGENTS.md 与嵌套子库索引
-uilo-rules fix --only agents --workspace   # 使用侧：显式生成/同步 AGENTS.md
+uilo-rules build --workspace   # 使用侧：构建/同步规则文档（默认命令可省略 build）
 ```
 
 ## 维护

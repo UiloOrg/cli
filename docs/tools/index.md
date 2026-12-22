@@ -22,11 +22,11 @@ Runs the release flow: changelog, build, publish, tags and commits according to 
 
 **When to use**: Use when releasing an @uilo package with version, tag and changelog updates.
 
-### [Rules CLI](/cli/cli-rules) `CLI`
+### [Rules Builder](/cli/cli-rules) `CLI`
 
-Validates rule files, component structure, i18n and rule indexes, and syncs sub-repository rules.
+Builds AGENTS.md / CLAUDE.md rule documents from config (grouped rule indexes, optional skills glob-groups Skill indexes and local absolute base directories) and provides rule and component structure checks.
 
-**When to use**: Use before commits or in CI to check conventions and sync rule indexes.
+**When to use**: Use to build rule documents, index an existing skills directory, sync sub-repository indexes, or check conventions before commits or in CI.
 
 ### [Skeleton Generator](/cli/cli-skeleton) `CLI`
 
