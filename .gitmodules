@@ -9,7 +9,7 @@
 
 [submodule "packages/config"]
 	path = packages/config
-	url = git@github.com:UiloOrg/cli-config.git
+	url = git@github.com:UiloOrg/config.git
 
 [submodule "packages/create"]
 	path = packages/create
@@ -54,3 +54,20 @@
 [submodule "docs/agents/release"]
 	path = docs/agents/release
 	url = git@github.com:UiloOrg/agent-rules-release.git
+
+[submodule "packages/cli-ci"]
+	path = packages/cli-ci
+	url = git@github.com:UiloOrg/cli-ci.git
+	branch = main
+[submodule "packages/cli-i18n"]
+	path = packages/cli-i18n
+	url = git@github.com:UiloOrg/cli-i18n.git
+	branch = main
+[submodule "packages/docs-plugins"]
+	path = packages/docs-plugins
+	url = git@github.com:UiloOrg/cli-docs-plugins.git
+	branch = main
+[submodule "packages/docs-theme"]
+	path = packages/docs-theme
+	url = git@github.com:UiloOrg/docs-theme.git
+	branch = main

@@ -5,7 +5,7 @@
 
 ## 差异
 
-- 定位：CLI 工具集聚合仓（create/dev/build/validate/publish 三级子模块）。
+- 定位：CLI 工具链聚合仓（`packages/*` 均为独立三级子模块）。
 - 命令：`pnpm install`、`pnpm build`、`pnpm test`、`pnpm typecheck`、`pnpm lint`
 
 ## 强制红线
