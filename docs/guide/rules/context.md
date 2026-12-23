@@ -24,7 +24,9 @@ The three levels of `uilo-rules` differ not only in generation but also in when 
 
 ## Body budget: `rules.limit`
 
-The entry body budget covers the build note, required-reading gate, and all inline bodies. It defaults to **16384 bytes**; the on-demand index is excluded. The budget keeps the entry document itself from growing without bound and can be adjusted per project:
+The entry body budget covers the build note, required-reading gate, and all inline bodies. It defaults to **16384 bytes**; the on-demand index is excluded. The budget guards against body growth and can be adjusted per project:
+
+The on-demand index does not count toward the budget, but it still enters context with `AGENTS.md` / `CLAUDE.md`. Control the number of index entries and `description` length separately; do not treat `rules.limit` as a total context cap for the entry document.
 
 ```ts
 rules: defineRulesConfig({

@@ -8,7 +8,7 @@
 
 **inline 与索引冲突**：同一 source 内 inline 命中后自动退出索引；跨 source 重复命中或与 `always` 冲突会报错，合并或移除其中一个源。
 
-**正文超过 `rules.limit`**：生成说明、`always` 门禁与 inline 正文计入预算，默认 16384 字节，可通过 `rules.limit` 调整（UTF-8 字节）；先精简 inline 源或改为索引源（`inline` 省略或 `false`），只在门禁保留入口文件，确有需要再调高 `rules.limit`。按需索引不计入；`build` 预检与 `check --only rules` 超限都会失败。
+**正文超过 `rules.limit`**：生成说明、`always` 门禁与 inline 正文计入预算，默认 16384 字节，可通过 `rules.limit` 调整（UTF-8 字节）；先精简 inline 源或改为索引源（`inline` 省略或 `false`），只在门禁保留入口文件，确有需要再调高 `rules.limit`。按需索引不计入预算，但仍随入口进入上下文；`build` 预检与 `check --only rules` 超限都会失败。
 
 **Claude Code 没读 `AGENTS.md`**：同目录存在 `CLAUDE.md` 时 Claude Code 优先读取 `CLAUDE.md`；把 `outputs` 设为 `['AGENTS.md', 'CLAUDE.md']`。
 
