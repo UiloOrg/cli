@@ -48,8 +48,8 @@ export default defineUiloConfig({
 | `output.llms` / `output.llmsFull`                   | LLM 索引与全文       | `{root}/public/llms.txt`、`{root}/public/llms-full.txt` |
 
 ```bash
-pnpm exec uilo-docs build --root . --readmes   # 生成并校验
-pnpm exec uilo-docs check --root . --readmes   # 只读校验（CI）
+pnpm exec uilo-docs build --readmes   # 生成并校验
+pnpm exec uilo-docs check --readmes   # 只读校验（CI）
 ```
 
 `check` 拒绝重复拼接标题（如 `### Foo### Foo`）和废弃的旧共享规则入口路径引用。生成只清理上一份 `manifest` 记录的页面，不递归删除路由目录。
@@ -85,7 +85,7 @@ export default definePlugin({
 `translate` 只补 i18n 元数据（组件 description、命令 summary/选项、API 描述等），不补正文 `content/en-US.md`：
 
 ```bash
-pnpm exec uilo-docs translate --root .
+pnpm exec uilo-docs translate
 ```
 
 未设置 `UILO_DOC_TRANSLATOR` 时只打印待翻译数量和用法，不写文件。最小 translator：
@@ -102,7 +102,7 @@ process.stdout.write(JSON.stringify({ translations }));
 ```
 
 ```bash
-UILO_DOC_TRANSLATOR='node scripts/translate.mjs' pnpm exec uilo-docs translate --root .
+UILO_DOC_TRANSLATOR='node scripts/translate.mjs' pnpm exec uilo-docs translate
 ```
 
 需要按工具独立 URL 部署时，优先使用 `@uilo/cli-docs` 已生成的 `sidebar.json`、`manifest.json` 与 `llms*.txt`；不要手改生成物，修复配置或内容源后重新生成。完整配置见 [`uilo-docs` 参考](/zh-CN/cli/cli-docs)。

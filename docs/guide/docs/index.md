@@ -37,11 +37,11 @@ export default defineUiloConfig({
 
 ```bash
 # Generate README and validate
-pnpm exec uilo-docs readme --root .
-pnpm exec uilo-docs check --root . --standalone --readmes
+pnpm exec uilo-docs readme
+pnpm exec uilo-docs check --standalone --readmes
 
 # Read-only preflight (no writes)
-pnpm exec uilo-docs build --root . --dry-run
+pnpm exec uilo-docs build --dry-run
 ```
 
 ## Kinds and content sources

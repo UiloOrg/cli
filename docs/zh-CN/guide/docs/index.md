@@ -37,11 +37,11 @@ export default defineUiloConfig({
 
 ```bash
 # 生成 README 并校验
-pnpm exec uilo-docs readme --root .
-pnpm exec uilo-docs check --root . --standalone --readmes
+pnpm exec uilo-docs readme
+pnpm exec uilo-docs check --standalone --readmes
 
 # 只读预检（不写盘）
-pnpm exec uilo-docs build --root . --dry-run
+pnpm exec uilo-docs build --dry-run
 ```
 
 ## 文档类型与内容源
