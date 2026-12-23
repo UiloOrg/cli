@@ -2,8 +2,6 @@
 
 English | [简体中文](https://github.com/UiloOrg/cli/blob/main/README.zh-CN.md)
 
-> Auto-generated. Edit `content/zh-CN.md` in this package, then run `pnpm docs:gen`.
-
 Aggregates child-app lifecycle commands: create, dev, build, validate and publish.
 
 **When to use**：Use the uilo command for day-to-day child-app development, build, validation and release.
@@ -18,6 +16,21 @@ Aggregates child-app lifecycle commands: create, dev, build, validate and publis
 ```bash
 pnpm add @uilo/cli
 ```
+
+## Usage
+
+```bash
+pnpm exec uilo --help
+```
+
+## Includes
+
+- `create`: child-app scaffolder.
+- `dev`: local development.
+- `build`: asar, resources and native installers.
+- `validate`: version, manifest and resource checks.
+- `publish`: release and update artifacts.
+- `config` / `rules` / `docs`: engineering config, rule checks and docs generation.
 
 ## Commands
 
@@ -75,21 +88,6 @@ Upload resources and platform metadata
 **Usage**: `uilo publish`
 
 **Aliases**: `p`
-
-## Usage
-
-```bash
-pnpm exec uilo --help
-```
-
-## Includes
-
-- `create`: child-app scaffolder.
-- `dev`: local development.
-- `build`: asar, resources and native installers.
-- `validate`: version, manifest and resource checks.
-- `publish`: release and update artifacts.
-- `config` / `rules` / `docs`: engineering config, rule checks and docs generation.
 
 ## API
 

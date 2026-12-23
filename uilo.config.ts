@@ -34,11 +34,20 @@ export default defineUiloConfig({
     },
     site: {
       siteId: 'cli',
+      title: { 'zh-CN': 'Uilo CLI', 'en-US': 'Uilo CLI' },
+      description: {
+        'zh-CN': 'Uilo 命令行工具与工程库。',
+        'en-US': 'Uilo command line tools and engineering libraries.',
+      },
       readmes: true,
       input: {
         entries: [
-          { dir: '.', group: 'cli' },
-          { dir: 'packages/*', group: 'cli' },
+          { dir: 'packages/rules', group: 'cli' },
+          { dir: 'packages/docs', group: 'cli' },
+          { dir: 'packages/config', group: 'config' },
+          { dir: 'packages/docs-theme', group: 'docs' },
+          { dir: 'packages/docs-plugins', group: 'docs' },
+          { dir: 'packages/cli-i18n', group: 'support' },
         ],
       },
       output: { root: 'docs' },
@@ -95,6 +104,62 @@ export default defineUiloConfig({
         config: { label: { 'zh-CN': '工程配置', 'en-US': 'Project Config' }, order: 30 },
         docs: { label: { 'zh-CN': '文档工具链', 'en-US': 'Docs Toolchain' }, order: 40 },
         support: { label: { 'zh-CN': '测试与运行时', 'en-US': 'Testing & Runtime' }, order: 50 },
+      },
+      sidebar: {
+        'zh-CN': {
+          '/zh-CN/guide/': [
+            {
+              text: '开始',
+              items: [{ text: '指南总览', link: '/zh-CN/guide/' }],
+            },
+            {
+              text: 'Rules',
+              items: [
+                { text: 'Rules 快速开始', link: '/zh-CN/guide/rules/' },
+                { text: '读取层级与上下文', link: '/zh-CN/guide/rules/context' },
+                { text: '接入主流 Agent 与 CI', link: '/zh-CN/guide/rules/agents' },
+              ],
+            },
+            {
+              text: 'Docs',
+              items: [
+                { text: 'Docs 快速开始', link: '/zh-CN/guide/docs/' },
+                { text: '文档站、插件与翻译', link: '/zh-CN/guide/docs/site' },
+              ],
+            },
+            {
+              text: '帮助',
+              items: [{ text: 'FAQ 与排障', link: '/zh-CN/guide/faq' }],
+            },
+          ],
+        },
+        'en-US': {
+          '/guide/': [
+            {
+              text: 'Start',
+              items: [{ text: 'Guide overview', link: '/guide/' }],
+            },
+            {
+              text: 'Rules',
+              items: [
+                { text: 'Rules quick start', link: '/guide/rules/' },
+                { text: 'Read levels & context', link: '/guide/rules/context' },
+                { text: 'Agents & CI', link: '/guide/rules/agents' },
+              ],
+            },
+            {
+              text: 'Docs',
+              items: [
+                { text: 'Docs quick start', link: '/guide/docs/' },
+                { text: 'Sites, plugins & translation', link: '/guide/docs/site' },
+              ],
+            },
+            {
+              text: 'Help',
+              items: [{ text: 'FAQ & troubleshooting', link: '/guide/faq' }],
+            },
+          ],
+        },
       },
     },
   },

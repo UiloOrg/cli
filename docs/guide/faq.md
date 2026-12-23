@@ -1,0 +1,33 @@
+# FAQ & troubleshooting
+
+## Rules
+
+**`check` reports missing or stale rule documents**: run `uilo-rules build`; `check` is read-only and never writes.
+
+**`sources` reports unmatched files**: explicit sources must match at least one `.md`; confirm `glob` / `exclude` are root-relative, files are outside skipped directories such as `node_modules`, `.git` or `dist`, and only default sources may be absent.
+
+**inline and index conflicts**: inline matches within one source exit the index automatically; cross-source duplicates or conflicts with `always` fail; merge or remove one source.
+
+**16KB body limit exceeded**: build note, `always` gate and inline bodies count toward 16384 bytes; move large content to indexed sources and keep only entry files in the gate.
+
+**Claude Code does not read `AGENTS.md`**: Claude Code prefers `CLAUDE.md` when both exist; set `outputs` to `['AGENTS.md', 'CLAUDE.md']`.
+
+**Monorepo sub-repositories are not updated**: each sub-repository needs its own `uilo.config.*`; run `uilo-rules build --workspace` and `check --workspace` at the root.
+
+**Are old `rules.config.*` / `resident` / `skills` supported?** No; there is no legacy compatibility in this unreleased version. Only `uilo.config.*` `rules` (`always` / `outputs` / `sources`) is read and unknown fields fail validation.
+
+## Docs
+
+**`check` reports missing `content` or English copy**: components and guides require paired `zh-CN` / `en-US`; add `content/{zh-CN,en-US}.md` or use `translate` for i18n metadata.
+
+**Duplicate slug or invalid `sitePath`**: slugs must be unique within a site; `sitePath` must start with its route (for example `cli/...`, `packages/...`).
+
+**Missing template variables or template outside repo**: EJS templates only access documented context and must live inside the repository root; verify `--template` / `--page-template`.
+
+**`--dry-run` vs `--only`**: `--dry-run` validates without writing; `--only` rewrites selected entries and does not trim global sidebar/manifest/missing artifacts.
+
+**Generated pages or READMEs missing**: run `build --readmes` (or set `docs.site.readmes: true`); never edit generated outputs, fix sources/content and regenerate.
+
+**Need LLM endpoints**: site builds write `public/llms.txt` and `public/llms-full.txt`; customize with `docs.site.output.llms` / `llmsFull`.
+
+See the [Rules reference](/cli/cli-rules) and [Docs reference](/cli/cli-docs) for details.

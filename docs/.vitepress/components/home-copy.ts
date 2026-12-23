@@ -1,0 +1,684 @@
+export interface HomeLink {
+  label: string;
+  link: string;
+}
+
+export interface HomeOutput {
+  name: string;
+  note: string;
+}
+
+export interface HomeStep {
+  index: string;
+  title: string;
+  body: string;
+  code: string;
+}
+
+export interface HomeContextLevel {
+  index: string;
+  label: string;
+  title: string;
+  retention: string;
+  body: string;
+  bestFor: string;
+}
+
+export interface HomeToolContext {
+  eyebrow: string;
+  title: string;
+  body: string;
+  link: HomeLink;
+  levels: HomeContextLevel[];
+}
+
+export interface HomeToolFlow {
+  title: string;
+  body: string;
+  inputsLabel: string;
+  inputs: string[];
+  command: string;
+  outputsLabel: string;
+  outputs: HomeOutput[];
+}
+
+export interface HomeToolQuickStart {
+  eyebrow: string;
+  title: string;
+  body: string;
+  steps: HomeStep[];
+  link: HomeLink;
+}
+
+export interface HomeToolDemo {
+  eyebrow: string;
+  title: string;
+  body: string;
+  meta: string;
+  link: HomeLink;
+}
+
+export interface HomeTool {
+  key: 'rules' | 'docs';
+  index: string;
+  name: string;
+  eyebrow: string;
+  title: string;
+  body: string;
+  features: HomeFeature[];
+  actions: HomeLink[];
+  install: {
+    label: string;
+    note: string;
+    code: string;
+    copyLabel: string;
+    copiedLabel: string;
+  };
+  flow: HomeToolFlow;
+  context?: HomeToolContext;
+  demo: HomeToolDemo;
+  quick: HomeToolQuickStart;
+}
+
+export interface HomePackage {
+  tag: string;
+  name: string;
+  body: string;
+  link: HomeLink;
+}
+
+export interface HomeFeature {
+  title: string;
+  body: string;
+}
+
+export interface HomeIntroLink {
+  index: string;
+  label: string;
+  body: string;
+  command: string;
+  link: string;
+}
+
+export interface HomeCopy {
+  intro: {
+    eyebrow: string;
+    badge: string;
+    title: string;
+    body: string;
+    primary: HomeLink;
+    secondary: HomeLink;
+    guide: HomeLink;
+    github: HomeLink;
+    directoryLabel: string;
+    directoryBody: string;
+    facts: string[];
+    links: HomeIntroLink[];
+  };
+  tools: HomeTool[];
+  packages: {
+    eyebrow: string;
+    title: string;
+    body: string;
+    allLink: HomeLink;
+    items: HomePackage[];
+  };
+  cta: {
+    title: string;
+    body: string;
+    guide: HomeLink;
+    github: HomeLink;
+  };
+}
+
+const rulesPackage = '@uilo/cli-rules';
+const docsPackage = '@uilo/cli-docs';
+const rulesGuide = '/guide/rules/';
+const docsGuide = '/guide/docs/';
+const guideHome = '/guide/';
+const githubRepo = 'https://github.com/UiloOrg/cli';
+const rulesInstall = 'pnpm add -D @uilo/cli-rules @uilo/config';
+const docsInstall = 'pnpm add -D @uilo/cli-docs';
+const introFacts = ['AGENTS.md / CLAUDE.md', 'README / API / VitePress', '中文 / English'];
+const rulesAnchor = '#tool-rules';
+const docsAnchor = '#tool-docs';
+const rulesBuildCommand = 'uilo-rules build';
+
+export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
+  zh: {
+    intro: {
+      eyebrow: 'UILO CLI',
+      badge: '文档',
+      title: '命令行工具，\n把项目知识变成可构建的产物。',
+      body: '面向仓库规则与项目文档的命令行工具说明。先从 uilo-rules 了解规则构建，再进入 uilo-docs 查看文档生成。',
+      primary: { label: '从 Rules 开始', link: rulesAnchor },
+      secondary: { label: '查看 Docs', link: docsAnchor },
+      guide: { label: '浏览全部指南', link: guideHome },
+      github: { label: 'GitHub', link: githubRepo },
+      facts: [...introFacts],
+      directoryLabel: '工具目录',
+      directoryBody: '按顺序查看功能与常用命令。',
+      links: [
+        {
+          index: '01',
+          label: 'uilo-rules',
+          body: 'Agent 规则构建器',
+          command: rulesBuildCommand,
+          link: rulesAnchor,
+        },
+        {
+          index: '02',
+          label: 'uilo-docs',
+          body: '文档生成器',
+          command: 'uilo-docs readme --root .',
+          link: docsAnchor,
+        },
+      ],
+    },
+    tools: [
+      {
+        key: 'rules',
+        index: '01',
+        name: rulesPackage,
+        eyebrow: 'Agent 规则构建器',
+        title: '把仓库 Markdown 变成 Agent 可遵循的规则。',
+        body: 'uilo-rules 扫描项目规则、说明与 Skill 文档，按 inline、必读门禁和按需索引三种层级生成 AGENTS.md 与 CLAUDE.md，并在源头校验冲突、过期文档与正文上限。',
+        features: [
+          {
+            title: '统一文档源',
+            body: '规则、项目说明与 Skill 共用一套配置模型。',
+          },
+          {
+            title: '上下文分层',
+            body: '每份文档选择 inline、必读门禁或按需索引。',
+          },
+          {
+            title: '入口与索引',
+            body: '生成包含必读门禁与分组索引的规则入口文件。',
+          },
+          {
+            title: '仓库与 CI',
+            body: '支持嵌套仓库构建与只读校验。',
+          },
+        ],
+        actions: [
+          { label: '打开 Rules 指南', link: rulesGuide },
+          { label: '查看命令参考', link: '/cli/cli-rules' },
+        ],
+        install: {
+          label: '安装 Rules 工具',
+          note: '在项目根目录执行，写入开发依赖。',
+          code: rulesInstall,
+          copyLabel: '复制安装命令',
+          copiedLabel: '已复制',
+        },
+        flow: {
+          title: '从文档源到规则入口',
+          body: '一份文档源配置决定哪些内容进入正文、必读门禁与按需索引。',
+          inputsLabel: '文档源',
+          inputs: ['AGENTS.project.md', 'docs/agents/**/*.md', 'skills/*/SKILL.md'],
+          command: rulesBuildCommand,
+          outputsLabel: '生成产物',
+          outputs: [
+            { name: 'AGENTS.md', note: 'inline + 必读门禁 + 按需索引' },
+            { name: 'CLAUDE.md', note: '与 AGENTS.md 同源生成' },
+          ],
+        },
+        context: {
+          eyebrow: '上下文层级',
+          title: '不是所有规则都应该塞进系统提示。',
+          body: 'uilo-rules 为每份文档明确上下文层级：常驻内容保持精炼，大体量知识继续可检索。',
+          link: { label: '理解读取层级', link: '/guide/rules/context' },
+          levels: [
+            {
+              index: 'L1',
+              label: 'INLINE',
+              title: '直接进入入口文档',
+              retention: '最高优先级 · 普通上下文压缩不会移除',
+              body: '短规则、项目说明与关键红线直接写入 AGENTS.md / CLAUDE.md 正文。',
+              bestFor: '适合：不可协商的红线与简短项目背景。',
+            },
+            {
+              index: 'L2',
+              label: 'ALWAYS',
+              title: '行动前必须读取',
+              retention: '由工具读取 · 可能被总结或裁剪',
+              body: '必读门禁列出绝对路径，要求 Agent 在行动前用文件工具完整读取。',
+              bestFor: '适合：较长的检查清单与必须先读的流程。',
+            },
+            {
+              index: 'L3',
+              label: 'ON DEMAND',
+              title: '按需索引，命中才读',
+              retention: '未命中不加载 · 按 description 判断',
+              body: '每份文档以 id + description 出现在基准目录下，Agent 判断相关后才打开。',
+              bestFor: '适合：大型规则集、Skill 与领域参考资料。',
+            },
+          ],
+        },
+        demo: {
+          eyebrow: 'Rules 演示',
+          title: '从 Markdown 文档源，到 Agent 真正遵循的规则。',
+          body: '先看懂生成产物，再看真实 Kilo Code 会话在 VS Code 中遵循内联规则、开头读取必读门禁，并在命中发布需求时按需读取发布清单。',
+          meta: '1 分 54 秒 · 说明动画 + 真实 VS Code / Kilo Code 录屏',
+          link: { label: '打开 Rules 指南', link: rulesGuide },
+        },
+        quick: {
+          eyebrow: 'Rules 快速开始',
+          title: '安装、构建并校验规则文档。',
+          body: '按三步在本地或 CI 中使用 uilo-rules。',
+          link: { label: '查看完整 Rules 指南', link: rulesGuide },
+          steps: [
+            {
+              index: '01',
+              title: '安装规则工具',
+              body: '加入规则构建器及其配置辅助包。',
+              code: rulesInstall,
+            },
+            {
+              index: '02',
+              title: '构建规则文档',
+              body: '从规则文档源生成 AGENTS.md 与 CLAUDE.md。',
+              code: 'pnpm exec uilo-rules build',
+            },
+            {
+              index: '03',
+              title: '只读校验',
+              body: '在本地或 CI 运行规则检查。',
+              code: 'pnpm exec uilo-rules check --only agents --json',
+            },
+          ],
+        },
+      },
+      {
+        key: 'docs',
+        index: '02',
+        name: docsPackage,
+        eyebrow: '文档生成器',
+        title: '把源码、配置与内容生成完整文档。',
+        body: 'uilo-docs 读取包配置、TypeScript 导出、CLI 定义与双语内容，生成 README、API 参考、VitePress 页面与 LLM 文档索引，并报告缺失翻译、模板错误和失效链接。',
+        features: [
+          {
+            title: '多源输入',
+            body: '读取包配置、TSDoc、Commander 定义与内容源。',
+          },
+          {
+            title: '同源产出',
+            body: 'README、API 表格与 VitePress 页面共用一套来源。',
+          },
+          {
+            title: '提前报错',
+            body: '暴露缺失翻译、模板错误与失效链接。',
+          },
+          {
+            title: 'Agent 索引',
+            body: '站点构建自动产出 llms.txt 与 llms-full.txt。',
+          },
+        ],
+        actions: [
+          { label: '打开 Docs 指南', link: docsGuide },
+          { label: '查看命令参考', link: '/cli/cli-docs' },
+        ],
+        install: {
+          label: '安装 Docs 工具',
+          note: '在项目根目录执行，写入开发依赖。',
+          code: docsInstall,
+          copyLabel: '复制安装命令',
+          copiedLabel: '已复制',
+        },
+        flow: {
+          title: '从项目输入到文档产物',
+          body: '配置、类型声明与内容源共同生成一致的 README、API 表格与站点页面。',
+          inputsLabel: '项目输入',
+          inputs: ['uilo.config.*', 'TSDoc + Commander', 'content/*.md'],
+          command: 'uilo-docs build --readmes',
+          outputsLabel: '生成产物',
+          outputs: [
+            { name: 'README + API', note: '由类型与内容源生成' },
+            { name: 'VitePress 页面', note: '导航与搜索就绪' },
+            { name: 'llms.txt', note: '面向 Agent 的文档索引' },
+          ],
+        },
+        demo: {
+          eyebrow: 'Docs 演示',
+          title: '从源码与内容源生成双语 README。',
+          body: '根据真实 TSDoc 声明生成 README 正文与 API 表格，再确认生成文件与源文件保持一致。',
+          meta: '19 秒 · TSDoc + 内容源 → 双语 README → 校验',
+          link: { label: '打开 Docs 指南', link: docsGuide },
+        },
+        quick: {
+          eyebrow: 'Docs 快速开始',
+          title: '安装、生成并校验包文档。',
+          body: '按三步在本地或 CI 中使用 uilo-docs。',
+          link: { label: '查看完整 Docs 指南', link: docsGuide },
+          steps: [
+            {
+              index: '01',
+              title: '安装文档工具',
+              body: '加入文档生成器。',
+              code: docsInstall,
+            },
+            {
+              index: '02',
+              title: '生成 README',
+              body: '从当前包源码与内容源生成 README。',
+              code: 'pnpm exec uilo-docs readme --root .',
+            },
+            {
+              index: '03',
+              title: '只读校验',
+              body: '在本地或 CI 运行文档检查。',
+              code: 'pnpm exec uilo-docs check --root . --standalone --readmes',
+            },
+          ],
+        },
+      },
+    ],
+    packages: {
+      eyebrow: '相关工程包',
+      title: '与命令行工具配套的工程包。',
+      body: '按项目需要接入工程配置、文档站主题、站点插件与命令行多语言。',
+      allLink: { label: '浏览工具库', link: '/packages/' },
+      items: [
+        {
+          tag: '工程配置',
+          name: '@uilo/config',
+          body: '构建、测试、lint、规则域与 composeConfig 的统一入口。',
+          link: { label: '工程配置', link: '/packages/config' },
+        },
+        {
+          tag: '文档站主题',
+          name: '@uilo/docs-theme',
+          body: '共享 VitePress 主题、表格组件与 Markdown 插件。',
+          link: { label: '文档站主题', link: '/packages/docs-theme' },
+        },
+        {
+          tag: '文档站插件',
+          name: '@uilo/cli-docs-plugins',
+          body: '官方 changelog、测试报告与演练场元数据插件。',
+          link: { label: '文档站插件', link: '/packages/cli-docs-plugins' },
+        },
+        {
+          tag: 'CLI 多语言',
+          name: '@uilo/cli-i18n',
+          body: '命令行语言检测、--lang 与本地语言包适配。',
+          link: { label: 'CLI 多语言适配', link: '/packages/cli-i18n' },
+        },
+      ],
+    },
+    cta: {
+      title: '在指南中找到完整用法。',
+      body: '查看每个命令的配置项、示例与校验流程，或直接阅读仓库源码。',
+      guide: { label: '浏览全部指南', link: guideHome },
+      github: { label: '在 GitHub 查看', link: githubRepo },
+    },
+  },
+  en: {
+    intro: {
+      eyebrow: 'UILO CLI',
+      badge: 'Docs',
+      title: 'Command-line tools that turn\nproject knowledge into build artifacts.',
+      body: 'Documentation for repository rules and project docs. Start with uilo-rules to build agent guidance, then continue to uilo-docs for generated documentation.',
+      primary: { label: 'Start with Rules', link: rulesAnchor },
+      secondary: { label: 'View Docs', link: docsAnchor },
+      guide: { label: 'Browse all guides', link: guideHome },
+      github: { label: 'GitHub', link: githubRepo },
+      facts: [...introFacts],
+      directoryLabel: 'Tools',
+      directoryBody: 'Read each tool and its common command in order.',
+      links: [
+        {
+          index: '01',
+          label: 'uilo-rules',
+          body: 'Agent rules builder',
+          command: rulesBuildCommand,
+          link: rulesAnchor,
+        },
+        {
+          index: '02',
+          label: 'uilo-docs',
+          body: 'Docs generator',
+          command: 'uilo-docs readme --root .',
+          link: docsAnchor,
+        },
+      ],
+    },
+    tools: [
+      {
+        key: 'rules',
+        index: '01',
+        name: rulesPackage,
+        eyebrow: 'Agent rules builder',
+        title: 'Turn repository Markdown into rules agents can follow.',
+        body: 'uilo-rules scans project rules, notes, and Skills, then builds AGENTS.md and CLAUDE.md with inline instructions, a required-reading gate, and an on-demand index while catching conflicts, stale docs, and oversized entry bodies early.',
+        features: [
+          {
+            title: 'Unified sources',
+            body: 'Rules, project notes, and Skills share one config model.',
+          },
+          {
+            title: 'Context levels',
+            body: 'Choose inline, required reading, or on-demand indexing per doc.',
+          },
+          {
+            title: 'Entry files and index',
+            body: 'Build rule entry files with a reading gate and grouped index.',
+          },
+          {
+            title: 'Repositories and CI',
+            body: 'Support nested repositories and read-only verification.',
+          },
+        ],
+        actions: [
+          { label: 'Open Rules guide', link: rulesGuide },
+          { label: 'View CLI reference', link: '/cli/cli-rules' },
+        ],
+        install: {
+          label: 'Install the Rules tool',
+          note: 'Run at the project root to add it as a dev dependency.',
+          code: rulesInstall,
+          copyLabel: 'Copy install command',
+          copiedLabel: 'Copied',
+        },
+        flow: {
+          title: 'From document sources to rule entry points',
+          body: 'One document-source setup decides what goes inline, into the required-reading gate, or into the on-demand index.',
+          inputsLabel: 'Document sources',
+          inputs: ['AGENTS.project.md', 'docs/agents/**/*.md', 'skills/*/SKILL.md'],
+          command: rulesBuildCommand,
+          outputsLabel: 'Generated artifacts',
+          outputs: [
+            { name: 'AGENTS.md', note: 'inline + required gate + grouped index' },
+            { name: 'CLAUDE.md', note: 'generated from the same sources' },
+          ],
+        },
+        context: {
+          eyebrow: 'Context levels',
+          title: 'Not every rule belongs in the system prompt.',
+          body: 'uilo-rules gives each document an explicit context level, so always-on instructions stay compact while large knowledge stays searchable.',
+          link: { label: 'Understand read levels', link: '/guide/rules/context' },
+          levels: [
+            {
+              index: 'L1',
+              label: 'INLINE',
+              title: 'Always in the entry document',
+              retention: 'Highest priority · not dropped by normal context compression',
+              body: 'Short rules, project notes, and critical red lines are written straight into AGENTS.md / CLAUDE.md.',
+              bestFor: 'Best for: non-negotiables and short project context.',
+            },
+            {
+              index: 'L2',
+              label: 'ALWAYS',
+              title: 'Required reading before action',
+              retention: 'Read through file tools · may be summarized or trimmed',
+              body: 'The gate lists absolute paths and tells the agent to read each document in full before acting.',
+              bestFor: 'Best for: long checklists and workflows that must be seen first.',
+            },
+            {
+              index: 'L3',
+              label: 'ON DEMAND',
+              title: 'Indexed until relevant',
+              retention: 'Not loaded on a mismatch · matched by description',
+              body: 'Each doc appears as id + description under its base directory, and is opened only after the agent judges relevance.',
+              bestFor: 'Best for: large rule sets, Skills, and domain references.',
+            },
+          ],
+        },
+        demo: {
+          eyebrow: 'Rules demo',
+          title: 'From Markdown sources to rules an agent actually follows.',
+          body: 'See the generated artifacts explained, then watch a real Kilo Code session in an English VS Code UI follow inline rules, read the required gate file first, and open the release checklist on demand.',
+          meta: '1m39s · explanation + real VS Code / Kilo Code recording',
+          link: { label: 'Open Rules guide', link: rulesGuide },
+        },
+        quick: {
+          eyebrow: 'Rules quick start',
+          title: 'Install, build, and verify rule documents.',
+          body: 'Use uilo-rules locally or in CI in three steps.',
+          link: { label: 'Read the full Rules guide', link: rulesGuide },
+          steps: [
+            {
+              index: '01',
+              title: 'Install the rules tool',
+              body: 'Add the rules builder and its config helper.',
+              code: rulesInstall,
+            },
+            {
+              index: '02',
+              title: 'Build rule documents',
+              body: 'Generate AGENTS.md and CLAUDE.md from your rule sources.',
+              code: 'pnpm exec uilo-rules build',
+            },
+            {
+              index: '03',
+              title: 'Verify read-only',
+              body: 'Run the rules check locally or in CI.',
+              code: 'pnpm exec uilo-rules check --only agents --json',
+            },
+          ],
+        },
+      },
+      {
+        key: 'docs',
+        index: '02',
+        name: docsPackage,
+        eyebrow: 'Docs generator',
+        title: 'Generate complete docs from source, config, and content.',
+        body: 'uilo-docs reads package config, TypeScript exports, CLI definitions, and bilingual content to generate READMEs, API references, VitePress pages, and LLM indexes, while reporting missing translations, template errors, and broken links.',
+        features: [
+          {
+            title: 'Multiple inputs',
+            body: 'Read package config, TSDoc, Commander definitions, and content.',
+          },
+          {
+            title: 'One source for outputs',
+            body: 'README, API tables, and VitePress pages share the same sources.',
+          },
+          {
+            title: 'Early diagnostics',
+            body: 'Surface missing translations, template errors, and broken links.',
+          },
+          {
+            title: 'Agent index',
+            body: 'Emit llms.txt and llms-full.txt with every site build.',
+          },
+        ],
+        actions: [
+          { label: 'Open Docs guide', link: docsGuide },
+          { label: 'View CLI reference', link: '/cli/cli-docs' },
+        ],
+        install: {
+          label: 'Install the Docs tool',
+          note: 'Run at the project root to add it as a dev dependency.',
+          code: docsInstall,
+          copyLabel: 'Copy install command',
+          copiedLabel: 'Copied',
+        },
+        flow: {
+          title: 'From project inputs to docs outputs',
+          body: 'Config, type declarations, and content sources produce consistent READMEs, API tables, and site pages.',
+          inputsLabel: 'Project inputs',
+          inputs: ['uilo.config.*', 'TSDoc + Commander', 'content/*.md'],
+          command: 'uilo-docs build --readmes',
+          outputsLabel: 'Generated artifacts',
+          outputs: [
+            { name: 'README + API', note: 'generated from types and content' },
+            { name: 'VitePress pages', note: 'navigation and search included' },
+            { name: 'llms.txt', note: 'agent-readable documentation index' },
+          ],
+        },
+        demo: {
+          eyebrow: 'Docs demo',
+          title: 'From source and content to a bilingual README.',
+          body: 'Generate README prose and API tables from real TSDoc declarations, then verify that every generated file matches its sources.',
+          meta: '19s · TSDoc + content → bilingual README → check',
+          link: { label: 'Open Docs guide', link: docsGuide },
+        },
+        quick: {
+          eyebrow: 'Docs quick start',
+          title: 'Install, generate, and verify package docs.',
+          body: 'Use uilo-docs locally or in CI in three steps.',
+          link: { label: 'Read the full Docs guide', link: docsGuide },
+          steps: [
+            {
+              index: '01',
+              title: 'Install the docs tool',
+              body: 'Add the docs generator.',
+              code: docsInstall,
+            },
+            {
+              index: '02',
+              title: 'Generate a README',
+              body: 'Build the current package README from its sources.',
+              code: 'pnpm exec uilo-docs readme --root .',
+            },
+            {
+              index: '03',
+              title: 'Verify read-only',
+              body: 'Run the docs check locally or in CI.',
+              code: 'pnpm exec uilo-docs check --root . --standalone --readmes',
+            },
+          ],
+        },
+      },
+    ],
+    packages: {
+      eyebrow: 'Related packages',
+      title: 'Engineering packages around the tools.',
+      body: 'Add project config, docs themes, site plugins, or CLI localization where each project needs them.',
+      allLink: { label: 'Browse libraries', link: '/packages/' },
+      items: [
+        {
+          tag: 'Config',
+          name: '@uilo/config',
+          body: 'Build, test, lint, rules domains, and composeConfig behind one entry.',
+          link: { label: 'Project Config', link: '/packages/config' },
+        },
+        {
+          tag: 'Theme',
+          name: '@uilo/docs-theme',
+          body: 'Shared VitePress theme, table components, and Markdown plugins.',
+          link: { label: 'Docs Theme', link: '/packages/docs-theme' },
+        },
+        {
+          tag: 'Plugins',
+          name: '@uilo/cli-docs-plugins',
+          body: 'Official changelog, test-report, and playground metadata plugins.',
+          link: { label: 'Docs Plugins', link: '/packages/cli-docs-plugins' },
+        },
+        {
+          tag: 'i18n',
+          name: '@uilo/cli-i18n',
+          body: 'Locale detection, --lang, and local bundles for CLI tools.',
+          link: { label: 'CLI i18n', link: '/packages/cli-i18n' },
+        },
+      ],
+    },
+    cta: {
+      title: 'Find complete usage in the guides.',
+      body: 'Read configuration, examples, and verification steps for each command, or browse the source on GitHub.',
+      guide: { label: 'Browse all guides', link: guideHome },
+      github: { label: 'View on GitHub', link: githubRepo },
+    },
+  },
+};

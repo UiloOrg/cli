@@ -1,0 +1,85 @@
+.Layout.home-page .VPDoc {
+  padding: 0;
+}
+
+.Layout.home-page .VPDoc .container {
+  max-width: none;
+  margin: 0;
+}
+
+.Layout.home-page .VPDoc .content,
+.Layout.home-page .VPDoc .content-container {
+  max-width: none;
+}
+
+.Layout.home-page .VPDocFooter,
+.Layout.home-page .VPDocAside {
+  display: none;
+}
+
+.Layout.home-page .vp-doc {
+  max-width: none;
+}
+
+.Layout.home-page .page-home::before {
+  position: absolute;
+  z-index: -1;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 420px;
+  background: radial-gradient(
+    60% 60% at 50% 0%,
+    color-mix(in oklch, var(--uilo-color-action-primary) 8%, transparent),
+    transparent 70%
+  );
+  content: '';
+  pointer-events: none;
+}
+
+.page-home .home-eyebrow {
+  margin: 0;
+  color: var(--uilo-color-action-primary);
+  font-size: var(--uilo-font-size-12);
+  font-weight: var(--uilo-font-weight-semibold);
+  letter-spacing: 0.14em;
+}
+
+.page-home .home-button {
+  display: inline-flex;
+  align-items: center;
+  height: var(--uilo-control-height-lg);
+  padding: 0 var(--uilo-space-6);
+  border: 1px solid var(--uilo-color-border-default);
+  border-radius: var(--uilo-radius-lg);
+  background: var(--uilo-color-bg-surface);
+  color: var(--uilo-color-text-primary);
+  font-size: var(--uilo-font-size-13);
+  font-weight: var(--uilo-font-weight-medium);
+  text-decoration: none;
+  transition:
+    border-color var(--uilo-duration-normal) var(--uilo-ease-out),
+    background-color var(--uilo-duration-normal) var(--uilo-ease-out);
+}
+
+.page-home .home-button--primary {
+  border-color: transparent;
+  background: var(--uilo-color-action-primary);
+  box-shadow: var(--uilo-shadow-sm);
+  color: var(--uilo-color-action-primary-fg);
+}
+
+.page-home .home-button:focus-visible {
+  outline: var(--uilo-focus-ring-width) solid var(--uilo-color-focus-ring);
+  outline-offset: var(--uilo-focus-ring-offset);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .page-home .home-button:hover {
+    border-color: var(--uilo-color-border-strong);
+  }
+
+  .page-home .home-button--primary:hover {
+    background: var(--uilo-color-action-primary-hover);
+  }
+}

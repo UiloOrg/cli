@@ -1,0 +1,33 @@
+# FAQ 与排障
+
+## Rules
+
+**`check` 报规则文档缺失或不一致**：执行 `uilo-rules build` 重新生成；`check` 只读，不会替你写盘。
+
+**`sources` 报未匹配文件**：显式源必须至少匹配一个 `.md` 文件；确认 `glob` / `exclude` 是仓库根相对路径，文件不在 `node_modules`、`.git`、`dist` 等跳过目录，且只有默认源允许缺失。
+
+**inline 与索引冲突**：同一 source 内 inline 命中后自动退出索引；跨 source 重复命中或与 `always` 冲突会报错，合并或移除其中一个源。
+
+**16KB 正文超限**：生成说明、`always` 门禁与 inline 正文合计上限 16384 字节；把大块内容改为索引源，只在门禁保留入口文件。
+
+**Claude Code 没读 `AGENTS.md`**：同目录存在 `CLAUDE.md` 时 Claude Code 优先读取 `CLAUDE.md`；把 `outputs` 设为 `['AGENTS.md', 'CLAUDE.md']`。
+
+**monorepo 子仓没有更新**：子仓需要各自的 `uilo.config.*`；在根仓运行 `uilo-rules build --workspace` 与 `check --workspace`。
+
+**还支持旧 `rules.config.*` / `resident` / `skills` 吗？** 不支持，当前未发布旧版兼容；只读取 `uilo.config.*` 的 `rules` 段（`always` / `outputs` / `sources`），未知字段校验失败。
+
+## Docs
+
+**`check` 报缺少 `content` / 英文内容**：组件与指南要求 `zh-CN` / `en-US` 成对；补齐 `content/{zh-CN,en-US}.md`，或用 `translate` 补 i18n 元数据。
+
+**slug 重复或 `sitePath` 报错**：`slug` 在站点内必须唯一；`sitePath` 必须以对应 route 开头（如 `cli/...`、`packages/...`）。
+
+**模板变量缺失或模板越界**：EJS 模板只能访问文档化上下文，且必须位于仓库根内；检查 `--template` / `--page-template` 路径。
+
+**`--dry-run` 与 `--only`**：`--dry-run` 只读校验不写盘；`--only` 只重写选中条目，不裁剪全局 sidebar / manifest / missing 产物。
+
+**生成的页面或 README 缺失**：先运行 `build --readmes`（或配置 `docs.site.readmes: true`）；不要手改生成物，修复源配置/正文后重新生成。
+
+**需要 LLM 文档入口**：站点构建写出 `public/llms.txt` 与 `public/llms-full.txt`，可用 `docs.site.output.llms` / `llmsFull` 自定义路径。
+
+更多说明见 [Rules 参考](/zh-CN/cli/cli-rules) 与 [Docs 参考](/zh-CN/cli/cli-docs)。

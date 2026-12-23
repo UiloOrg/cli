@@ -2,8 +2,6 @@
 
 [English](https://github.com/UiloOrg/cli/blob/main/README.md) | 简体中文
 
-> 自动生成，请修改包内 `content/zh-CN.md` 后运行 `pnpm docs:gen`。
-
 聚合 create / dev / build / validate / publish 等子应用生命周期命令。
 
 **何时使用**：日常开发、构建、校验与发布子应用时直接使用 uilo 命令。
@@ -18,6 +16,21 @@
 ```bash
 pnpm add @uilo/cli
 ```
+
+## 使用
+
+```bash
+pnpm exec uilo --help
+```
+
+## 包含
+
+- `create`：子应用脚手架。
+- `dev`：本地调试。
+- `build`：asar、resources 与原生安装包构建。
+- `validate`：版本、manifest 与资源校验。
+- `publish`：发布与更新产物。
+- `config` / `rules` / `docs`：工程配置、规则校验与文档生成。
 
 ## 命令
 
@@ -75,21 +88,6 @@ Uilo 子应用工具链
 **用法**：`uilo publish`
 
 **简称**：`p`
-
-## 使用
-
-```bash
-pnpm exec uilo --help
-```
-
-## 包含
-
-- `create`：子应用脚手架。
-- `dev`：本地调试。
-- `build`：asar、resources 与原生安装包构建。
-- `validate`：版本、manifest 与资源校验。
-- `publish`：发布与更新产物。
-- `config` / `rules` / `docs`：工程配置、规则校验与文档生成。
 
 ## API
 

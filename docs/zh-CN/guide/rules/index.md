@@ -1,0 +1,68 @@
+# Rules 快速开始
+
+`uilo-rules` 把仓库里的 Markdown（规则、Skill、说明）统一扫描为规则文档，生成 `AGENTS.md` / `CLAUDE.md`，并在提交前或 CI 中只读校验。
+
+## 安装
+
+```bash
+pnpm add -D @uilo/cli-rules @uilo/config
+```
+
+## 选择配置方式
+
+在仓库根创建/更新 `uilo.config.ts`：
+
+```ts
+import { defineUiloConfig } from '@uilo/config/docs';
+
+export default defineUiloConfig({
+  rules: {
+    always: ['core/规则体系'],
+    outputs: ['AGENTS.md', 'CLAUDE.md'],
+    sources: [
+      { name: '项目说明', glob: 'AGENTS.project.md', inline: true },
+      {
+        name: '公共规则',
+        desc: '按 description 判断是否与当前任务相关后读取基准目录下对应 `.md` 全文。',
+        glob: 'docs/agents/**/*.md',
+        exclude: ['**/README.md', '**/AGENTS.md'],
+      },
+      {
+        name: '项目 Skill',
+        desc: '按 description 判断任务相关后读取基准目录下 `<id>/SKILL.md` 及其目录内资源；未命中不必读取。',
+        glob: 'skills/*/SKILL.md',
+      },
+    ],
+  },
+});
+```
+
+- 省略 `sources` 时使用内置默认源（项目说明、公共规则、项目规则、本地说明、本地规则）。
+- 需要修改默认源时使用 `composeConfig(defaultRules, ...)` 与 `ops(append(...))`（见参考文档）。
+
+## 构建与校验
+
+```bash
+# 生成 AGENTS.md / CLAUDE.md
+pnpm exec uilo-rules build
+
+# 只读校验：不写盘，适合 CI
+pnpm exec uilo-rules check
+
+# monorepo：同时构建 / 校验嵌套规则仓
+pnpm exec uilo-rules build --workspace
+pnpm exec uilo-rules check --workspace
+```
+
+将生成物加入 `.gitignore`（推荐只提交配置与文档源，在目标机器重新生成）：
+
+```gitignore
+/AGENTS.md
+/CLAUDE.md
+```
+
+## 下一步
+
+- [读取层级与上下文](/zh-CN/guide/rules/context)：选择 inline、必读或按需文档。
+- [接入主流 Agent 与 CI](/zh-CN/guide/rules/agents)：代理入口与自动检查。
+- [完整配置与 API](/zh-CN/cli/cli-rules)。
