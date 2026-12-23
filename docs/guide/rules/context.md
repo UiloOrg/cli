@@ -1,6 +1,12 @@
 # Read levels & context
 
-The three levels of `uilo-rules` differ not only in generation but also in when documents enter agent context and how long they survive.
+Rules grow with a project. A few conventions fit in `AGENTS.md` at first. As workflows, checklists, Skills, and domain notes accumulate, the entry document keeps growing; every task starts with material unrelated to the current goal, and the constraints that matter are easier to lose.
+
+Moving those files into `docs/` shortens the entry but creates another gap: the agent no longer knows what exists, when to read it, or where its base directory is. Rules that were moved out often stop being found.
+
+`uilo-rules` keeps three kinds of information in the entry: always-on constraints, a must-read gate, and an on-demand index with descriptions. Nothing is deleted; content moves from “loaded every time” to “findable and read when relevant.”
+
+The three levels of `uilo-rules` differ not only in generation but also in when documents enter agent context and how long they survive:
 
 | Level                       | Generated location                                         | How it enters context                                                         | Compression & retention                                                               | Best for                                                  |
 | --------------------------- | ---------------------------------------------------------- | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | --------------------------------------------------------- |
@@ -8,12 +14,46 @@ The three levels of `uilo-rules` differ not only in generation but also in when 
 | Required reading (`always`) | Top gate + absolute file paths                             | Agent reads files with ordinary tools, so content enters as tool results      | Subject to compression and may be summarized or trimmed in long sessions              | Workflows required before actions but not always resident |
 | On demand (index)           | Grouped `id — description` index + absolute base directory | Read only after the agent judges relevance from `description`                 | Not read when unmatched; matched content enters as tool results and may be compressed | Large component, domain and reference sets                |
 
+`uilo-rules` is not solving “where to fit every rule”; it solves “once rules grow, how to put only what this task needs into context while keeping the rest discoverable.”
+
 ## Choosing a level
 
 - **Always active**: use `inline` (`inline: true` or selector array). Inline documents emit bodies directly and stay out of the index.
 - **Must read proactively but long**: use `always`; the gate only lists absolute paths and the agent opens them with file tools.
 - **Large and task-filtered**: keep indexed and write a clear `description` for each document.
-- The body budget (build note + `always` gate + all inline bodies) is **16384 bytes**; the on-demand index is excluded. Move large content to indexed sources when exceeded.
+
+## Body budget: `rules.limit`
+
+The entry body budget covers the build note, required-reading gate, and all inline bodies. It defaults to **16384 bytes**; the on-demand index is excluded. The budget keeps the entry document itself from growing without bound and can be adjusted per project:
+
+```ts
+rules: defineRulesConfig({
+  // Optional: UTF-8 bytes, defaults to 16384
+  limit: 24 * 1024,
+  always: ['core/规则体系'],
+});
+```
+
+- `limit` is a positive integer in bytes; it defaults to `16384` when omitted.
+- `build` preflight and `check --only rules` fail when exceeded and report per-inline-source byte sizes.
+- First move large content into indexed sources (omit `inline` or set `false`) and keep only entry points in the gate; raise `rules.limit` when the project genuinely needs more.
+
+## On-demand reading boundaries and vector search
+
+On-demand reading is progressive disclosure through a discoverable entry and agent-driven reads, not automatic semantic retrieval. It depends on clear `description` values, stable base directories and the agent following the entry instructions. Matching content still consumes context, no rule is guaranteed to be read, and it cannot replace always-on red lines.
+
+`uilo-rules` does not build a vector store or retrieve chunks by similarity. It writes “what exists, which base directory each group reads from, and what each document is for” into a static, reviewable entry that the agent uses to open complete files. Reading whole documents preserves ordering, hierarchy and surrounding constraints.
+
+| Dimension      | `uilo-rules` on-demand index                                                                                     | Vector search                                                                            |
+| -------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
+| How it works   | Entry lists groups, base directories and `id — description`; the agent opens whole files after judging relevance | Chunks documents, embeds them and returns top-k by similarity                            |
+| Read unit      | Complete document, preserving hierarchy and context                                                              | Chunks that may split related rules                                                      |
+| Predictability | High; directly reviewable and versioned with the repository                                                      | Depends on chunking, model and thresholds                                                |
+| Runtime needs  | No extra service                                                                                                 | Embeddings, vector store and index synchronization                                       |
+| Best for       | Curated rules, workflows and Skills with exact requirements                                                      | Large unstructured corpora and fuzzy semantic queries                                    |
+| Limits         | Depends on clear `description` values and agents following the entry; the index itself uses context              | Does not guarantee recall of critical constraints; not a replacement for mandatory gates |
+
+For repository rules and workflows with a manageable size and exact requirements, this deterministic index is more predictable and needs no extra service. Vector search is better suited to large, unstructured collections that cannot be enumerated and queries with fuzzy intent; it does not guarantee that critical red lines are recalled, so it should not replace `inline` or `always` gates. Both can coexist: `uilo-rules` organizes the rule entry, and a separate tool handles retrieval over large corpora.
 
 ## Sources and conflicts
 
@@ -33,3 +73,9 @@ The three levels of `uilo-rules` differ not only in generation but also in when 
 ```
 
 See the [`uilo-rules` reference](/cli/cli-rules) for all fields, defaults and APIs.
+
+## Further reading
+
+- [Anthropic — Effective context engineering for AI agents](https://www.anthropic.com/engineering/effective-context-engineering-for-ai-agents)
+- [Chroma — Context Rot](https://research.trychroma.com/context-rot)
+- [AGENTS.md — README for agents](https://agents.md/)

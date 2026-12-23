@@ -182,19 +182,19 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         name: rulesPackage,
         eyebrow: 'Agent 规则构建器',
         title: '把仓库 Markdown 变成 Agent 可遵循的规则。',
-        body: 'uilo-rules 扫描项目规则、说明与 Skill 文档，按 inline、必读门禁和按需索引三种层级生成 AGENTS.md 与 CLAUDE.md，并在源头校验冲突、过期文档与正文上限。',
+        body: '规则越积越多时，全部塞进 AGENTS.md 会占用上下文、稀释重点；直接移到 docs/ 又会让 Agent 找不到。uilo-rules 把必须常驻的约束留在正文，操作前必读的规则放入门禁，其余长文保留为带说明的按需索引。',
         features: [
           {
             title: '统一文档源',
             body: '规则、项目说明与 Skill 共用一套配置模型。',
           },
           {
-            title: '上下文分层',
-            body: '每份文档选择 inline、必读门禁或按需索引。',
+            title: '入口保持精炼',
+            body: '常驻约束、必读门禁与按需索引分层；正文预算可由 rules.limit 调整，默认 16KB。',
           },
           {
-            title: '入口与索引',
-            body: '生成包含必读门禁与分组索引的规则入口文件。',
+            title: '下沉后仍可发现',
+            body: '按需索引保留分组、基准目录与 description，长文只在任务命中时读取。',
           },
           {
             title: '仓库与 CI',
@@ -227,7 +227,7 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         context: {
           eyebrow: '上下文层级',
           title: '不是所有规则都应该塞进系统提示。',
-          body: 'uilo-rules 为每份文档明确上下文层级：常驻内容保持精炼，大体量知识继续可检索。',
+          body: '把低频规则移到文档目录只能缩短入口；如果入口不再说明有哪些文档、何时该读，Agent 仍然不会主动去找。uilo-rules 在入口保留分组索引、基准目录与 description，让大块内容离开常驻上下文，但仍可被发现。',
           link: { label: '理解读取层级', link: '/guide/rules/context' },
           levels: [
             {
@@ -450,19 +450,19 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         name: rulesPackage,
         eyebrow: 'Agent rules builder',
         title: 'Turn repository Markdown into rules agents can follow.',
-        body: 'uilo-rules scans project rules, notes, and Skills, then builds AGENTS.md and CLAUDE.md with inline instructions, a required-reading gate, and an on-demand index while catching conflicts, stale docs, and oversized entry bodies early.',
+        body: 'When rules accumulate, putting everything in AGENTS.md consumes context and buries the constraints that matter. Moving long docs into docs/ alone leaves the agent without a map. uilo-rules keeps always-on constraints in the body, gates must-read rules, and leaves the rest in a concise on-demand index with descriptions.',
         features: [
           {
             title: 'Unified sources',
             body: 'Rules, project notes, and Skills share one config model.',
           },
           {
-            title: 'Context levels',
-            body: 'Choose inline, required reading, or on-demand indexing per doc.',
+            title: 'Entry stays compact',
+            body: 'Organize always-on constraints, must-read gates, and on-demand docs; tune the body budget with rules.limit (default 16KB).',
           },
           {
-            title: 'Entry files and index',
-            body: 'Build rule entry files with a reading gate and grouped index.',
+            title: 'Still discoverable after moving',
+            body: 'Keep groups, base directories, and descriptions in the index; open long docs only when a task matches.',
           },
           {
             title: 'Repositories and CI',
@@ -495,7 +495,7 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         context: {
           eyebrow: 'Context levels',
           title: 'Not every rule belongs in the system prompt.',
-          body: 'uilo-rules gives each document an explicit context level, so always-on instructions stay compact while large knowledge stays searchable.',
+          body: 'Moving low-frequency rules into docs shortens the entry, but if the entry no longer says what exists and when to read it, agents still will not look. uilo-rules keeps a grouped index, base directories, and descriptions in the entry, so large documents leave the prompt without losing discoverability.',
           link: { label: 'Understand read levels', link: '/guide/rules/context' },
           levels: [
             {

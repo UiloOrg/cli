@@ -8,7 +8,7 @@
 
 **inline and index conflicts**: inline matches within one source exit the index automatically; cross-source duplicates or conflicts with `always` fail; merge or remove one source.
 
-**16KB body limit exceeded**: build note, `always` gate and inline bodies count toward 16384 bytes; move large content to indexed sources and keep only entry files in the gate.
+**Body exceeds `rules.limit`**: the build note, `always` gate and all inline bodies count toward the budget, which defaults to 16384 bytes and can be changed with `rules.limit` (UTF-8 bytes). First trim inline sources or move them to indexed sources (omit `inline` or set `false`), keeping only entry points in the gate; raise `rules.limit` when the project genuinely needs more. The on-demand index does not count. Both `build` preflight and `check --only rules` fail when exceeded.
 
 **Claude Code does not read `AGENTS.md`**: Claude Code prefers `CLAUDE.md` when both exist; set `outputs` to `['AGENTS.md', 'CLAUDE.md']`.
 
