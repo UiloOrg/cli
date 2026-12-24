@@ -648,7 +648,7 @@ Builds AGENTS.md / CLAUDE.md rule documents from configured generic document sou
 
 **When to use**: Use to build rule documents, index existing Skill or document directories, sync sub-repository indexes, or check conventions before commits or in CI.
 
-<p class="component-meta">CLI · Since 0.4.0 · <DocLink href="https://github.com/UiloOrg/cli-rules">Source</DocLink></p>
+<p class="component-meta">CLI · Since 0.4.2 · <DocLink href="https://github.com/UiloOrg/cli-rules">Source</DocLink></p>
 
 ## Install
 
@@ -676,8 +676,8 @@ The entry body budget defaults to 16384 bytes and can be changed with `rules.lim
 
 ## Core advantages
 
-- **One field for every document source**: `rules.sources` does not distinguish rules, Skills or other Markdown; `name` groups, `desc?` guides agent usage, `glob` / `exclude?` define scope, and `inline?` chooses inline or indexed.
-- **Zero config works out of the box**: omitting `sources` uses built-in defaults (project note, public rules, project rules, local note, local rules); defaults may be absent without failing, and local files appear automatically when present.
+- **One field for every document source**: `rules.sources` does not distinguish rules, Skills or other Markdown; `name` groups, `desc?` guides agent usage, `glob` / `exclude?` define scope, `inline?` chooses inline or indexed, and `custom?` marks a project customization layer.
+- **Zero config works out of the box**: omitting `sources` uses built-in defaults (project note, public rules, project customization, private rules, project rules, project rule customization, local note, local rules); defaults may be absent without failing, and local files appear automatically when present.
 - **On-demand reading saves context**: document IDs use wildcard segments of `glob`; each group declares its absolute base directory once and entries keep only `id — description`; the index does not count toward the `rules.limit` body budget (default 16KB).
 - **Portable config with absolute outputs**: config and rule sources prefer repository-relative paths; gitignored `AGENTS.md` / `CLAUDE.md` contain absolute paths without writing machine paths back into sources or config.
 - **Three read levels**: `always` builds the top required-reading gate; `inline` (`true` or selector array) emits bodies; the rest enter the on-demand index.
@@ -740,7 +740,11 @@ project/
 ├── CLAUDE.md                    # optional: generated when outputs includes it
 ├── docs/agents/
 │   └── core/规则体系.md
+├── docs/agents.custom/          # optional: project overrides sharing public IDs
+│   ├── core/规则体系.md
+│   └── private/                 # optional: complete private rules without a public base
 ├── docs/agents.project/         # optional: project-specific rules
+├── docs/agents.project.custom/  # optional: project-rule overrides (target = 项目规则)
 └── docs/agents.local/           # optional: machine-local rules
 ```
 
@@ -768,7 +772,7 @@ description: 在任何操作前读取的规则体系说明。
 正文内容。
 ```
 
-Put project-specific diffs in `AGENTS.project.md`; `AGENTS.local.md` and `docs/agents.local/` hold machine-local content that is not committed. Do not hand-edit generated rule documents.
+Put project-specific diffs in `AGENTS.project.md`; shared cross-project overrides go in `docs/agents.custom/` (same IDs as public rules), and complete non-public rules go in `docs/agents.custom/private/`. `AGENTS.local.md` and `docs/agents.local/` hold machine-local content that is not committed. Do not hand-edit generated rule documents.
 
 ## Rules configuration
 
@@ -778,7 +782,7 @@ The `rules` section is read from the first existing file in the repository root 
 | --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `always`  | Required-reading selectors: document ID, repository-relative path or repository-contained absolute path; rendered as the gate with absolute paths and excluded from the index; duplicate IDs match all; unmatched selectors are skipped |
 | `outputs` | Rule documents to build, only `AGENTS.md` / `CLAUDE.md`; defaults to `['AGENTS.md']`; invalid, empty or duplicate values fail validation                                                                                                |
-| `sources` | Document sources: `{ name, desc?, glob, exclude?, inline? }[]`; built-in defaults are used when omitted                                                                                                                                 |
+| `sources` | Document sources: `{ name, desc?, glob, exclude?, inline?, custom?, optional? }[]`; built-in defaults are used when omitted                                                                                                             |
 | `limit`   | Rule entry body budget in UTF-8 bytes (positive integer); defaults to `16384`; counts the build note, required-reading gate and inline bodies only                                                                                      |
 | `error`   | Config load/validation error in the read result; null on success                                                                                                                                                                        |
 
@@ -834,19 +838,147 @@ rules: defineRulesConfig({
 - Inlined documents emit bodies directly and stay out of the index; frontmatter is validated and stripped into a blockquote note, while files without frontmatter (such as `AGENTS.project.md`) are emitted verbatim; multiple files are ordered by entry ID / path.
 - A document ID is the wildcard-matched path portion of the `glob`, joined with `/` in order and stripped of `.md`; any number of wildcard segments works; fixed literal segments are excluded from the ID.
 - A document has exactly one owner: inline matches within one source exit the index automatically; the same document matched by multiple inline sources, multiple indexed sources, or `always` is an error.
-- An explicitly configured source that matches no `.md` file is an error; built-in default sources are optional and may be empty.
+- An explicitly configured source that matches no `.md` file fails by default; set `optional: true` to allow absence (all built-in default sources are optional).
+- `custom` marks a project customization layer: `true` targets `公共规则` by default, `{ target: 'source-name' }` targets another source; it is mutually exclusive with `inline`, and the target must exist, be non-custom, non-inline, and have matched documents. See the next section for the full workflow.
+
+### Project customization and integration (`rules.custom`)
+
+Public rules and project-private differences share the same rule IDs. A customization file uses the same relative path and document ID as its base rule, with `description` prefixed by `项目差异：`; the builder emits mandatory pairing text automatically, and `always` sends both base and customization documents to the required-reading gate.
+
+#### Option 1: zero-config directory layout (recommended)
+
+The built-in default sources already follow this layout, so no `sources` configuration is required:
+
+```text
+docs/agents/<theme>/<topic>.md                  # public rules (shared baseline)
+docs/agents.custom/<theme>/<topic>.md           # project overrides sharing the public ID
+docs/agents.custom/private/<theme>/<topic>.md   # private rules without a public baseline
+docs/agents.project/<topic>.md                  # project-specific rules
+docs/agents.project.custom/<topic>.md           # project-rule overrides (target = 项目规则)
+```
+
+```bash
+pnpm add -D @uilo/cli-rules @uilo/config
+pnpm exec uilo-rules build                # build AGENTS.md
+pnpm exec uilo-rules check --only rules   # read-only rule/config validation
+```
+
+- Default source order: project note → public rules → project customization → private rules → project rules → project rule customization → local note → local rules.
+- All default sources are `optional: true`; absent directories are skipped without breaking existing projects. Custom sources that may be absent need explicit `optional: true`.
+- `README.md` and `AGENTS.md` must be excluded (built-in defaults already do; custom sources need explicit `exclude`) because files without frontmatter otherwise fail validation.
+- Mounting can use git submodules or plain directories; public and customization files live in separate sources and index groups.
+
+#### Writing a customization
+
+Public rule `docs/agents/core/security.md`:
+
+```md
+---
+name: core-security
+description: 在修改安全基线、鉴权或密钥存储时使用。
+---
+
+# 安全基线
+
+...
+```
+
+Project customization `docs/agents.custom/core/security.md`:
+
+```md
+---
+name: core-security-custom
+description: 项目差异：在修改安全基线、鉴权或密钥存储时使用。
+---
+
+# 安全基线（项目差异）
+
+...
+```
+
+Rules and behavior:
+
+- Use the same relative path and document ID as the base rule (both are `core/security` above); frontmatter `name` must be globally unique, preferably `<base-name>-custom`.
+- The customization `description` must be exactly `项目差异：` + the target rule's original `description` (full-width colon, no rewriting or omission).
+- Each `(target, document ID)` allows only one customization; the target must be a configured source that is non-custom, non-inline, and matches at least one document.
+- Customization files cannot use `inline`; all go to the on-demand index. Target rule files must not reference customization file paths.
+- `always` matches every group by ID: `always: ['core/security']` puts both the public and customized entries into the required-reading gate; unmatched IDs are skipped.
+- When a custom source has matched entries, the build emits mandatory pairing text under `## 按需索引` for each `custom ↔ target` pair, named by source names (no manual text needed), for example:
+
+```text
+规则绑定（强制）：
+- 「项目定制」↔「公共规则」：同名 ID 必须成对读取；命中其中任一条时必须同时读取该 ID 在两组下的全部条目（无论位于必读门禁还是按需索引），缺少任一视为未执行该规则。
+```
+
+- Private rules are ordinary sources without `custom`; they do not need matching public IDs or the `项目差异：` prefix. By default they live under `docs/agents.custom/private/**/*.md` and form a normal index group.
+- Invalid targets or files fail `build` preflight and `check --only rules`: missing/unmatched target, target is custom or inline, `custom` combined with `inline`, customization ID not present in target, description not matching the template, multiple customizations for one `(target, ID)`, or target file referencing a customization path.
+
+#### Option 2: explicit configuration (custom source name or target)
+
+When you provide `sources`, it replaces all defaults; list every source the project uses:
+
+```ts
+// uilo.config.ts
+import { defineUiloConfig } from '@uilo/config/docs';
+import { defineRulesConfig } from '@uilo/config/rules';
+
+export default defineUiloConfig({
+  rules: defineRulesConfig({
+    always: ['core/security'],
+    sources: [
+      {
+        name: '公共规则',
+        glob: 'docs/agents/**/*.md',
+        exclude: ['**/README.md', '**/AGENTS.md'],
+      },
+      {
+        name: '项目定制',
+        custom: true, // same as custom: { target: '公共规则' }
+        glob: 'docs/agents.custom/**/*.md',
+        exclude: ['**/README.md', '**/AGENTS.md', 'docs/agents.custom/private/**'],
+        optional: true,
+      },
+      {
+        name: '私有规则',
+        glob: 'docs/agents.custom/private/**/*.md',
+        exclude: ['**/README.md', '**/AGENTS.md'],
+        optional: true,
+      },
+      {
+        name: '项目规则',
+        glob: 'docs/agents.project/**/*.md',
+        exclude: ['**/README.md', '**/AGENTS.md'],
+        optional: true,
+      },
+      {
+        name: '项目规则定制',
+        custom: { target: '项目规则' }, // custom: true would target 公共规则
+        glob: 'docs/agents.project.custom/**/*.md',
+        exclude: ['**/README.md', '**/AGENTS.md'],
+        optional: true,
+      },
+    ],
+  }),
+});
+```
+
+- If you rename the `公共规则` group, `custom: true` cannot find its default target; use `custom: { target: 'your-public-source-name' }` explicitly.
+- Custom source `glob` / `exclude` follow repository-relative or repository-contained absolute patterns; indexed source globs need wildcards and must share one base directory.
 
 ### Built-in default sources
 
 When `sources` is omitted, built-in default sources are used:
 
-| Order | `name`   | `glob`                        | Notes                              |
-| ----- | -------- | ----------------------------- | ---------------------------------- |
-| 1     | 项目说明 | `AGENTS.project.md`           | `inline: true`, emitted verbatim   |
-| 2     | 公共规则 | `docs/agents/**/*.md`         | excludes `README.md` / `AGENTS.md` |
-| 3     | 项目规则 | `docs/agents.project/**/*.md` | excludes `README.md` / `AGENTS.md` |
-| 4     | 本地说明 | `AGENTS.local.md`             | `inline: true`, emitted verbatim   |
-| 5     | 本地规则 | `docs/agents.local/**/*.md`   | excludes `README.md` / `AGENTS.md` |
+| Order | `name`       | `glob`                               | Notes                                                          |
+| ----- | ------------ | ------------------------------------ | -------------------------------------------------------------- |
+| 1     | 项目说明     | `AGENTS.project.md`                  | `inline: true`, emitted verbatim                               |
+| 2     | 公共规则     | `docs/agents/**/*.md`                | excludes `README.md` / `AGENTS.md`                             |
+| 3     | 项目定制     | `docs/agents.custom/**/*.md`         | `custom: true`; excludes `README.md`, `AGENTS.md`, `private/`  |
+| 4     | 私有规则     | `docs/agents.custom/private/**/*.md` | excludes `README.md` / `AGENTS.md`; ordinary indexed source    |
+| 5     | 项目规则     | `docs/agents.project/**/*.md`        | excludes `README.md` / `AGENTS.md`                             |
+| 6     | 项目规则定制 | `docs/agents.project.custom/**/*.md` | `custom: { target: '项目规则' }`; excludes `README.md` / `AGENTS.md` |
+| 7     | 本地说明     | `AGENTS.local.md`                    | `inline: true`, emitted verbatim                               |
+| 8     | 本地规则     | `docs/agents.local/**/*.md`          | excludes `README.md` / `AGENTS.md`                             |
 
 The rules source repository (`package.json` name `agent-rules`) defaults to `**/*.md` excluding `README.md` / `AGENTS.md`. Built-in sources are optional and absent files do not fail.
 
@@ -1459,7 +1591,7 @@ Unified project configuration for build, test, linting, tsconfig, rule domains a
 
 **When to use**: Use when adding or changing toolchain and shared configuration for a Uilo project.
 
-<p class="component-meta">Project Config · Since 0.2.21 · <DocLink href="https://github.com/UiloOrg/config">Source</DocLink></p>
+<p class="component-meta">Project Config · Since 0.2.22 · <DocLink href="https://github.com/UiloOrg/config">Source</DocLink></p>
 
 ## Install
 
@@ -1532,9 +1664,9 @@ export default { rules: component };
 
 The `rules` section supports `always` (document ID or path), `outputs` (`AGENTS.md` / `CLAUDE.md`, defaulting to `['AGENTS.md']`) and optional `sources`; rule documents are built by `uilo-rules build` from `@uilo/cli-rules`.
 
-`sources` is generic document-source config: each item is `{ name, desc?, glob, exclude?, inline? }` and does not distinguish rules / Skills; `name` groups and optional `desc` overrides the default usage guidance; `inline: true` inlines the whole group, while a string array selects a subset by document ID / repository-relative or absolute `.md` path / glob; inlined documents stay out of the index and the rest join the on-demand index grouped by `name`. `glob` / `exclude` accept repository-relative or repository-contained absolute patterns (`..` and escaping the repository are rejected). Omitting `sources` uses built-in defaults (project note, public rules, project rules, local note, local rules).
+`sources` is generic document-source config: each item is `{ name, desc?, glob, exclude?, inline?, custom?, optional? }` and does not distinguish rules / Skills; `name` groups and optional `desc` overrides the default usage guidance; `inline: true` inlines the whole group, while a string array selects a subset by document ID / repository-relative or absolute `.md` path / glob; inlined documents stay out of the index and the rest join the on-demand index grouped by `name`. `custom` is a boolean or `{ target?: string }` (default target `公共规则`), marks a customization layer whose files share the target source's document ID and prefix their `description` with `项目差异：`; it is mutually exclusive with `inline`. `glob` / `exclude` accept repository-relative or repository-contained absolute patterns (`..` and escaping the repository are rejected); `optional: true` allows a source to be absent. Omitting `sources` uses built-in defaults (project note, public rules, project customization, private rules, project rules, project rule customization, local note, local rules).
 
-Built-in defaults (used when `sources` is omitted): project note (`AGENTS.project.md` inline), public rules (`docs/agents/**/*.md`), project rules (`docs/agents.project/**/*.md`), local note (`AGENTS.local.md` inline) and local rules (`docs/agents.local/**/*.md`). `@uilo/config/rules` exports defaults as `defaultRules` (regular projects) and `defaultRulesRepo` (rule source repository); customize defaults with `composeConfig(defaultRules, ...)` plus `ops` (`append` / `removeBy` / `map`, etc.) or `customize`. Writing `sources` without basing on the defaults fully replaces them.
+Built-in defaults (used when `sources` is omitted): project note (`AGENTS.project.md` inline), public rules (`docs/agents/**/*.md`), project customization (`docs/agents.custom/**/*.md`, `custom: true`, excluding `private/`), private rules (`docs/agents.custom/private/**/*.md`), project rules (`docs/agents.project/**/*.md`), project rule customization (`docs/agents.project.custom/**/*.md`, `custom: { target: '项目规则' }`), local note (`AGENTS.local.md` inline) and local rules (`docs/agents.local/**/*.md`). `@uilo/config/rules` exports defaults as `defaultRules` (regular projects) and `defaultRulesRepo` (rule source repository); customize defaults with `composeConfig(defaultRules, ...)` plus `ops` (`append` / `removeBy` / `map`, etc.) or `customize`. Writing `sources` without basing on the defaults fully replaces them.
 
 ```ts
 import { composeConfig, ops, append, removeBy } from '@uilo/config';
@@ -1571,6 +1703,32 @@ rules: composeConfig(defaultRules, {
   }
 }
 ```
+
+### Project customization (`rules.custom`)
+
+Public shared rules and project-private differences are connected through `custom`; the default sources already include the following layout, so it works with zero configuration:
+
+```text
+docs/agents/<theme>/<topic>.md                  # public rules
+docs/agents.custom/<theme>/<topic>.md           # project overrides (same ID as public rules)
+docs/agents.custom/private/<theme>/<topic>.md   # private rules without a public baseline
+docs/agents.project/<topic>.md                  # project-specific rules
+docs/agents.project.custom/<topic>.md           # project-rule overrides (target = 项目规则)
+```
+
+- Customization source: `{ name: '项目定制', custom: true, glob: 'docs/agents.custom/**/*.md', exclude: ['**/README.md', '**/AGENTS.md', 'docs/agents.custom/private/**'], optional: true }`; `custom: true` equals `custom: { target: '公共规则' }`, while other targets use `custom: { target: '项目规则' }`.
+- A customization file shares the relative path, document ID, and target rule; frontmatter `description` must be exactly `项目差异：` + the target `description`; only one override per `(target, ID)`; `custom` and `inline` are mutually exclusive; the target source must exist, be non-custom, non-inline, and match at least one document.
+
+```md
+---
+name: core-security-custom
+description: 项目差异：在修改安全基线、鉴权或密钥存储时使用。
+---
+```
+
+- When a custom source has matched entries, the builder emits mandatory pairing text under `## 按需索引` keyed by source names (`「项目定制」↔「公共规则」…`); `always` matches the same ID in both base and custom groups.
+- Private rule sources omit `custom` and need neither matching IDs nor the `项目差异：` prefix; the default glob is `docs/agents.custom/private/**/*.md`.
+- Recommended commands: `uilo-rules build` to generate and `uilo-rules check --only rules` to validate; see the “Project customization and integration (`rules.custom`)” section of the `@uilo/cli-rules` documentation for full file rules, explicit `sources` config, and error cases.
 
 ## Entry point reference
 
@@ -2748,7 +2906,7 @@ checkDocs(options?: DocsBuildOptions): Promise<DocsBuildResult>
 
 **何时使用**：生成规则文档、接入已有 Skill 或其他文档目录、同步子仓索引，或在提交前 / CI 中检查规范时使用。
 
-<p class="component-meta">命令行 · 起始版本 0.4.0 · <DocLink href="https://github.com/UiloOrg/cli-rules">源码</DocLink></p>
+<p class="component-meta">命令行 · 起始版本 0.4.2 · <DocLink href="https://github.com/UiloOrg/cli-rules">源码</DocLink></p>
 
 ## 安装
 
@@ -2776,8 +2934,8 @@ pnpm add @uilo/cli-rules
 
 ## 核心优势
 
-- **一个字段统一所有文档源**：`rules.sources` 不区分规则、Skill 或其他 Markdown；`name` 分组、`desc?` 指导代理使用、`glob` / `exclude?` 控制范围、`inline?` 控制内联或进入索引。
-- **零配置即可使用**：省略 `sources` 使用内置默认源（项目说明、公共规则、项目规则、本地说明、本地规则）；默认源缺失不报错，本机内容仅在本地存在时自动包含。
+- **一个字段统一所有文档源**：`rules.sources` 不区分规则、Skill 或其他 Markdown；`name` 分组、`desc?` 指导代理使用、`glob` / `exclude?` 控制范围、`inline?` 控制内联或进入索引、`custom?` 标记项目定制层。
+- **零配置即可使用**：省略 `sources` 使用内置默认源（项目说明、公共规则、项目定制、私有规则、项目规则、项目规则定制、本地说明、本地规则）；默认源缺失不报错，本机内容仅在本地存在时自动包含。
 - **按需读取，节省上下文**：文档 ID 取 `glob` 通配符路径段；每组只声明一次绝对基准目录，条目只写 `id — description`；按需索引不计入 `rules.limit` 正文预算（默认 16KB）。
 - **配置可移植，产物含绝对路径**：配置与规则源推荐仓库相对路径；gitignored 的 `AGENTS.md` / `CLAUDE.md` 输出绝对路径，不把机器路径写回源或配置。
 - **三级读取职责**：`always` 生成顶部必读门禁；`inline`（`true` 或选择器数组）直接输出正文；其余进入按需索引。
@@ -2840,7 +2998,11 @@ project/
 ├── CLAUDE.md                    # 可选：配置 outputs 后生成
 ├── docs/agents/
 │   └── core/规则体系.md
+├── docs/agents.custom/          # 可选：项目定制（与公共规则同 ID 的差异）
+│   ├── core/规则体系.md
+│   └── private/                 # 可选：无公开基线的完整私有规则
 ├── docs/agents.project/         # 可选：项目独立规则
+├── docs/agents.project.custom/  # 可选：项目规则定制（target = 项目规则）
 └── docs/agents.local/           # 可选：本机规则
 ```
 
@@ -2868,7 +3030,7 @@ description: 在任何操作前读取的规则体系说明。
 正文内容。
 ```
 
-`AGENTS.project.md` 写项目差异；`AGENTS.local.md`、`docs/agents.local/` 为本机内容，不提交。生成的规则文档勿手改。
+`AGENTS.project.md` 写项目差异；跨项目共享的 Uilo 项目差异放 `docs/agents.custom/`（与公开规则同 ID）；无法公开的完整规则放 `docs/agents.custom/private/`。`AGENTS.local.md`、`docs/agents.local/` 为本机内容，不提交。生成的规则文档勿手改。
 
 ## 规则配置
 
@@ -2878,7 +3040,7 @@ description: 在任何操作前读取的规则体系说明。
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `always`  | 必读选择器数组：文档 ID、仓库根相对路径或仓库内绝对路径；生成“必读门禁”并输出绝对文件路径，不进入索引；重复 ID 全部命中；未命中跳过 |
 | `outputs` | 构建输出的规则文档，仅支持 `AGENTS.md` / `CLAUDE.md`；省略默认 `['AGENTS.md']`，非法、空数组或重复会校验失败                        |
-| `sources` | 文档源数组，每项 `{ name, desc?, glob, exclude?, inline? }`；省略时使用内置默认源                                                   |
+| `sources` | 文档源数组，每项 `{ name, desc?, glob, exclude?, inline?, custom?, optional? }`；省略时使用内置默认源                                                    |
 | `limit`   | 规则入口正文预算（UTF-8 字节，正整数）；省略默认 `16384`；只统计生成说明、必读门禁与 inline 正文                                    |
 | `error`   | 读取结果中的加载/配置错误；成功为 `null`                                                                                            |
 
@@ -2934,19 +3096,147 @@ rules: defineRulesConfig({
 - 内联文档直接输出正文且不进入索引；有 frontmatter 时校验并剥离为引用块说明，无 frontmatter（如 `AGENTS.project.md`）原样输出；多个文件按条目 ID／路径排序拼接。
 - 文档 ID = `glob` 中通配符匹配到的路径段按顺序用 `/` 拼接并去掉 `.md`；无论多少通配符均不限制层级；固定字面段不入 ID。
 - 同一文档只能有一个归属：同一 source 内 inline 命中后自动退出索引；跨 source 被多个 inline 命中、被多个索引源命中，或与 `always` 冲突时报错。
-- 显式配置的源未匹配任何 `.md` 报错；省略 `sources` 时的默认源允许缺失为空。
+- 显式配置的源未匹配任何 `.md` 时默认报错；设 `optional: true` 允许缺失（内置默认源均为可选）。
+- `custom` 标记项目定制层：`true` 默认对应 `公共规则`，`{ target: 'source名' }` 指向其他 source；与 `inline` 互斥，target 必须是存在、非 custom、非 inline 且命中至少一个文档的 source。详细用法见下节。
+
+### 项目定制与接入（`rules.custom`）
+
+公开通用规则与项目私有差异共用同一套文档 ID。定制文件与基础规则相对路径、文档 ID 相同，`description` 前缀为 `项目差异：`；工具自动为成对规则生成强制绑定文本，`always` 会把基础与定制文档同时送入必读门禁。
+
+#### 方式一：零配置目录接入（推荐）
+
+默认源已包含完整目录约定，不需要手写 `sources`：
+
+```text
+docs/agents/<theme>/<topic>.md                  # 公共规则（公开基线）
+docs/agents.custom/<theme>/<topic>.md           # 项目定制：与公共规则同 ID 的差异
+docs/agents.custom/private/<theme>/<topic>.md   # 私有规则：无公开基线的完整规则
+docs/agents.project/<topic>.md                  # 项目独立规则
+docs/agents.project.custom/<topic>.md           # 项目规则定制：target = 项目规则
+```
+
+```bash
+pnpm add -D @uilo/cli-rules @uilo/config
+pnpm exec uilo-rules build                # 生成 AGENTS.md
+pnpm exec uilo-rules check --only rules   # 只读校验规则与配置
+```
+
+- 默认源顺序：项目说明 → 公共规则 → 项目定制 → 私有规则 → 项目规则 → 项目规则定制 → 本地说明 → 本地规则。
+- 默认源全部 `optional: true`，未接入的目录自动跳过，不影响已有项目；自定义源要允许缺失需自行设置 `optional: true`。
+- `README.md` / `AGENTS.md` 必须排除（默认源已排除；自定义源需显式写 `exclude`），否则缺少 frontmatter 会报错。
+- 公开规则与定制规则分别来自不同 source，按组进入按需索引；源文件和挂载方式可以使用 git submodule 或普通目录。
+
+#### 定制文件写法
+
+公共规则 `docs/agents/core/security.md`：
+
+```md
+---
+name: core-security
+description: 在修改安全基线、鉴权或密钥存储时使用。
+---
+
+# 安全基线
+
+……
+```
+
+项目定制 `docs/agents.custom/core/security.md`：
+
+```md
+---
+name: core-security-custom
+description: 项目差异：在修改安全基线、鉴权或密钥存储时使用。
+---
+
+# 安全基线（项目差异）
+
+……
+```
+
+约束与行为：
+
+- 相对路径与基础规则一致，文档 ID 相同（上例同为 `core/security`）；frontmatter `name` 必须全局唯一，建议 `<基础 name>-custom`。
+- 定制 `description` 严格为 `项目差异：` + target 规则 `description` 原文（全角冒号，不改写、不省略）。
+- 每个 `(target, 文档 ID)` 只允许一份定制；target 必须是非 custom、非 inline 且实际有命中文档的 source。
+- 定制文件不允许 `inline`，全部进入按需索引；target 规则文件不得引用定制文件路径。
+- `always` 按 ID 命中所有组：`always: ['core/security']` 时公开规则与定制规则同时写入门禁；未命中 ID 跳过。
+- 定制源存在命中条目时，在 `## 按需索引` 下自动生成按 source 名输出的强制绑定文本（无需手工写入，例如）：
+
+```text
+规则绑定（强制）：
+- 「项目定制」↔「公共规则」：同名 ID 必须成对读取；命中其中任一条时必须同时读取该 ID 在两组下的全部条目（无论位于必读门禁还是按需索引），缺少任一视为未执行该规则。
+```
+
+- 私有规则是普通 source（不设 `custom`），不要求与公开规则同 ID 或 `项目差异：` 前缀，默认放 `docs/agents.custom/private/**/*.md` 并进入普通索引分组。
+- target 配置或文件不合法时 `build` 预检中止且 `check --only rules` 失败：target 不存在/无命中、target 是 custom 或 inline、`custom` 与 `inline` 同设、定制 ID 不在 target 中、`description` 不匹配模板、同一 target+ID 多份定制、target 文件引用定制路径。
+
+#### 方式二：显式配置（自定义 source 名或 target）
+
+不省略 `sources` 时完整替换默认源，需要列出项目实际使用的全部 source：
+
+```ts
+// uilo.config.ts
+import { defineUiloConfig } from '@uilo/config/docs';
+import { defineRulesConfig } from '@uilo/config/rules';
+
+export default defineUiloConfig({
+  rules: defineRulesConfig({
+    always: ['core/security'],
+    sources: [
+      {
+        name: '公共规则',
+        glob: 'docs/agents/**/*.md',
+        exclude: ['**/README.md', '**/AGENTS.md'],
+      },
+      {
+        name: '项目定制',
+        custom: true, // 等价于 custom: { target: '公共规则' }
+        glob: 'docs/agents.custom/**/*.md',
+        exclude: ['**/README.md', '**/AGENTS.md', 'docs/agents.custom/private/**'],
+        optional: true,
+      },
+      {
+        name: '私有规则',
+        glob: 'docs/agents.custom/private/**/*.md',
+        exclude: ['**/README.md', '**/AGENTS.md'],
+        optional: true,
+      },
+      {
+        name: '项目规则',
+        glob: 'docs/agents.project/**/*.md',
+        exclude: ['**/README.md', '**/AGENTS.md'],
+        optional: true,
+      },
+      {
+        name: '项目规则定制',
+        custom: { target: '项目规则' }, // 或 custom: true 默认指向 公共规则
+        glob: 'docs/agents.project.custom/**/*.md',
+        exclude: ['**/README.md', '**/AGENTS.md'],
+        optional: true,
+      },
+    ],
+  }),
+});
+```
+
+- 重命名了 `公共规则` 分组时，`custom: true` 的默认 target 会找不到；请写 `custom: { target: '你的公共规则 source 名' }`。
+- 自定义源 `glob` / `exclude` 遵守仓库根相对或仓库内绝对路径规则；索引源 glob 必须含通配符且共享基准目录。
 
 ### 默认源
 
 省略 `sources` 时使用内置默认源：
 
-| 顺序 | `name`   | `glob`                        | 说明                         |
-| ---- | -------- | ----------------------------- | ---------------------------- |
-| 1    | 项目说明 | `AGENTS.project.md`           | `inline: true`，原样内联     |
-| 2    | 公共规则 | `docs/agents/**/*.md`         | 排除 `README.md`/`AGENTS.md` |
-| 3    | 项目规则 | `docs/agents.project/**/*.md` | 排除 `README.md`/`AGENTS.md` |
-| 4    | 本地说明 | `AGENTS.local.md`             | `inline: true`，原样内联     |
-| 5    | 本地规则 | `docs/agents.local/**/*.md`   | 排除 `README.md`/`AGENTS.md` |
+| 顺序 | `name`       | `glob`                               | 说明                                                          |
+| ---- | ------------ | ------------------------------------ | ------------------------------------------------------------- |
+| 1    | 项目说明     | `AGENTS.project.md`                  | `inline: true`，原样内联                                      |
+| 2    | 公共规则     | `docs/agents/**/*.md`                | 排除 `README.md`/`AGENTS.md`                                  |
+| 3    | 项目定制     | `docs/agents.custom/**/*.md`         | `custom: true`；排除 `README.md`、`AGENTS.md`、`private/`     |
+| 4    | 私有规则     | `docs/agents.custom/private/**/*.md` | 排除 `README.md`/`AGENTS.md`；普通索引源                      |
+| 5    | 项目规则     | `docs/agents.project/**/*.md`        | 排除 `README.md`/`AGENTS.md`                                  |
+| 6    | 项目规则定制 | `docs/agents.project.custom/**/*.md` | `custom: { target: '项目规则' }`；排除 `README.md`/`AGENTS.md` |
+| 7    | 本地说明     | `AGENTS.local.md`                    | `inline: true`，原样内联                                      |
+| 8    | 本地规则     | `docs/agents.local/**/*.md`          | 排除 `README.md`/`AGENTS.md`                                  |
 
 规则源仓库（`package.json` name 为 `agent-rules`）默认源为 `**/*.md`（排除 `README.md`/`AGENTS.md`）。默认源均为可选源，缺失不报错。
 
@@ -3559,7 +3849,7 @@ loadCliMessages(dirs: string[], locales?: string[]): Record<string, MessageTree>
 
 **何时使用**：新增或调整 Uilo 项目的工具链与共享配置时使用。
 
-<p class="component-meta">工程配置 · 起始版本 0.2.21 · <DocLink href="https://github.com/UiloOrg/config">源码</DocLink></p>
+<p class="component-meta">工程配置 · 起始版本 0.2.22 · <DocLink href="https://github.com/UiloOrg/config">源码</DocLink></p>
 
 ## 安装
 
@@ -3632,9 +3922,9 @@ export default { rules: component };
 
 `rules` 段支持 `always`（文档 ID 或路径）、`outputs`（`AGENTS.md` / `CLAUDE.md`，省略默认 `['AGENTS.md']`）与可选 `sources` 文档源；由 `@uilo/cli-rules` 的 `uilo-rules build` 构建规则文档。
 
-`sources` 是通用文档源配置：每项 `{ name, desc?, glob, exclude?, inline? }`，不区分规则 / Skill；`name` 分组，`desc` 可选覆盖默认使用说明；`inline` 为 `true` 时整组内联，为字符串数组时按文档 ID／仓库内相对或绝对 `.md` 路径／glob 只内联组内部分文档，内联文档不进索引，其余按 `name` 分组进入按需索引。`glob` / `exclude` 支持仓库根相对或仓库内绝对模式（禁止 `..` 与越界）。省略 `sources` 使用内置默认源（项目说明、公共规则、项目规则、本地说明、本地规则）。
+`sources` 是通用文档源配置：每项 `{ name, desc?, glob, exclude?, inline?, custom?, optional? }`，不区分规则 / Skill；`name` 分组，`desc` 可选覆盖默认使用说明；`inline` 为 `true` 时整组内联，为字符串数组时按文档 ID／仓库内相对或绝对 `.md` 路径／glob 只内联组内部分文档，内联文档不进索引，其余按 `name` 分组进入按需索引。`custom` 为布尔值或 `{ target?: string }`（默认 target `公共规则`），标记项目定制层，文件与目标规则同 ID 且 `description` 为 `项目差异：` + 目标描述；与 `inline` 互斥。`glob` / `exclude` 支持仓库根相对或仓库内绝对模式（禁止 `..` 与越界）；`optional: true` 允许源缺失。省略 `sources` 使用内置默认源（项目说明、公共规则、项目定制、私有规则、项目规则、项目规则定制、本地说明、本地规则）。
 
-内置默认源（省略 `sources` 时生效）为：项目说明（`AGENTS.project.md` inline）、公共规则（`docs/agents/**/*.md`）、项目规则（`docs/agents.project/**/*.md`）、本地说明（`AGENTS.local.md` inline）、本地规则（`docs/agents.local/**/*.md`）。`@uilo/config/rules` 以 `defaultRules`（普通项目）与 `defaultRulesRepo`（规则源仓库）导出默认配置，修改默认值应使用 `composeConfig(defaultRules, ...)` 搭配 `ops`（`append` / `removeBy` / `map` 等）或 `customize`；不基于默认值直接写 `sources` 时才完整替换默认源。
+内置默认源（省略 `sources` 时生效）为：项目说明（`AGENTS.project.md` inline）、公共规则（`docs/agents/**/*.md`）、项目定制（`docs/agents.custom/**/*.md`，`custom: true`，排除 `private/`）、私有规则（`docs/agents.custom/private/**/*.md`）、项目规则（`docs/agents.project/**/*.md`）、项目规则定制（`docs/agents.project.custom/**/*.md`，`custom: { target: '项目规则' }`）、本地说明（`AGENTS.local.md` inline）、本地规则（`docs/agents.local/**/*.md`）。`@uilo/config/rules` 以 `defaultRules`（普通项目）与 `defaultRulesRepo`（规则源仓库）导出默认配置，修改默认值应使用 `composeConfig(defaultRules, ...)` 搭配 `ops`（`append` / `removeBy` / `map` 等）或 `customize`；不基于默认值直接写 `sources` 时才完整替换默认源。
 
 ```ts
 import { composeConfig, ops, append, removeBy } from '@uilo/config';
@@ -3671,6 +3961,32 @@ rules: composeConfig(defaultRules, {
   }
 }
 ```
+
+### 规则定制（`rules.custom`）
+
+公开通用规则与项目私有差异通过 `custom` 关联：默认源已内置下列目录，零配置即可接入：
+
+```text
+docs/agents/<theme>/<topic>.md                  # 公共规则
+docs/agents.custom/<theme>/<topic>.md           # 项目定制（与公共规则同 ID）
+docs/agents.custom/private/<theme>/<topic>.md   # 私有规则（无公开基线的完整规则）
+docs/agents.project/<topic>.md                  # 项目独立规则
+docs/agents.project.custom/<topic>.md           # 项目规则定制（target = 项目规则）
+```
+
+- 定制源：`{ name: '项目定制', custom: true, glob: 'docs/agents.custom/**/*.md', exclude: ['**/README.md', '**/AGENTS.md', 'docs/agents.custom/private/**'], optional: true }`；`custom: true` 等价于 `custom: { target: '公共规则' }`，其他 target 写 `custom: { target: '项目规则' }`。
+- 定制文件与 target 文件相对路径、文档 ID 相同；frontmatter `description` 严格为 `项目差异：` + target 规则 `description`；同一 `(target, ID)` 仅一份；`custom` 与 `inline` 互斥；target 必须是存在、非 custom、非 inline 且有命中条目的 source。
+
+```md
+---
+name: core-security-custom
+description: 项目差异：在修改安全基线、鉴权或密钥存储时使用。
+---
+```
+
+- 定制源有命中条目时，构建器在 `## 按需索引` 下按 source 名生成强制绑定文本（`「项目定制」↔「公共规则」：同名 ID 必须成对读取…`）；`always` 同名 ID 同时命中基础与定制文档。
+- 私有规则 source 不设 `custom`，不要求同 ID 或 `项目差异：` 前缀；默认 `docs/agents.custom/private/**/*.md`。
+- 推荐命令：`uilo-rules build` 生成；`uilo-rules check --only rules` 校验；详细的文件规范、显式 `sources` 配置和错误说明见 `@uilo/cli-rules` 文档的「项目定制与接入（rules.custom）」。
 
 ## 入口速查
 
