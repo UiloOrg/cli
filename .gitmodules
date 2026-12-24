@@ -21,18 +21,18 @@
 	url = git@github.com:UiloOrg/cli-dev.git
 	branch = main
 
-[submodule "packages/docs"]
-	path = packages/docs
-	url = git@github.com:UiloOrg/cli-docs.git
+[submodule "packages/press"]
+	path = packages/press
+	url = git@github.com:UiloOrg/cli-press.git
 
 [submodule "packages/publish"]
 	path = packages/publish
 	url = git@github.com:UiloOrg/cli-publish.git
 	branch = main
 
-[submodule "packages/rules"]
-	path = packages/rules
-	url = git@github.com:UiloOrg/cli-rules.git
+[submodule "packages/agents-md"]
+	path = packages/agents-md
+	url = git@github.com:UiloOrg/cli-agents-md.git
 
 [submodule "packages/skeleton"]
 	path = packages/skeleton

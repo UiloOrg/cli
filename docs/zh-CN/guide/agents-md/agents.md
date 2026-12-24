@@ -29,25 +29,25 @@ export default defineUiloConfig({
 | 读取 `AGENTS.md` 的代理（如 Codex） | `AGENTS.md`                                                | 按代理自己的项目 skills 目录挂载                             |
 | 其它工具                            | 将其项目 instructions 指向生成的 `AGENTS.md` / `CLAUDE.md` | 按工具配置挂载                                               |
 
-`uilo-rules` 只负责把规则与 Skill 文档构建成标准入口文档；不负责把规则同步到各工具私有目录，这类分发可与 rulesync / Ruler 等工具组合。
+`uilo-agents-md` 只负责把规则与 Skill 文档构建成标准入口文档；不负责把规则同步到各工具私有目录，这类分发可与 rulesync / Ruler 等工具组合。
 
 ## CI 与 monorepo
 
 ```bash
 # CI 只读校验（单进程聚合规则、组件结构等检查）
-pnpm exec uilo-rules check
+pnpm exec uilo-agents-md check
 
 # 只校验指定 facet，并输出机器可读 JSON
-pnpm exec uilo-rules check --only rules,agents --json
+pnpm exec uilo-agents-md check --only rules,agents --json
 
 # monorepo 同时校验嵌套规则仓
-pnpm exec uilo-rules check --only agents --workspace --json
+pnpm exec uilo-agents-md check --only agents --workspace --json
 
 # 本地生成（不要在 CI 中用 build 代替 check）
-pnpm exec uilo-rules build
-pnpm exec uilo-rules build --workspace
+pnpm exec uilo-agents-md build
+pnpm exec uilo-agents-md build --workspace
 ```
 
 - 子仓需要各自的 `uilo.config.*`；在根仓运行 `--workspace`。
 - 规则文档修改后需重新 `build`，`check` 会报告“产物与规则源不一致”。
-- 详见 [`uilo-rules` 参考](/zh-CN/cli/cli-rules) 与 [FAQ](/zh-CN/guide/faq)。
+- 详见 [`uilo-agents-md` 参考](/zh-CN/cli/cli-agents-md) 与 [FAQ](/zh-CN/guide/faq)。

@@ -4,7 +4,7 @@ Browse Uilo CLIs and engineering libraries by category to find the right tool fo
 
 ## CLI
 
-### [Rules Builder](/cli/cli-rules) `CLI`
+### [AGENTS.md Builder](/cli/cli-agents-md) `CLI`
 
 Builds AGENTS.md / CLAUDE.md rule documents from configured generic document sources (inline bodies, required-reading gate, grouped on-demand index and absolute base directories) and provides rule and component structure checks.
 
@@ -20,7 +20,7 @@ Unified project configuration for build, test, linting, tsconfig, rule domains a
 
 ## Docs Toolchain
 
-### [Docs Generator](/cli/cli-docs) `CLI`
+### [Uilo Press](/cli/cli-press) `CLI`
 
 Generates component, library, CLI and guide docs from config, TSDoc and content sources, validating READMEs, templates and missing i18n.
 

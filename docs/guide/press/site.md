@@ -15,8 +15,8 @@ export default defineUiloConfig({
       readmes: true,
       input: {
         entries: [
-          { dir: 'packages/rules', group: 'cli' },
-          { dir: 'packages/docs', group: 'cli' },
+          { dir: 'packages/agents-md', group: 'cli' },
+          { dir: 'packages/press', group: 'cli' },
         ],
       },
       output: { root: 'docs' },
@@ -48,8 +48,8 @@ export default defineUiloConfig({
 | `output.llms` / `output.llmsFull`                   | LLM index and full docs              | `{root}/public/llms.txt`, `{root}/public/llms-full.txt` |
 
 ```bash
-pnpm exec uilo-docs build --readmes   # Generate and validate
-pnpm exec uilo-docs check --readmes   # Read-only check (CI)
+pnpm exec uilo-press build --readmes   # Generate and validate
+pnpm exec uilo-press check --readmes   # Read-only check (CI)
 ```
 
 `check` rejects concatenated duplicate headings (such as `### Foo### Foo`) and references to the removed legacy shared-rule entry path. Generation only cleans pages recorded in the previous `manifest` and never recursively deletes route directories.
@@ -57,7 +57,7 @@ pnpm exec uilo-docs check --readmes   # Read-only check (CI)
 ## Custom plugins and templates
 
 ```ts
-import { definePlugin } from '@uilo/cli-docs';
+import { definePlugin } from '@uilo/cli-press';
 
 export default definePlugin({
   name: 'changelog',
@@ -85,7 +85,7 @@ export default definePlugin({
 `translate` fills i18n metadata only (component descriptions, command summaries/options, API descriptions) and never prose `content/en-US.md`:
 
 ```bash
-pnpm exec uilo-docs translate
+pnpm exec uilo-press translate
 ```
 
 Without `UILO_DOC_TRANSLATOR` it only prints the pending count and usage, writing nothing. Minimal translator:
@@ -102,7 +102,7 @@ process.stdout.write(JSON.stringify({ translations }));
 ```
 
 ```bash
-UILO_DOC_TRANSLATOR='node scripts/translate.mjs' pnpm exec uilo-docs translate
+UILO_DOC_TRANSLATOR='node scripts/translate.mjs' pnpm exec uilo-press translate
 ```
 
-Prefer the generated `sidebar.json`, `manifest.json` and `llms*.txt` when deploying per-tool URLs; never edit generated outputs, fix sources/config and regenerate. See the [`uilo-docs` reference](/cli/cli-docs) for all options.
+Prefer the generated `sidebar.json`, `manifest.json` and `llms*.txt` when deploying per-tool URLs; never edit generated outputs, fix sources/config and regenerate. See the [`uilo-press` reference](/cli/cli-press) for all options.

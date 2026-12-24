@@ -1,11 +1,11 @@
-# Rules quick start
+# AGENTS.md Builder quick start
 
-`uilo-rules` scans repository Markdown (rules, Skills, notes) into standard rule documents: it builds `AGENTS.md` / `CLAUDE.md` and validates them in read-only mode before commits or in CI.
+`uilo-agents-md` scans repository Markdown (rules, Skills, notes) into standard rule documents: it builds `AGENTS.md` / `CLAUDE.md` and validates them in read-only mode before commits or in CI.
 
 ## Install
 
 ```bash
-pnpm add -D @uilo/cli-rules @uilo/config
+pnpm add -D @uilo/cli-agents-md @uilo/config
 ```
 
 ## Configure
@@ -44,14 +44,14 @@ export default defineUiloConfig({
 
 ```bash
 # Generate AGENTS.md / CLAUDE.md
-pnpm exec uilo-rules build
+pnpm exec uilo-agents-md build
 
 # Read-only check for CI
-pnpm exec uilo-rules check
+pnpm exec uilo-agents-md check
 
 # Monorepo: build / check nested rule repositories
-pnpm exec uilo-rules build --workspace
-pnpm exec uilo-rules check --workspace
+pnpm exec uilo-agents-md build --workspace
+pnpm exec uilo-agents-md check --workspace
 ```
 
 Add generated files to `.gitignore` (commit config and sources, regenerate on the target machine):
@@ -63,6 +63,6 @@ Add generated files to `.gitignore` (commit config and sources, regenerate on th
 
 ## Next
 
-- [Read levels & context](/guide/rules/context): choose inline, required or on-demand docs.
-- [Agents & CI](/guide/rules/agents): entry points and automated checks.
-- [Full configuration & API](/cli/cli-rules).
+- [Read levels & context](/guide/agents-md/context): choose inline, required or on-demand docs.
+- [Agents & CI](/guide/agents-md/agents): entry points and automated checks.
+- [Full configuration & API](/cli/cli-agents-md).

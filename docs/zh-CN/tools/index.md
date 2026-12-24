@@ -4,7 +4,7 @@
 
 ## 命令行
 
-### [规则文档构建器](/zh-CN/cli/cli-rules) `CLI`
+### [AGENTS.md Builder](/zh-CN/cli/cli-agents-md) `CLI`
 
 按配置的通用文档源构建 AGENTS.md / CLAUDE.md 规则文档（inline 正文、必读门禁、按组按需索引与绝对基准目录），并提供规则与组件结构校验。
 
@@ -20,7 +20,7 @@
 
 ## 文档工具链
 
-### [文档生成器](/zh-CN/cli/cli-docs) `CLI`
+### [Uilo Press](/zh-CN/cli/cli-press) `CLI`
 
 从配置、TSDoc 与内容源生成组件、函数库、CLI 和指南文档，校验 README、模板与 i18n 缺失。
 

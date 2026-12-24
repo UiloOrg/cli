@@ -16,7 +16,10 @@ const props = defineProps<{
 const { lang } = useData();
 const locale = computed<DemoLocale>(() => (lang.value.startsWith('zh') ? 'zh-CN' : 'en-US'));
 const localePath = useLocalePath();
-const asset = (ext: string) => withBase(`/demos/uilo-${props.toolKey}-demo-${locale.value}.${ext}`);
+const assetStem = computed(() =>
+  props.toolKey === 'rules' ? 'uilo-agents-md-demo' : 'uilo-press-demo',
+);
+const asset = (ext: string) => withBase(`/demos/${assetStem.value}-${locale.value}.${ext}`);
 </script>
 
 <template>

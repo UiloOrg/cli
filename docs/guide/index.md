@@ -1,32 +1,32 @@
 # Guide
 
-> This guide covers two independent tools: `uilo-rules` (rules document builder) and `@uilo/cli-docs` (docs generator). Each has its own quick start, configuration and reference; use either one on its own.
+> This guide covers two independent tools: `uilo-agents-md` (AGENTS.md Builder) and `@uilo/cli-press` (Uilo Press). Each has its own quick start, configuration and reference; use either one on its own.
 
 ## Choose a path
 
-### Rules
+### AGENTS.md Builder
 
-1. [Rules quick start](/guide/rules/): install, configure, build and check `AGENTS.md` / `CLAUDE.md`.
-2. [Read levels & context](/guide/rules/context): decide what is inline, required reading or indexed on demand.
-3. [Agents & CI](/guide/rules/agents): output files, mainstream agent entry points, monorepo and checks.
+1. [AGENTS.md Builder quick start](/guide/agents-md/): install, configure, build and check `AGENTS.md` / `CLAUDE.md`.
+2. [Read levels & context](/guide/agents-md/context): decide what is inline, required reading or indexed on demand.
+3. [Agents & CI](/guide/agents-md/agents): output files, mainstream agent entry points, monorepo and checks.
 
-### Docs
+### Uilo Press
 
-1. [Docs quick start](/guide/docs/): install, configure and generate package or site documentation.
-2. [Sites, plugins & translation](/guide/docs/site): site aggregation, outputs, custom plugins, translation and templates.
+1. [Uilo Press quick start](/guide/press/): install, configure and generate package or site documentation.
+2. [Sites, plugins & translation](/guide/press/site): site aggregation, outputs, custom plugins, translation and templates.
 
 ## Guide contents
 
-### Rules
+### AGENTS.md Builder
 
-- [Rules quick start](/guide/rules/): install, minimal config, build and check.
-- [Read levels & context](/guide/rules/context): inline / always / on-demand index.
-- [Agents & CI](/guide/rules/agents): `AGENTS.md` / `CLAUDE.md`, agent compatibility, monorepo, CI.
+- [AGENTS.md Builder quick start](/guide/agents-md/): install, minimal config, build and check.
+- [Read levels & context](/guide/agents-md/context): inline / always / on-demand index.
+- [Agents & CI](/guide/agents-md/agents): `AGENTS.md` / `CLAUDE.md`, agent compatibility, monorepo, CI.
 
-### Docs
+### Uilo Press
 
-- [Docs quick start](/guide/docs/): package docs, site docs, generation and validation.
-- [Sites, plugins & translation](/guide/docs/site): site aggregation, outputs, custom plugins, translation and templates.
+- [Uilo Press quick start](/guide/press/): package docs, site docs, generation and validation.
+- [Sites, plugins & translation](/guide/press/site): site aggregation, outputs, custom plugins, translation and templates.
 
 ### Help
 
@@ -41,6 +41,6 @@
 
 ## Reference
 
-- [`uilo-rules` reference](/cli/cli-rules): complete configuration, default sources, CLI, API and context behavior.
-- [`uilo-docs` reference](/cli/cli-docs): configuration, templates, plugins, translation, validation and outputs.
-- [Related packages overview](/packages/): engineering packages used alongside the rules builder and docs generator.
+- [`uilo-agents-md` reference](/cli/cli-agents-md): complete configuration, default sources, CLI, API and context behavior.
+- [`uilo-press` reference](/cli/cli-press): configuration, templates, plugins, translation, validation and outputs.
+- [Related packages overview](/packages/): engineering packages used alongside AGENTS.md Builder and Uilo Press.

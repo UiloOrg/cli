@@ -29,25 +29,25 @@ Never hand-edit one and generate the other. Paths in the gate and index are abso
 | Agents reading `AGENTS.md` (e.g. Codex) | `AGENTS.md`                                                       | Mount into the agent's project skills directory              |
 | Other tools                             | Point project instructions to generated `AGENTS.md` / `CLAUDE.md` | Mount per tool config                                        |
 
-`uilo-rules` builds standard entry documents and does not sync rules into tool-private directories; compose with rulesync / Ruler for native distribution.
+`uilo-agents-md` builds standard entry documents and does not sync rules into tool-private directories; compose with rulesync / Ruler for native distribution.
 
 ## CI and monorepo
 
 ```bash
 # Read-only CI check (aggregates rules, component structure and more)
-pnpm exec uilo-rules check
+pnpm exec uilo-agents-md check
 
 # Selected facets with machine-readable JSON
-pnpm exec uilo-rules check --only rules,agents --json
+pnpm exec uilo-agents-md check --only rules,agents --json
 
 # Monorepo nested rule repositories
-pnpm exec uilo-rules check --only agents --workspace --json
+pnpm exec uilo-agents-md check --only agents --workspace --json
 
 # Local build (do not replace check with build in CI)
-pnpm exec uilo-rules build
-pnpm exec uilo-rules build --workspace
+pnpm exec uilo-agents-md build
+pnpm exec uilo-agents-md build --workspace
 ```
 
 - Each sub-repository needs its own `uilo.config.*`; run `--workspace` at the root.
 - Run `build` after editing rule sources; `check` reports stale generated documents.
-- See the [`uilo-rules` reference](/cli/cli-rules) and [FAQ](/guide/faq).
+- See the [`uilo-agents-md` reference](/cli/cli-agents-md) and [FAQ](/guide/faq).

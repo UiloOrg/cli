@@ -42,8 +42,8 @@ export default defineUiloConfig({
       readmes: true,
       input: {
         entries: [
-          { dir: 'packages/rules', group: 'cli' },
-          { dir: 'packages/docs', group: 'cli' },
+          { dir: 'packages/agents-md', group: 'cli' },
+          { dir: 'packages/press', group: 'cli' },
           { dir: 'packages/config', group: 'config' },
           { dir: 'packages/docs-theme', group: 'docs' },
           { dir: 'packages/docs-plugins', group: 'docs' },
@@ -71,7 +71,7 @@ export default defineUiloConfig({
           },
           kinds: ['cli'],
           groupOverrides: {
-            'cli-docs': { 'zh-CN': '命令行', 'en-US': 'CLI' },
+            'cli-press': { 'zh-CN': '命令行', 'en-US': 'CLI' },
           },
         },
         {
@@ -84,7 +84,7 @@ export default defineUiloConfig({
             'en-US': 'Engineering libraries reused by child apps and toolchains.',
           },
           kinds: ['library', 'guide'],
-          slugs: ['cli-docs'],
+          slugs: ['cli-press'],
         },
       ],
       overview: {
@@ -113,18 +113,18 @@ export default defineUiloConfig({
               items: [{ text: '指南总览', link: '/zh-CN/guide/' }],
             },
             {
-              text: 'Rules',
+              text: 'AGENTS.md Builder',
               items: [
-                { text: 'Rules 快速开始', link: '/zh-CN/guide/rules/' },
-                { text: '读取层级与上下文', link: '/zh-CN/guide/rules/context' },
-                { text: '接入主流 Agent 与 CI', link: '/zh-CN/guide/rules/agents' },
+                { text: 'AGENTS.md Builder 快速开始', link: '/zh-CN/guide/agents-md/' },
+                { text: '读取层级与上下文', link: '/zh-CN/guide/agents-md/context' },
+                { text: '接入主流 Agent 与 CI', link: '/zh-CN/guide/agents-md/agents' },
               ],
             },
             {
-              text: 'Docs',
+              text: 'Uilo Press',
               items: [
-                { text: 'Docs 快速开始', link: '/zh-CN/guide/docs/' },
-                { text: '文档站、插件与翻译', link: '/zh-CN/guide/docs/site' },
+                { text: 'Uilo Press 快速开始', link: '/zh-CN/guide/press/' },
+                { text: '文档站、插件与翻译', link: '/zh-CN/guide/press/site' },
               ],
             },
             {
@@ -140,18 +140,18 @@ export default defineUiloConfig({
               items: [{ text: 'Guide overview', link: '/guide/' }],
             },
             {
-              text: 'Rules',
+              text: 'AGENTS.md Builder',
               items: [
-                { text: 'Rules quick start', link: '/guide/rules/' },
-                { text: 'Read levels & context', link: '/guide/rules/context' },
-                { text: 'Agents & CI', link: '/guide/rules/agents' },
+                { text: 'AGENTS.md Builder quick start', link: '/guide/agents-md/' },
+                { text: 'Read levels & context', link: '/guide/agents-md/context' },
+                { text: 'Agents & CI', link: '/guide/agents-md/agents' },
               ],
             },
             {
-              text: 'Docs',
+              text: 'Uilo Press',
               items: [
-                { text: 'Docs quick start', link: '/guide/docs/' },
-                { text: 'Sites, plugins & translation', link: '/guide/docs/site' },
+                { text: 'Uilo Press quick start', link: '/guide/press/' },
+                { text: 'Sites, plugins & translation', link: '/guide/press/site' },
               ],
             },
             {

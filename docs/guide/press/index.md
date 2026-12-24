@@ -1,6 +1,6 @@
-# Docs quick start
+# Uilo Press quick start
 
-`@uilo/cli-docs` generates and validates documentation: it builds READMEs, API tables, CLI references and VitePress pages from `uilo.config.*`, source types/TSDoc/Commander definitions, bilingual `content` and i18n, and checks gaps with read-only `check`. It generates and validates documentation content and artifacts; it is not a VitePress replacement and provides no Storybook-style workbench.
+`@uilo/cli-press` generates and validates documentation: it builds READMEs, API tables, CLI references and VitePress pages from `uilo.config.*`, source types/TSDoc/Commander definitions, bilingual `content` and i18n, and checks gaps with read-only `check`. It generates and validates documentation content and artifacts; it is not a VitePress replacement and provides no Storybook-style workbench.
 
 ## When to use
 
@@ -11,7 +11,7 @@
 ## Install and minimal usage
 
 ```bash
-pnpm add -D @uilo/cli-docs
+pnpm add -D @uilo/cli-press
 ```
 
 Configure `uilo.config.ts` in the package (standalone mode):
@@ -37,11 +37,11 @@ export default defineUiloConfig({
 
 ```bash
 # Generate README and validate
-pnpm exec uilo-docs readme
-pnpm exec uilo-docs check --standalone --readmes
+pnpm exec uilo-press readme
+pnpm exec uilo-press check --standalone --readmes
 
 # Read-only preflight (no writes)
-pnpm exec uilo-docs build --dry-run
+pnpm exec uilo-press build --dry-run
 ```
 
 ## Kinds and content sources
@@ -53,6 +53,6 @@ pnpm exec uilo-docs build --dry-run
 
 ## Next
 
-- [Sites, plugins & translation](/guide/docs/site): multi-package sites, outputs, custom plugins, translation and templates.
+- [Sites, plugins & translation](/guide/press/site): multi-package sites, outputs, custom plugins, translation and templates.
 - [FAQ & troubleshooting](/guide/faq).
-- [Full configuration & API](/cli/cli-docs).
+- [Full configuration & API](/cli/cli-press).

@@ -30,7 +30,7 @@ pnpm exec uilo --help
 - `build`：asar、resources 与原生安装包构建。
 - `validate`：版本、manifest 与资源校验。
 - `publish`：发布与更新产物。
-- `config` / `rules` / `docs`：工程配置、规则校验与文档生成。
+- `config` / `agents-md` / `press`：工程配置、AGENTS.md Builder 规则构建与校验、Uilo Press 文档构建与翻译。
 
 ## 命令
 

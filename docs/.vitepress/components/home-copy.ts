@@ -131,28 +131,28 @@ export interface HomeCopy {
   };
 }
 
-const rulesPackage = '@uilo/cli-rules';
-const docsPackage = '@uilo/cli-docs';
-const rulesGuide = '/guide/rules/';
-const docsGuide = '/guide/docs/';
+const rulesPackage = '@uilo/cli-agents-md';
+const docsPackage = '@uilo/cli-press';
+const rulesGuide = '/guide/agents-md/';
+const docsGuide = '/guide/press/';
 const guideHome = '/guide/';
 const githubRepo = 'https://github.com/UiloOrg/cli';
-const rulesInstall = 'pnpm add -D @uilo/cli-rules @uilo/config';
-const docsInstall = 'pnpm add -D @uilo/cli-docs';
+const rulesInstall = 'pnpm add -D @uilo/cli-agents-md @uilo/config';
+const docsInstall = 'pnpm add -D @uilo/cli-press';
 const introFacts = ['AGENTS.md / CLAUDE.md', 'README / API / VitePress', '中文 / English'];
 const rulesAnchor = '#tool-rules';
 const docsAnchor = '#tool-docs';
-const rulesBuildCommand = 'uilo-rules build';
+const rulesBuildCommand = 'uilo-agents-md build';
 
 export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
   zh: {
     intro: {
       eyebrow: 'UILO CLI',
-      badge: '文档',
+      badge: '工具',
       title: '命令行工具，\n把项目知识变成可构建的产物。',
-      body: '面向仓库规则与项目文档的命令行工具说明。先从 uilo-rules 了解规则构建，再进入 uilo-docs 查看文档生成。',
-      primary: { label: '从 Rules 开始', link: rulesAnchor },
-      secondary: { label: '查看 Docs', link: docsAnchor },
+      body: '面向仓库规则与项目文档的命令行工具说明。先从 uilo-agents-md 了解规则构建，再进入 uilo-press 查看文档生成。',
+      primary: { label: '从 AGENTS.md Builder 开始', link: rulesAnchor },
+      secondary: { label: '查看 Uilo Press', link: docsAnchor },
       guide: { label: '浏览全部指南', link: guideHome },
       github: { label: 'GitHub', link: githubRepo },
       facts: [...introFacts],
@@ -161,16 +161,16 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
       links: [
         {
           index: '01',
-          label: 'uilo-rules',
-          body: 'Agent 规则构建器',
+          label: 'uilo-agents-md',
+          body: 'AGENTS.md Builder',
           command: rulesBuildCommand,
           link: rulesAnchor,
         },
         {
           index: '02',
-          label: 'uilo-docs',
-          body: '文档生成器',
-          command: 'uilo-docs readme',
+          label: 'uilo-press',
+          body: 'Uilo Press',
+          command: 'uilo-press readme',
           link: docsAnchor,
         },
       ],
@@ -180,9 +180,9 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         key: 'rules',
         index: '01',
         name: rulesPackage,
-        eyebrow: 'Agent 规则构建器',
+        eyebrow: 'AGENTS.md Builder',
         title: '把仓库 Markdown 变成 Agent 可遵循的规则。',
-        body: '规则越积越多时，全部塞进 AGENTS.md 会占用上下文、稀释重点；直接移到 docs/ 又会让 Agent 找不到。uilo-rules 把必须常驻的约束留在正文，操作前必读的规则放入门禁，其余长文保留为带说明的按需索引。',
+        body: '规则越积越多时，全部塞进 AGENTS.md 会占用上下文、稀释重点；直接移到 docs/ 又会让 Agent 找不到。uilo-agents-md 把必须常驻的约束留在正文，操作前必读的规则放入门禁，其余长文保留为带说明的按需索引。',
         features: [
           {
             title: '统一文档源',
@@ -202,11 +202,11 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
           },
         ],
         actions: [
-          { label: '打开 Rules 指南', link: rulesGuide },
-          { label: '查看命令参考', link: '/cli/cli-rules' },
+          { label: '打开 AGENTS.md Builder 指南', link: rulesGuide },
+          { label: '查看命令参考', link: '/cli/cli-agents-md' },
         ],
         install: {
-          label: '安装 Rules 工具',
+          label: '安装 AGENTS.md Builder',
           note: '在项目根目录执行，写入开发依赖。',
           code: rulesInstall,
           copyLabel: '复制安装命令',
@@ -227,8 +227,8 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         context: {
           eyebrow: '上下文层级',
           title: '不是所有规则都应该塞进系统提示。',
-          body: '把低频规则移到文档目录只能缩短入口；如果入口不再说明有哪些文档、何时该读，Agent 仍然不会主动去找。uilo-rules 在入口保留分组索引、基准目录与 description，让大块内容离开常驻上下文，但仍可被发现。',
-          link: { label: '理解读取层级', link: '/guide/rules/context' },
+          body: '把低频规则移到文档目录只能缩短入口；如果入口不再说明有哪些文档、何时该读，Agent 仍然不会主动去找。uilo-agents-md 在入口保留分组索引、基准目录与 description，让大块内容离开常驻上下文，但仍可被发现。',
+          link: { label: '理解读取层级', link: '/guide/agents-md/context' },
           levels: [
             {
               index: 'L1',
@@ -257,17 +257,17 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
           ],
         },
         demo: {
-          eyebrow: 'Rules 演示',
+          eyebrow: 'AGENTS.md Builder 演示',
           title: '从 Markdown 文档源，到 Agent 真正遵循的规则。',
-          body: '先看懂生成产物，再看真实 Kilo Code 会话在 VS Code 中遵循内联规则、开头读取必读门禁，并在命中发布需求时按需读取发布清单。',
-          meta: '1 分 54 秒 · 说明动画 + 真实 VS Code / Kilo Code 录屏',
-          link: { label: '打开 Rules 指南', link: rulesGuide },
+          body: '先看清规则膨胀与三层读取：常驻约束、必读门禁、按需索引；再演示用 rules.limit 控制正文预算，以及构建与只读校验如何保持一致。',
+          meta: '1 分 34 秒 · 中文配音 · 产品功能演示',
+          link: { label: '打开 AGENTS.md Builder 指南', link: rulesGuide },
         },
         quick: {
-          eyebrow: 'Rules 快速开始',
+          eyebrow: 'AGENTS.md Builder 快速开始',
           title: '安装、构建并校验规则文档。',
-          body: '按三步在本地或 CI 中使用 uilo-rules。',
-          link: { label: '查看完整 Rules 指南', link: rulesGuide },
+          body: '按三步在本地或 CI 中使用 uilo-agents-md。',
+          link: { label: '查看完整 AGENTS.md Builder 指南', link: rulesGuide },
           steps: [
             {
               index: '01',
@@ -279,13 +279,13 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
               index: '02',
               title: '构建规则文档',
               body: '从规则文档源生成 AGENTS.md 与 CLAUDE.md。',
-              code: 'pnpm exec uilo-rules build',
+              code: 'pnpm exec uilo-agents-md build',
             },
             {
               index: '03',
               title: '只读校验',
               body: '在本地或 CI 运行规则检查。',
-              code: 'pnpm exec uilo-rules check --only agents --json',
+              code: 'pnpm exec uilo-agents-md check --only agents --json',
             },
           ],
         },
@@ -294,9 +294,9 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         key: 'docs',
         index: '02',
         name: docsPackage,
-        eyebrow: '文档生成器',
+        eyebrow: 'Uilo Press',
         title: '把源码、配置与内容生成完整文档。',
-        body: 'uilo-docs 读取包配置、TypeScript 导出、CLI 定义与双语内容，生成 README、API 参考、VitePress 页面与 LLM 文档索引，并报告缺失翻译、模板错误和失效链接。',
+        body: 'uilo-press 读取包配置、TypeScript 导出、CLI 定义与双语内容，生成 README、API 参考、VitePress 页面与 LLM 文档索引，并报告缺失翻译、模板错误和失效链接。',
         features: [
           {
             title: '多源输入',
@@ -316,11 +316,11 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
           },
         ],
         actions: [
-          { label: '打开 Docs 指南', link: docsGuide },
-          { label: '查看命令参考', link: '/cli/cli-docs' },
+          { label: '打开 Uilo Press 指南', link: docsGuide },
+          { label: '查看命令参考', link: '/cli/cli-press' },
         ],
         install: {
-          label: '安装 Docs 工具',
+          label: '安装 Uilo Press',
           note: '在项目根目录执行，写入开发依赖。',
           code: docsInstall,
           copyLabel: '复制安装命令',
@@ -331,7 +331,7 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
           body: '配置、类型声明与内容源共同生成一致的 README、API 表格与站点页面。',
           inputsLabel: '项目输入',
           inputs: ['uilo.config.*', 'TSDoc + Commander', 'content/*.md'],
-          command: 'uilo-docs build --readmes',
+          command: 'uilo-press build --readmes',
           outputsLabel: '生成产物',
           outputs: [
             { name: 'README + API', note: '由类型与内容源生成' },
@@ -340,35 +340,35 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
           ],
         },
         demo: {
-          eyebrow: 'Docs 演示',
+          eyebrow: 'Uilo Press 演示',
           title: '从源码与内容源生成双语 README。',
-          body: '根据真实 TSDoc 声明生成 README 正文与 API 表格，再确认生成文件与源文件保持一致。',
-          meta: '19 秒 · TSDoc + 内容源 → 双语 README → 校验',
-          link: { label: '打开 Docs 指南', link: docsGuide },
+          body: '读取配置、TSDoc 与双语内容源，生成 README、API 参考、VitePress 页面与 llms.txt，再用只读校验确认产物与来源一致。',
+          meta: '1 分 7 秒 · 中文配音 · 产品功能演示',
+          link: { label: '打开 Uilo Press 指南', link: docsGuide },
         },
         quick: {
-          eyebrow: 'Docs 快速开始',
+          eyebrow: 'Uilo Press 快速开始',
           title: '安装、生成并校验包文档。',
-          body: '按三步在本地或 CI 中使用 uilo-docs。',
-          link: { label: '查看完整 Docs 指南', link: docsGuide },
+          body: '按三步在本地或 CI 中使用 uilo-press。',
+          link: { label: '查看完整 Uilo Press 指南', link: docsGuide },
           steps: [
             {
               index: '01',
               title: '安装文档工具',
-              body: '加入文档生成器。',
+              body: '加入 Uilo Press。',
               code: docsInstall,
             },
             {
               index: '02',
               title: '生成 README',
               body: '从当前包源码与内容源生成 README。',
-              code: 'pnpm exec uilo-docs readme',
+              code: 'pnpm exec uilo-press readme',
             },
             {
               index: '03',
               title: '只读校验',
               body: '在本地或 CI 运行文档检查。',
-              code: 'pnpm exec uilo-docs check --standalone --readmes',
+              code: 'pnpm exec uilo-press check --standalone --readmes',
             },
           ],
         },
@@ -416,11 +416,11 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
   en: {
     intro: {
       eyebrow: 'UILO CLI',
-      badge: 'Docs',
+      badge: 'Tools',
       title: 'Command-line tools that turn\nproject knowledge into build artifacts.',
-      body: 'Documentation for repository rules and project docs. Start with uilo-rules to build agent guidance, then continue to uilo-docs for generated documentation.',
-      primary: { label: 'Start with Rules', link: rulesAnchor },
-      secondary: { label: 'View Docs', link: docsAnchor },
+      body: 'Documentation for repository rules and project docs. Start with uilo-agents-md to build agent guidance, then continue to uilo-press for generated documentation.',
+      primary: { label: 'Start with AGENTS.md Builder', link: rulesAnchor },
+      secondary: { label: 'View Uilo Press', link: docsAnchor },
       guide: { label: 'Browse all guides', link: guideHome },
       github: { label: 'GitHub', link: githubRepo },
       facts: [...introFacts],
@@ -429,16 +429,16 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
       links: [
         {
           index: '01',
-          label: 'uilo-rules',
-          body: 'Agent rules builder',
+          label: 'uilo-agents-md',
+          body: 'AGENTS.md Builder',
           command: rulesBuildCommand,
           link: rulesAnchor,
         },
         {
           index: '02',
-          label: 'uilo-docs',
-          body: 'Docs generator',
-          command: 'uilo-docs readme',
+          label: 'uilo-press',
+          body: 'Uilo Press',
+          command: 'uilo-press readme',
           link: docsAnchor,
         },
       ],
@@ -448,9 +448,9 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         key: 'rules',
         index: '01',
         name: rulesPackage,
-        eyebrow: 'Agent rules builder',
+        eyebrow: 'AGENTS.md Builder',
         title: 'Turn repository Markdown into rules agents can follow.',
-        body: 'When rules accumulate, putting everything in AGENTS.md consumes context and buries the constraints that matter. Moving long docs into docs/ alone leaves the agent without a map. uilo-rules keeps always-on constraints in the body, gates must-read rules, and leaves the rest in a concise on-demand index with descriptions.',
+        body: 'When rules accumulate, putting everything in AGENTS.md consumes context and buries the constraints that matter. Moving long docs into docs/ alone leaves the agent without a map. uilo-agents-md keeps always-on constraints in the body, gates must-read rules, and leaves the rest in a concise on-demand index with descriptions.',
         features: [
           {
             title: 'Unified sources',
@@ -470,11 +470,11 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
           },
         ],
         actions: [
-          { label: 'Open Rules guide', link: rulesGuide },
-          { label: 'View CLI reference', link: '/cli/cli-rules' },
+          { label: 'Open AGENTS.md Builder guide', link: rulesGuide },
+          { label: 'View CLI reference', link: '/cli/cli-agents-md' },
         ],
         install: {
-          label: 'Install the Rules tool',
+          label: 'Install AGENTS.md Builder',
           note: 'Run at the project root to add it as a dev dependency.',
           code: rulesInstall,
           copyLabel: 'Copy install command',
@@ -495,8 +495,8 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         context: {
           eyebrow: 'Context levels',
           title: 'Not every rule belongs in the system prompt.',
-          body: 'Moving low-frequency rules into docs shortens the entry, but if the entry no longer says what exists and when to read it, agents still will not look. uilo-rules keeps a grouped index, base directories, and descriptions in the entry, so large documents leave the prompt without losing discoverability.',
-          link: { label: 'Understand read levels', link: '/guide/rules/context' },
+          body: 'Moving low-frequency rules into docs shortens the entry, but if the entry no longer says what exists and when to read it, agents still will not look. uilo-agents-md keeps a grouped index, base directories, and descriptions in the entry, so large documents leave the prompt without losing discoverability.',
+          link: { label: 'Understand read levels', link: '/guide/agents-md/context' },
           levels: [
             {
               index: 'L1',
@@ -525,17 +525,17 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
           ],
         },
         demo: {
-          eyebrow: 'Rules demo',
+          eyebrow: 'AGENTS.md Builder demo',
           title: 'From Markdown sources to rules an agent actually follows.',
-          body: 'See the generated artifacts explained, then watch a real Kilo Code session in an English VS Code UI follow inline rules, read the required gate file first, and open the release checklist on demand.',
-          meta: '1m39s · explanation + real VS Code / Kilo Code recording',
-          link: { label: 'Open Rules guide', link: rulesGuide },
+          body: 'See rule bloat and the three read levels—always-on constraints, a required gate, and an on-demand index—then configure rules.limit and verify the result with a read-only check.',
+          meta: '1m 24s · narrated product walkthrough',
+          link: { label: 'Open AGENTS.md Builder guide', link: rulesGuide },
         },
         quick: {
-          eyebrow: 'Rules quick start',
+          eyebrow: 'AGENTS.md Builder quick start',
           title: 'Install, build, and verify rule documents.',
-          body: 'Use uilo-rules locally or in CI in three steps.',
-          link: { label: 'Read the full Rules guide', link: rulesGuide },
+          body: 'Use uilo-agents-md locally or in CI in three steps.',
+          link: { label: 'Read the full AGENTS.md Builder guide', link: rulesGuide },
           steps: [
             {
               index: '01',
@@ -547,13 +547,13 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
               index: '02',
               title: 'Build rule documents',
               body: 'Generate AGENTS.md and CLAUDE.md from your rule sources.',
-              code: 'pnpm exec uilo-rules build',
+              code: 'pnpm exec uilo-agents-md build',
             },
             {
               index: '03',
               title: 'Verify read-only',
               body: 'Run the rules check locally or in CI.',
-              code: 'pnpm exec uilo-rules check --only agents --json',
+              code: 'pnpm exec uilo-agents-md check --only agents --json',
             },
           ],
         },
@@ -562,9 +562,9 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         key: 'docs',
         index: '02',
         name: docsPackage,
-        eyebrow: 'Docs generator',
+        eyebrow: 'Uilo Press',
         title: 'Generate complete docs from source, config, and content.',
-        body: 'uilo-docs reads package config, TypeScript exports, CLI definitions, and bilingual content to generate READMEs, API references, VitePress pages, and LLM indexes, while reporting missing translations, template errors, and broken links.',
+        body: 'uilo-press reads package config, TypeScript exports, CLI definitions, and bilingual content to generate READMEs, API references, VitePress pages, and LLM indexes, while reporting missing translations, template errors, and broken links.',
         features: [
           {
             title: 'Multiple inputs',
@@ -584,11 +584,11 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
           },
         ],
         actions: [
-          { label: 'Open Docs guide', link: docsGuide },
-          { label: 'View CLI reference', link: '/cli/cli-docs' },
+          { label: 'Open Uilo Press guide', link: docsGuide },
+          { label: 'View CLI reference', link: '/cli/cli-press' },
         ],
         install: {
-          label: 'Install the Docs tool',
+          label: 'Install Uilo Press',
           note: 'Run at the project root to add it as a dev dependency.',
           code: docsInstall,
           copyLabel: 'Copy install command',
@@ -599,7 +599,7 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
           body: 'Config, type declarations, and content sources produce consistent READMEs, API tables, and site pages.',
           inputsLabel: 'Project inputs',
           inputs: ['uilo.config.*', 'TSDoc + Commander', 'content/*.md'],
-          command: 'uilo-docs build --readmes',
+          command: 'uilo-press build --readmes',
           outputsLabel: 'Generated artifacts',
           outputs: [
             { name: 'README + API', note: 'generated from types and content' },
@@ -608,17 +608,17 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
           ],
         },
         demo: {
-          eyebrow: 'Docs demo',
+          eyebrow: 'Uilo Press demo',
           title: 'From source and content to a bilingual README.',
-          body: 'Generate README prose and API tables from real TSDoc declarations, then verify that every generated file matches its sources.',
-          meta: '19s · TSDoc + content → bilingual README → check',
-          link: { label: 'Open Docs guide', link: docsGuide },
+          body: 'Read config, TSDoc, and bilingual content sources to generate READMEs, API references, VitePress pages, and llms.txt, then run a read-only check against those sources.',
+          meta: '1m 2s · narrated product walkthrough',
+          link: { label: 'Open Uilo Press guide', link: docsGuide },
         },
         quick: {
-          eyebrow: 'Docs quick start',
+          eyebrow: 'Uilo Press quick start',
           title: 'Install, generate, and verify package docs.',
-          body: 'Use uilo-docs locally or in CI in three steps.',
-          link: { label: 'Read the full Docs guide', link: docsGuide },
+          body: 'Use uilo-press locally or in CI in three steps.',
+          link: { label: 'Read the full Uilo Press guide', link: docsGuide },
           steps: [
             {
               index: '01',
@@ -630,13 +630,13 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
               index: '02',
               title: 'Generate a README',
               body: 'Build the current package README from its sources.',
-              code: 'pnpm exec uilo-docs readme',
+              code: 'pnpm exec uilo-press readme',
             },
             {
               index: '03',
               title: 'Verify read-only',
               body: 'Run the docs check locally or in CI.',
-              code: 'pnpm exec uilo-docs check --standalone --readmes',
+              code: 'pnpm exec uilo-press check --standalone --readmes',
             },
           ],
         },

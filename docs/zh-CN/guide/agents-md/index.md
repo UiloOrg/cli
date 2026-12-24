@@ -1,11 +1,11 @@
-# Rules 快速开始
+# AGENTS.md Builder 快速开始
 
-`uilo-rules` 把仓库里的 Markdown（规则、Skill、说明）统一扫描为规则文档，生成 `AGENTS.md` / `CLAUDE.md`，并在提交前或 CI 中只读校验。
+`uilo-agents-md` 把仓库里的 Markdown（规则、Skill、说明）统一扫描为规则文档，生成 `AGENTS.md` / `CLAUDE.md`，并在提交前或 CI 中只读校验。
 
 ## 安装
 
 ```bash
-pnpm add -D @uilo/cli-rules @uilo/config
+pnpm add -D @uilo/cli-agents-md @uilo/config
 ```
 
 ## 选择配置方式
@@ -44,14 +44,14 @@ export default defineUiloConfig({
 
 ```bash
 # 生成 AGENTS.md / CLAUDE.md
-pnpm exec uilo-rules build
+pnpm exec uilo-agents-md build
 
 # 只读校验：不写盘，适合 CI
-pnpm exec uilo-rules check
+pnpm exec uilo-agents-md check
 
 # monorepo：同时构建 / 校验嵌套规则仓
-pnpm exec uilo-rules build --workspace
-pnpm exec uilo-rules check --workspace
+pnpm exec uilo-agents-md build --workspace
+pnpm exec uilo-agents-md check --workspace
 ```
 
 将生成物加入 `.gitignore`（推荐只提交配置与文档源，在目标机器重新生成）：
@@ -63,6 +63,6 @@ pnpm exec uilo-rules check --workspace
 
 ## 下一步
 
-- [读取层级与上下文](/zh-CN/guide/rules/context)：选择 inline、必读或按需文档。
-- [接入主流 Agent 与 CI](/zh-CN/guide/rules/agents)：代理入口与自动检查。
-- [完整配置与 API](/zh-CN/cli/cli-rules)。
+- [读取层级与上下文](/zh-CN/guide/agents-md/context)：选择 inline、必读或按需文档。
+- [接入主流 Agent 与 CI](/zh-CN/guide/agents-md/agents)：代理入口与自动检查。
+- [完整配置与 API](/zh-CN/cli/cli-agents-md)。

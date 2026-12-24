@@ -1,6 +1,6 @@
-# Docs 快速开始
+# Uilo Press 快速开始
 
-`@uilo/cli-docs` 是文档生成与校验工具：从 `uilo.config.*`、源码类型/TSDoc/Commander 定义、双语 `content` 与 i18n 生成 README、API 表格、CLI 参考和 VitePress 页面，并用只读 `check` 校验缺口。它是文档内容与产物生成器，不是 VitePress 的替代品，也不提供 Storybook 式交互工作台。
+`@uilo/cli-press` 是文档生成与校验工具：从 `uilo.config.*`、源码类型/TSDoc/Commander 定义、双语 `content` 与 i18n 生成 README、API 表格、CLI 参考和 VitePress 页面，并用只读 `check` 校验缺口。它是文档内容与产物生成器，不是 VitePress 的替代品，也不提供 Storybook 式交互工作台。
 
 ## 何时使用
 
@@ -11,7 +11,7 @@
 ## 安装与最小使用
 
 ```bash
-pnpm add -D @uilo/cli-docs
+pnpm add -D @uilo/cli-press
 ```
 
 在包目录配置 `uilo.config.ts`（单包/独立模式）：
@@ -37,11 +37,11 @@ export default defineUiloConfig({
 
 ```bash
 # 生成 README 并校验
-pnpm exec uilo-docs readme
-pnpm exec uilo-docs check --standalone --readmes
+pnpm exec uilo-press readme
+pnpm exec uilo-press check --standalone --readmes
 
 # 只读预检（不写盘）
-pnpm exec uilo-docs build --dry-run
+pnpm exec uilo-press build --dry-run
 ```
 
 ## 文档类型与内容源
@@ -53,6 +53,6 @@ pnpm exec uilo-docs build --dry-run
 
 ## 下一步
 
-- [文档站、插件与翻译](/zh-CN/guide/docs/site)：多包聚合、站点产物、自定义插件、翻译与模板。
+- [文档站、插件与翻译](/zh-CN/guide/press/site)：多包聚合、站点产物、自定义插件、翻译与模板。
 - [FAQ 与排障](/zh-CN/guide/faq)。
-- [完整配置与 API](/zh-CN/cli/cli-docs)。
+- [完整配置与 API](/zh-CN/cli/cli-press)。

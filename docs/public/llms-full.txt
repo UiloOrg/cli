@@ -1,662 +1,22 @@
 # Uilo CLI — Full documentation
 
-## Docs Generator · CLI (en-US)
+## AGENTS.md Builder · CLI (en-US)
 
-# Docs Generator @uilo/cli-docs
-
-Generates component, library, CLI and guide docs from config, TSDoc and content sources, validating READMEs, templates and missing i18n.
-
-**When to use**: Use to generate and validate component, library, CLI and guide docs for packages or sites, produce README files from config, and dispatch an external command to fill missing English i18n copy.
-
-<p class="component-meta">Docs Toolchain · Since 0.3.5 · <DocLink href="https://github.com/UiloOrg/cli-docs">Source</DocLink></p>
-
-## Install
-
-```bash
-pnpm add @uilo/cli-docs
-```
-
-## When to use and how it compares
-
-- **Use when** docs must be generated from real source/TSDoc, aggregated across a repository layout, kept in sync with README and API tables, maintained in Chinese and English, and gated in CI for missing translations/examples/template errors.
-- **Do not use when** you need a hand-written collaborative docs platform, an interactive component workbench, a TypeScript-only API site (use TypeDoc directly), or just a static site framework (use VitePress / Fumadocs / Docusaurus directly).
-
-| Alternative                       | Focus                                              | Relationship to `@uilo/cli-docs`                                                                                             |
-| --------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
-| Storybook Autodocs                | Story-driven component workbench and live examples | Does not replace the workbench; this tool generates README/pages from package source, TSDoc and `content` and validates them |
-| TypeDoc                           | TypeScript symbol API docs                         | This tool also covers SFC components, libraries, CLIs, guides, i18n and site artifacts; use TypeDoc for pure TS API sites    |
-| VitePress / Fumadocs / Docusaurus | Static docs frameworks, themes and search          | This tool generates content, sidebar, manifest, missing reports and `llms.txt` for VitePress sites                           |
-| Ruler / rulesync                  | Distribute rules into tool-native directories      | Complements rule-document building; this tool generates documentation and does not distribute it                             |
-
-## Why use @uilo/cli-docs
-
-One tool covers both package READMEs and aggregated documentation sites, so docs follow source code and types instead of hand-written tables:
-
-- **One config, many outputs**: a single `docs.package` produces README files, API tables, CLI references, examples and site pages.
-- **Repository-architecture agnostic**: inputs and outputs are split by file role and accept files, directories, globs, `!` exclusions and locale maps; packages under `packages/*`, `modules/*` or mixed layouts only need path config changes.
-- **Gaps stay visible**: Chinese metadata, API copy and i18n are the source; missing English goes to the `missing` report, and [`check`](#check) fails CI on missing translations, examples and template errors.
-- **Docs come from real code**: components read SFC types and `withDefaults`; libraries read TSDoc and `.d.ts`/`.d.mts`; CLIs statically parse chained Commander definitions.
-- **Extensible**: EJS README/page templates, a typed plugin context and validation hooks compose arbitrary directory layouts by input/output roles.
-
-## Quick start
-
-```bash
-pnpm add -D @uilo/cli-docs @uilo/config
-
-# Single package: generate READMEs, then validate everything
-pnpm exec uilo-docs readme
-pnpm exec uilo-docs check --standalone --readmes
-
-# Aggregated site: explicit build (or omit build); --dry-run validates without writing
-pnpm exec uilo-docs build
-pnpm exec uilo-docs build --dry-run
-```
-
-Put configuration under `docs` in `uilo.config.*` at the package or repository root. Its type is [`DocsConfig`](/packages/config#type-DocsConfig):
-
-- `docs.package` ([`DocsPackageConfig`](/packages/config#type-DocsPackageConfig), optional): document kind, input/output roles and site metadata for the current package.
-- `docs.site` ([`DocsSiteConfig`](/packages/config#type-DocsSiteConfig), optional): aggregator entry sources, artifact output paths, routes and extensions.
-
-Config lookup only checks the `--root` directory itself (current directory by default) and does not search parent directories. Among files at that root, it picks the first of `uilo.config.ts` > `uilo.config.mjs` > `uilo.config.js` > `uilo.config.json`.
-
-### Minimal runnable project
-
-The minimal config only requires `kind`, but the generator still needs the documentation sources for that kind. This component package can generate docs and pass validation:
-
-```text
-demo/
-├── package.json
-├── uilo.config.ts
-├── src/
-│   ├── meta.ts
-│   ├── demo.types.ts
-│   └── i18n/
-│       ├── zh-CN.json
-│       └── en-US.json
-├── examples/
-│   └── BasicDemo.vue
-└── content/
-    ├── zh-CN.md
-    └── en-US.md
-```
-
-```ts
-// uilo.config.ts
-import { defineUiloConfig } from '@uilo/config/docs';
-
-export default defineUiloConfig({
-  docs: {
-    package: {
-      kind: 'component',
-      name: 'UDemo',
-      slug: 'demo',
-      siteId: 'kit',
-      sitePath: 'components/demo',
-    },
-  },
-});
-```
-
-```ts
-// src/meta.ts
-export const meta = {
-  name: 'UDemo',
-  category: 'basic',
-  since: '0.1.0',
-  i18n: {
-    'zh-CN': { title: '演示', description: '演示组件。' },
-    'en-US': { title: 'Demo', description: 'Demo component.' },
-  },
-} as const;
-
-// src/demo.types.ts
-export interface Props {
-  /** 是否禁用。 */
-  disabled?: boolean;
-}
-```
-
-```json
-// src/i18n/zh-CN.json
-{ "examples.BasicDemo": "基础用法" }
-
-// src/i18n/en-US.json
-{ "examples.BasicDemo": "Basic usage", "props.disabled": "Whether disabled." }
-```
-
-Place an example template in `examples/BasicDemo.vue` and prose in `content/zh-CN.md` and `content/en-US.md`; then run the `readme` and `check` commands above inside `demo/`. Required inputs for other kinds are listed under [Document kinds](#document-kinds).
-
-### Aggregated site
-
-Add `docs.site` at the repository root; every entry package keeps its own `package.json` and `docs.package`:
-
-```ts
-export default defineUiloConfig({
-  docs: {
-    site: {
-      siteId: 'kit',
-      input: {
-        entries: [
-          { dir: '.', group: 'cli' },
-          { dir: 'packages/*', group: 'ui' },
-        ],
-      },
-      output: { root: 'docs' },
-    },
-  },
-});
-```
-
-Run `pnpm exec uilo-docs build` (the default command, so `build` may be omitted) to generate site pages, the sidebar, manifest and missing report. Add `--readmes` or set `docs.site.readmes: true` to also write per-package READMEs.
-
-## Configuration
-
-### Package: `docs.package`
-
-Common top-level fields of `docs.package` ([`DocsPackageConfig`](/packages/config#type-DocsPackageConfig)):
-
-| Field                             | Purpose                                                                                     | Default / required                                                                                                                |
-| --------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| `kind`                            | Document kind: `component` / `library` / `cli` / `guide`                                    | Required                                                                                                                          |
-| `name` / `slug`                   | Display name and URL slug                                                                   | Derived from the package name                                                                                                     |
-| `repository`                      | Real repository URL used for source links and README language switching                     | Falls back to `package.json` `repository` (including `directory`) or git remote of the package directory; fails when unresolvable |
-| `siteId` / `sitePath`             | Docs site ownership and site path; `sitePath` must start with the route prefix for its kind | Optional; used for README links and cross-site checks                                                                             |
-| `title` / `summary` / `whenToUse` | Localized title, summary and usage guidance for pages and README                            | Title and summary fall back to `meta` / `i18n`; `whenToUse` is config-only                                                        |
-| `category` / `since`              | Localized category label and starting version                                               | `since` defaults to `0.1.0`                                                                                                       |
-| `examplesOrder` / `flushExamples` | Example ordering and flush line-break control                                               | Optional                                                                                                                          |
-| `readmeApi`                       | API reference presentation in README: `inline` (default) or `collapsible`                   | Optional; `collapsible` wraps API in `<details>`                                                                                  |
-| `readmeBanner`                    | README top banner image config                                                              | Optional                                                                                                                          |
-| `commands`                        | Static CLI command, argument, option and example declarations (`kind: 'cli'`)               | Falls back to statically parsing chained Commander source                                                                         |
-| `input` / `output`                | Role-based overrides for doc inputs and README outputs                                      | See below                                                                                                                         |
-
-`docs.package.input` ([`DocsPackageInput`](/packages/config#type-DocsPackageInput)) roles and defaults:
-
-| Field         | Purpose                                                                   | Default                                                   |
-| ------------- | ------------------------------------------------------------------------- | --------------------------------------------------------- |
-| `root`        | Base directory for other inputs                                           | Package directory                                         |
-| `packageJson` | `package.json`, single file                                               | Package directory or `root`                               |
-| `meta`        | Metadata, single file (`.ts` / `.json`)                                   | `src/meta.ts`, `meta.json`, then `package.json`           |
-| `entry`       | API / CLI entry, single file                                              | Derived from `exports` / `bin` or `src/index.*`           |
-| `cli`         | CLI entries; multiple matches merge commands and reject duplicates        | Falls back to `entry` / `bin`                             |
-| `source`      | API / component / TSDoc source                                            | Source files under `src/**/*`                             |
-| `types`       | Type declarations, priority over `source`                                 | Optional                                                  |
-| `examples`    | Example source; suffix convention or locale map                           | `examples/*.vue`                                          |
-| `gallery`     | Overview gallery examples, one Vue file per locale                        | `gallery/GalleryDemo*.vue`                                |
-| `content`     | Prose content; files concatenate in order, first paragraph is description | `content/{locale}.md`                                     |
-| `i18n`        | Component/library translation JSON; merged in order                       | `src/i18n/{locale}.json`                                  |
-| `cliLocales`  | CLI catalog JSON; merged in order                                         | `locales/{locale}.json` (legacy `cli.i18n.dir` respected) |
-| `templates`   | `readme` / `page` EJS templates (non-component pages)                     | Optional                                                  |
-
-`docs.package.output` ([`DocsPackageOutput`](/packages/config#type-DocsPackageOutput)) controls README output:
-
-| Field    | Purpose                                                              | Default                         |
-| -------- | -------------------------------------------------------------------- | ------------------------------- |
-| `root`   | Base directory for README output                                     | Package directory               |
-| `readme` | Locale map (string paths) or a string template containing `{locale}` | `README.md` / `README.zh-CN.md` |
-
-### Path and multi-file rules
-
-[`PathPattern`](/packages/config#type-PathPattern) is a string or string array used as a file/directory/glob path or `!pattern` exclusion; relative paths resolve against the relevant `root`:
-
-```ts
-source: ['lib/**/*.ts', '!lib/**/*.test.ts'];
-```
-
-- Explicit roles fail when unmatched; single-file roles (`packageJson`, `meta`, `entry`, templates) fail with candidate paths when multiple files match.
-- Directories expand recursively for file roles; `entries.dir` matches directories.
-- Localized roles accept `{locale}` placeholders or `{ 'zh-CN': ..., 'en-US': ... }` maps; `examples` / `gallery` also keep locale suffixes.
-- `i18n` and `cliLocales` may temporarily omit one locale so [`translate`](#translate) can fill it; other explicit roles may not.
-- Content files concatenate in match order; i18n / CLI catalogs shallow-merge in order (later files override duplicate keys).
-
-### Site: `docs.site`
-
-Site config declares entry sources and separate artifact paths without assuming `packages/<group>/<member>` hierarchy:
-
-```ts
-docs: {
-  site: {
-    siteId: 'kit',
-    routes: { component: 'components', library: 'libs', cli: 'cli', guide: 'guide' },
-    input: {
-      root: 'workspace',
-      entries: [
-        {
-          dir: ['packages/*', '!packages/internal'],
-          group: 'ui',
-          ignore: 'packages/legacy/**',
-        },
-      ],
-    },
-    output: {
-      root: 'site/content/docs',
-      pages: '.',
-      sidebar: 'site/.vitepress/sidebar.json',
-      manifest: 'site/.uilo-docs/manifest.json',
-      missing: 'site/.uilo-docs/i18n-missing.json',
-    },
-  },
-}
-```
-
-`docs.site.input` ([`DocsSiteInput`](/packages/config#type-DocsSiteInput)):
-
-| Field              | Purpose                                                                              | Default   |
-| ------------------ | ------------------------------------------------------------------------------------ | --------- |
-| `root`             | Base directory for entry paths                                                       | Site root |
-| `entries[].dir`    | Package directory or glob; loads matched package roots only, no automatic child scan | Required  |
-| `entries[].group`  | Group identifier / category key                                                      | Required  |
-| `entries[].ignore` | Excluded path or glob for this entry                                                 | —         |
-
-`docs.site.output` ([`DocsSiteOutput`](/packages/config#type-DocsSiteOutput)):
-
-| Field      | Purpose                                        | Default                           |
-| ---------- | ---------------------------------------------- | --------------------------------- |
-| `root`     | Output root; `--docs` can override             | `../docs`                         |
-| `pages`    | Generated page directory                       | `{root}`                          |
-| `sidebar`  | Sidebar file                                   | `{root}/.vitepress/sidebar.json`  |
-| `nav`      | Top navigation output (site config + `addNav`) | `{root}/.vitepress/nav.json`      |
-| `manifest` | Manifest file                                  | `{root}/.uilo-docs/manifest.json` |
-| `missing`  | i18n missing report                            | `{root}/i18n-missing.json`        |
-| `llms`     | LLM documentation index (`llms.txt`)           | `{root}/public/llms.txt`          |
-| `llmsFull` | LLM full documentation (`llms-full.txt`)       | `{root}/public/llms-full.txt`     |
-
-- Each entry still needs its own `package.json` and `docs.package` in `uilo.config.*`; `entries[].ignore` and `docs.site.ignore` accept paths or globs.
-- `docs.site.readmes: true` is equivalent to `--readmes` for site builds.
-- Relative output paths resolve against `output.root` and support `{root}` placeholders; example and theme imports in pages are computed relative to the real output location.
-- `docs.site.nav` is appended per locale to `output.nav` (plugin `addNav` items follow it); `docs.site.sidebar` recursively merges into `output.sidebar` (arrays append, objects merge).
-- `docs.site.templates.overview` / `theme` override the EJS templates for overview and theme pages; paths are relative to the repository root, see [EJS templates](#ejs-templates).
-- Site generation checks slug uniqueness and aborts with the conflicting entries. See [`DocsSiteConfig`](/packages/config#type-DocsSiteConfig) for `siteId`, `routes`, `categories`, `overview`, `areas`, `plugins` and other fields.
-
-## Document kinds
-
-| Kind        | Inputs                                                     | Output                                                       |
-| ----------- | ---------------------------------------------------------- | ------------------------------------------------------------ |
-| `component` | `meta`, SFC types and `withDefaults`, examples, content    | Props/Emits/Slots/Expose tables and page                     |
-| `library`   | Entry TSDoc, `.d.ts` / `.d.mts`, examples, content         | Functions/types/variables/classes API and page               |
-| `cli`       | Static Commander chain parsing, or `docs.package.commands` | Commands, aliases, arguments, options, defaults and examples |
-| `guide`     | Bilingual `content` and titles                             | Guide page without API source requirement                    |
-
-Commander parsing supports only a static chained subset (`program.command/.option/.requiredOption/.argument(s)/.alias/.description`, etc.); declare dynamic `.addCommand`, `.aliases([...])` or variable arguments via `docs.package.commands`. Commands declared with `{ hidden: true }` or `{ noHelp: true }` are skipped and not documented. `commands` entries use [`CliCommandDoc`](/packages/config#type-CliCommandDoc):
-
-```ts
-docs: {
-  package: {
-    kind: 'cli',
-    commands: [
-      {
-        name: 'build',
-        aliases: ['b'],
-        summary: { 'zh-CN': '构建子应用', 'en-US': 'Build the child app' },
-        usage: 'uilo build <dir>',
-        args: [{ name: 'dir', required: true, description: { 'zh-CN': '应用目录', 'en-US': 'App directory' } }],
-        options: [
-          {
-            name: '--watch',
-            alias: '-w',
-            type: 'boolean',
-            description: { 'zh-CN': '监听变更', 'en-US': 'Watch for changes' },
-          },
-        ],
-        examples: [
-          {
-            key: 'basic',
-            title: { 'zh-CN': '基础构建', 'en-US': 'Basic build' },
-            code: 'uilo build ./app',
-          },
-        ],
-      },
-    ],
-  },
-}
-```
-
-## Commands and common options
-
-| Scenario        | Command                                    | Programmatic API | Scope and outputs                                                                                              |
-| --------------- | ------------------------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------------- |
-| Aggregated site | `uilo-docs build` (`build` can be omitted) | `buildSite`      | Writes pages/sidebar/manifest/missing from `docs.site`; writes READMEs with `--readmes` or `docs.site.readmes` |
-| Package README  | `uilo-docs readme`                         | `buildReadme`    | Only the current package at `--root`; ignores site `entries`; writes README files only, never site pages       |
-| Validation      | `uilo-docs check`                          | `checkDocs`      | Validates entries/config/missing translations/templates without writing; `--readmes` also validates READMEs    |
-| Missing copy    | `uilo-docs translate`                      | —                | Fills missing English fields in translation JSON only; never rewrites prose or README files                    |
-
-- Aliases: `build`/`b`, `readme`/`r`, `check`/`c`, `translate`/`t`. Each command accepts only its own options; options may appear before or after the command, and `build` is the default command.
-- Common options: `--root <dir>` is the repository or package root (default current directory); `--docs <dir>` overrides the site/documentation root (`docs.site.output.root` and the missing-report base) without changing README paths; `--lang <locale>` only controls CLI messages (docs always generate `en-US` and `zh-CN`); `--json` emits one JSON line per log (including errors): `level` / `code` / `message` / `data`.
-- `build` options: `--readmes` also generates READMEs for aggregated entries; `--only <a,b>` rewrites only selected entry pages and READMEs without trimming global sidebar/manifest/missing report; `--template` / `--page-template` override README / non-component page templates; `--dry-run` runs the read-only `check` flow (with `--readmes` it also validates READMEs) and writes nothing, for previews and CI.
-- `readme` options: `--component <name>` limits to one component, `--meta <file>` sets metadata, `--only <a,b>` filters entries, `--template` overrides the README template; `--dry-run` validates without writing. It never generates site pages.
-- `check` options: `--readmes` additionally checks language switches and cross-site links; `--standalone` validates only the package at root; `--component` / `--meta` / `--only` narrow scope; `--template` / `--page-template` validate template rendering.
-- `translate` options: `--docs` locates the missing report and `--only` filters entries; it only writes translation JSON and never changes prose or README files.
-- To also generate READMEs for every entry during site builds, use `uilo-docs build --readmes` or configure `docs.site.readmes: true`; do not run `readme` at the repository root as a substitute for site generation.
-- Legacy forms still work: bare `uilo-docs --standalone` and `readme --standalone` run single-package README generation; `--with-readmes` / `-w` still alias `build --readmes`; `--component` is only for `readme` / `check`, and partial site updates use `--only`.
-
-## EJS templates
-
-Set `readme` or `page` under `docs.package.input.templates`, or override with `--template` / `--page-template`. Context variables:
-
-| Variable                        | Purpose                                  |
-| ------------------------------- | ---------------------------------------- |
-| `entry`                         | Current component/entry object           |
-| `locale`                        | Current locale                           |
-| `title` / `description`         | Title and description                    |
-| `content`                       | Prose content                            |
-| `examples` / `api` / `commands` | Example, API and command blocks          |
-| `install` / `languageSwitch`    | Install command and language switch link |
-| `banner` / `docsUrl` / `repo`   | Banner, docs URL and repository URL      |
-| `text`                          | Built-in text bundle                     |
-
-`<%= %>` escapes; use `<%- %>` for Markdown:
-
-```ejs
-# <%= title %>
-
-<%- install %>
-
-<%- content %>
-```
-
-Templates must stay inside the repository; `check` renders them with the documented context and fails on syntax errors or missing variables.
-
-Site-level templates are configured through `docs.site.templates` (paths relative to the repository root):
-
-- `overview`: overrides overview pages (including area overviews). Context: `locale`, `route`, `style` (`list` / `gallery`), `scope`, `title`, `intro`, `components`, `extras`, `entries`, `content` (default rendered result), `text`; use `<%- content %>` to keep default content.
-- `theme`: overrides theme pages with the overview fields plus `theme`, `lead` and `sections`; `title` / `overview` are the current theme values and `content` is the default theme page.
-- `check` compiles site templates to validate syntax; runtime rendering errors abort generation.
-
-## Translation
-
-`uilo-docs translate` only fills missing English i18n / CLI metadata; it never rewrites `content/en-US.md` or regenerates README files:
-
-- Reads `docs.site.output.missing` (defaults to `docs/i18n-missing.json` without a site); entries include the actual package directory.
-- Set `UILO_DOC_TRANSLATOR` to an executable command; stdin receives JSON:
-
-```json
-{
-  "locale": "en-US",
-  "component": "button",
-  "packageName": "@uilo/button",
-  "entries": [{ "key": "props.disabled", "source": "是否禁用。" }]
-}
-```
-
-- stdout must return `{"translations":{"props.disabled":"Whether disabled."}}`.
-- Per-command timeout uses `UILO_DOC_TRANSLATOR_TIMEOUT` (default 120000ms); output is capped at 5MB and timeouts or non-zero exit abort.
-- Results merge into the unique default-locale target of `docs.package.input.i18n` (default `src/i18n/en-US.json`); invalid existing JSON fails without overwriting, and writes are atomic via temp files.
-- When `UILO_DOC_TRANSLATOR` is unset, it only prints the pending count and command usage, writes nothing and exits successfully.
-- `--only` filters entries; `--json` outputs structured logs. Author `content/en-US.md` prose separately.
-
-Minimal translator example:
-
-```js
-// scripts/translate.mjs
-let stdin = '';
-for await (const chunk of process.stdin) stdin += chunk;
-const request = JSON.parse(stdin);
-const translations = Object.fromEntries(
-  request.entries.map((entry) => [entry.key, `[en] ${entry.source}`]),
-);
-process.stdout.write(JSON.stringify({ translations }));
-```
-
-```bash
-UILO_DOC_TRANSLATOR='node scripts/translate.mjs' pnpm exec uilo-docs translate
-```
-
-## Plugins
-
-Site-specific pages and artifacts plug in through `docs.site.plugins`; official plugins live in [`@uilo/cli-docs-plugins`](/packages/cli-docs-plugins):
-
-```ts
-import { defineUiloConfig } from '@uilo/config/docs';
-import { changelog, playground, reports } from '@uilo/cli-docs-plugins';
-
-export default defineUiloConfig({
-  docs: {
-    site: {
-      siteId: 'cli',
-      input: { entries: [{ dir: '.', group: 'cli' }] },
-      output: { root: 'docs' },
-      plugins: [
-        changelog({ basePath: 'changelog' }),
-        reports({ dataDir: 'docs/public/reports/data' }),
-        playground({ output: '.vitepress/playground/meta.ts' }),
-      ],
-    },
-  },
-});
-```
-
-Plugins consume only `ctx.entries` and explicit options and never scan sources themselves; the core does not depend on business packages. The plugin context [`DocsPluginContext`](/cli/cli-docs#type-DocsPluginContext) routes all output through the core writer: `writePage` / `emitFile` append under `docs.site.output.pages`, `addSidebar` merges into `docs.site.output.sidebar`, `addNav` writes `docs.site.output.nav` (emitted when items exist, for site navigation config to merge), and `diagnostics` participate in `check` failures. Minimal custom plugin:
-
-```ts
-import { definePlugin } from '@uilo/cli-docs';
-
-export const examplePlugin = definePlugin({
-  name: 'examples',
-  order: 50,
-  async render(ctx) {
-    for (const entry of ctx.entries) {
-      if (entry.kind !== 'component') continue;
-      ctx.writePage(`examples/${entry.slug}.md`, `# ${entry.name}\n`);
-      ctx.addSidebar('en-US', {
-        text: 'Examples',
-        items: [{ text: entry.name, link: `/examples/${entry.slug}` }],
-      });
-    }
-  },
-  validate(ctx) {
-    if (!ctx.entries.length) ctx.diagnostics.push('No entries found.');
-  },
-});
-```
-
-Hooks run by `order`, then `name`: `beforeCollect` → collect `entries` → `afterCollect` → core page rendering → `render` → writing outputs → `afterRender`; `check` calls `validate`. Hooks may return `void` or `Promise<void>`.
-
-## CI gate
-
-```bash
-# Build and validate (real build, writes files)
-pnpm exec uilo-docs build --readmes
-pnpm exec uilo-docs check --readmes
-
-# Read-only preflight (no writes) for PRs or release gates
-pnpm exec uilo-docs check --readmes
-pnpm exec uilo-docs build --dry-run
-
-# Single package
-pnpm exec uilo-docs check --standalone --readmes
-```
-
-`check` exits `1` on failure; with `--json` every log line (including errors) is parseable JSON. Site builds also write `public/llms.txt` and `public/llms-full.txt` so agents can discover documentation entry points quickly.
-
-## Validation, cleanup and outputs
-
-- Site artifacts go to separate `pages` / `sidebar` / `manifest` / `missing` paths plus `public/llms.txt` / `public/llms-full.txt`; `check` and `--dry-run` write nothing; package READMEs go to `docs.package.output.readme`.
-- Generation only removes pages recorded in the previous `manifest`; it never recursively deletes route directories, preserving hand-written files and other generated pages under `--only`.
-- `check` validates kinds, paired `content`, English examples, unique slugs, sitePath vs routes, missing i18n, template rendering and configured path/glob resolution; `--readmes` also checks language switches and cross-site links; content checks reject concatenated duplicate headings (such as `### Foo### Foo`) and references to the removed legacy shared-rule entry path.
-- README links inside the site become absolute docs URLs based on `siteId`; site pages keep base-relative paths.
-- Generated files must not be edited; every README comes from [`uilo-docs readme`](#readme) or site generation (`build --readmes` / `docs.site.readmes`).
-- CLI exits `0` on success and `1` on config, validation, generation or translator command failures; errors go to stderr (one JSON error line with `--json`).
-
-## Programmatic API
-
-The `@uilo/cli-docs` package root exports only stable entry points; internal parser/configuration helpers are not public API:
-
-```ts
-import { buildReadme, buildSite, checkDocs, definePlugin } from '@uilo/cli-docs';
-
-const result = await buildReadme({ root: '/path/to/package' });
-// { command: 'readme', entries: 1, outputDir: '...', siteId?: '...', readmes: ['README...'] }
-```
-
-- `buildSite(options?)`: builds the site from `docs.site`; options match [`DocsBuildOptions`](/cli/cli-docs#type-DocsBuildOptions) (`withReadmes`, `only`, `dryRun`, `docs`, etc.).
-- `buildReadme(options?)`: generates README files for the package at root (forces standalone mode) without site pages.
-- `checkDocs(options?)`: runs the same read-only validation as `uilo-docs check`; `checkReadmes: true` also validates READMEs; throws on failure.
-- All three return [`DocsBuildResult`](/cli/cli-docs#type-DocsBuildResult): `command`, `entries`, `outputDir`, `siteId?`, and `readmes` (absolute paths written by this run).
-- `definePlugin(plugin)`: returns the same plugin object while preserving inference; hook context is typed as [`DocsPluginContext`](/cli/cli-docs#type-DocsPluginContext), with no `ctx: unknown`.
-
-See the generated API reference at the end of this page for full signatures, field descriptions and plugin context types.
-
-## FAQ and troubleshooting
-
-- **`check` reports missing `content` or English copy**: components and guides require paired `zh-CN` / `en-US`; add `content/{zh-CN,en-US}.md`, or use `translate` for i18n metadata only (not prose).
-- **Duplicate slug or invalid `sitePath`**: slugs must be unique within a site; `sitePath` must start with its route (for example `components/...` or `cli/...`).
-- **Missing template variables or template outside repo**: EJS templates only access the documented context and must live inside the repository root; verify `--template` / `--page-template` paths.
-- **`--dry-run` vs `--only`**: `--dry-run` validates without writing; `--only` rewrites only selected entries and does not trim global sidebar / manifest / missing artifacts.
-- **Generated pages or READMEs missing**: run `build --readmes` (or set `docs.site.readmes: true`); never edit generated outputs, fix sources/config and regenerate.
-- **Need an LLM endpoint for a site**: site builds write `docs/public/llms.txt` and `docs/public/llms-full.txt`; customize paths with `docs.site.output.llms` / `docs.site.output.llmsFull`.
-
-## Conventions
-
-- Component examples pair `<ExampleKey>.vue` with `<ExampleKey>.en-US.vue`; Chinese examples without English fail. Localized `examples` maps are read from their paths.
-- Parser or renderer changes need tests covering standalone, configured aggregation, CLI, templates, translation and custom input/output paths.
-
-## Commands
-
-### `uilo-docs`
-
-Uilo documentation generator and i18n filling
-
-**Usage**: `uilo-docs [command] [options]`
-
-### `build`
-
-Build site documentation
-
-**Usage**: `uilo-docs build [options]`
-
-**Aliases**: `b`
-
-| Options | Type | Default | Description |
-| --- | --- | --- | --- |
-| `-r, --root` | string | — | Repository or package root |
-| `-d, --docs` | string | — | Site or documentation root |
-| `-l, --lang` | string | `en-US` | CLI message language |
-| `-j, --json` | boolean | — | Structured output |
-| `-R, --readmes` | boolean | — | Also generate README for each aggregated entry |
-| `-o, --only` | string | — | Only process the given entries (comma separated) |
-| `-t, --template` | string | — | README EJS template |
-| `-p, --page-template` | string | — | Page EJS template |
-| `-n, --dry-run` | boolean | — | Check only, do not write files (build / README preview) |
-
-### `readme`
-
-Generate README for the current package
-
-**Usage**: `uilo-docs readme [options]`
-
-**Aliases**: `r`
-
-| Options | Type | Default | Description |
-| --- | --- | --- | --- |
-| `-r, --root` | string | — | Repository or package root |
-| `-l, --lang` | string | `en-US` | CLI message language |
-| `-j, --json` | boolean | — | Structured output |
-| `-c, --component` | string | — | Select one component |
-| `-m, --meta` | string | — | Component metadata path (overrides discovery) |
-| `-o, --only` | string | — | Only process the given entries (comma separated) |
-| `-t, --template` | string | — | README EJS template |
-| `-n, --dry-run` | boolean | — | Check only, do not write files (build / README preview) |
-
-### `check`
-
-Validate configuration, content and generated output
-
-**Usage**: `uilo-docs check [options]`
-
-**Aliases**: `c`
-
-| Options | Type | Default | Description |
-| --- | --- | --- | --- |
-| `-r, --root` | string | — | Repository or package root |
-| `-d, --docs` | string | — | Site or documentation root |
-| `-l, --lang` | string | `en-US` | CLI message language |
-| `-j, --json` | boolean | — | Structured output |
-| `-R, --readmes` | boolean | — | Also validate generated README files |
-| `-s, --standalone` | boolean | — | Validate only the package at root (standalone mode) |
-| `-c, --component` | string | — | Select one component |
-| `-m, --meta` | string | — | Component metadata path (overrides discovery) |
-| `-o, --only` | string | — | Only process the given entries (comma separated) |
-| `-t, --template` | string | — | README EJS template |
-| `-p, --page-template` | string | — | Page EJS template |
-
-### `translate`
-
-Translate only missing entries
-
-**Usage**: `uilo-docs translate [options]`
-
-**Aliases**: `t`
-
-| Options | Type | Default | Description |
-| --- | --- | --- | --- |
-| `-r, --root` | string | — | Repository or package root |
-| `-d, --docs` | string | — | Site or documentation root |
-| `-l, --lang` | string | `en-US` | CLI message language |
-| `-j, --json` | boolean | — | Structured output |
-| `-o, --only` | string | — | Only process the given entries (comma separated) |
-
-## API
-
-### Functions
-
-#### `definePlugin`
-
-```ts
-definePlugin<T extends DocsPlugin>(plugin: T): T
-```
-
-Define a docs plugin while preserving type inference.
-
-<FunctionTable :params="fn0Params" :returns="fn0Returns" :type-links="typeLinks" />
-
-#### `buildSite`
-
-```ts
-buildSite(options?: DocsBuildOptions): Promise<DocsBuildResult>
-```
-
-Build the aggregated documentation site from `docs.site`.
-
-<FunctionTable :params="fn1Params" :returns="fn1Returns" :type-links="typeLinks" />
-
-#### `buildReadme`
-
-```ts
-buildReadme(options?: DocsBuildOptions): Promise<DocsBuildResult>
-```
-
-Generate README files for the package at root in standalone mode; site pages are not generated.
-
-<FunctionTable :params="fn2Params" :returns="fn2Returns" :type-links="typeLinks" />
-
-#### `checkDocs`
-
-```ts
-checkDocs(options?: DocsBuildOptions): Promise<DocsBuildResult>
-```
-
-Validate config, entries, missing translations, templates and generated files without writing.
-
-<FunctionTable :params="fn3Params" :returns="fn3Returns" :type-links="typeLinks" />
-
-<TypesTable :types="types" :type-links="typeLinks" />
-
-## Rules Builder · CLI (en-US)
-
-# Rules Builder @uilo/cli-rules
+# AGENTS.md Builder @uilo/cli-agents-md
 
 Builds AGENTS.md / CLAUDE.md rule documents from configured generic document sources (inline bodies, required-reading gate, grouped on-demand index and absolute base directories) and provides rule and component structure checks.
 
 **When to use**: Use to build rule documents, index existing Skill or document directories, sync sub-repository indexes, or check conventions before commits or in CI.
 
-<p class="component-meta">CLI · Since 0.4.3 · <DocLink href="https://github.com/UiloOrg/cli-rules">Source</DocLink></p>
+<p class="component-meta">CLI · Since 0.4.3 · <DocLink href="https://github.com/UiloOrg/cli-agents-md">Source</DocLink></p>
 
 ## Install
 
 ```bash
-pnpm add @uilo/cli-rules
+pnpm add @uilo/cli-agents-md
 ```
 
-The default command is `build`: `uilo-rules` without a subcommand equals `uilo-rules build`. `check` runs validation only when invoked explicitly and never modifies generated files.
+The default command is `build`: `uilo-agents-md` without a subcommand equals `uilo-agents-md build`. `check` runs validation only when invoked explicitly and never modifies generated files.
 
 ## When rules start to accumulate
 
@@ -664,7 +24,7 @@ Rules grow with a project. A few conventions fit in `AGENTS.md` at first. As wor
 
 Moving those files into `docs/` shortens the entry but creates another gap: the agent no longer knows what exists, when to read it, or where its base directory is. Rules that were moved out often stop being found.
 
-`uilo-rules` keeps three kinds of information in the entry: always-on constraints, a must-read gate, and an on-demand index with descriptions. Nothing is deleted; content moves from “loaded every time” to “findable and read when relevant.”
+`uilo-agents-md` keeps three kinds of information in the entry: always-on constraints, a must-read gate, and an on-demand index with descriptions. Nothing is deleted; content moves from “loaded every time” to “findable and read when relevant.”
 
 The entry body budget defaults to 16384 bytes and can be changed with `rules.limit`. It covers the build note, the required-reading gate, and inline bodies; the on-demand index is excluded, but it still enters context with the entry document, so entry count and `description` length still need to stay in check.
 
@@ -699,9 +59,9 @@ Use `inline` for the most critical constraints that must stay active; use `alway
 
 On-demand reading is progressive disclosure through a discoverable entry and agent-driven reads, not automatic semantic retrieval. It depends on clear `description` values, stable base directories and the agent following the entry instructions. Matching content still consumes context, no rule is guaranteed to be read, and it cannot replace always-on red lines.
 
-Compared with vector search: `uilo-rules` does not build a vector store or retrieve chunks by similarity. It writes “what exists, which base directory each group reads from, and what each document is for” into a static, reviewable entry that the agent uses to open complete files. Reading whole documents preserves ordering, hierarchy and surrounding constraints.
+Compared with vector search: `uilo-agents-md` does not build a vector store or retrieve chunks by similarity. It writes “what exists, which base directory each group reads from, and what each document is for” into a static, reviewable entry that the agent uses to open complete files. Reading whole documents preserves ordering, hierarchy and surrounding constraints.
 
-For repository rules and workflows with a manageable size and exact requirements, this deterministic index is more predictable and needs no extra service. Vector search is better suited to large, unstructured collections that cannot be enumerated and queries with fuzzy intent; it does not guarantee that critical red lines are recalled, so it should not replace `inline` or `always` gates. Both can coexist: `uilo-rules` organizes the rule entry, and a separate tool handles retrieval over large corpora.
+For repository rules and workflows with a manageable size and exact requirements, this deterministic index is more predictable and needs no extra service. Vector search is better suited to large, unstructured collections that cannot be enumerated and queries with fuzzy intent; it does not guarantee that critical red lines are recalled, so it should not replace `inline` or `always` gates. Both can coexist: `uilo-agents-md` organizes the rule entry, and a separate tool handles retrieval over large corpora.
 
 ## Design rationale
 
@@ -714,16 +74,16 @@ For repository rules and workflows with a manageable size and exact requirements
 ## Quick start
 
 ```bash
-pnpm add -D @uilo/cli-rules @uilo/config
+pnpm add -D @uilo/cli-agents-md @uilo/config
 
 # Build rule documents from config (default command; build may be omitted)
-pnpm exec uilo-rules
+pnpm exec uilo-agents-md
 
 # Build nested rule repositories in a monorepo
-pnpm exec uilo-rules build --workspace
+pnpm exec uilo-agents-md build --workspace
 
 # Explicit read-only check (CI gate)
-pnpm exec uilo-rules check
+pnpm exec uilo-agents-md check
 ```
 
 ## Minimal project
@@ -736,7 +96,7 @@ project/
 ├── uilo.config.ts
 ├── AGENTS.project.md            # default inline source: emitted verbatim
 ├── AGENTS.local.md              # optional default inline source (local only)
-├── AGENTS.md                    # generated by uilo-rules build (default output)
+├── AGENTS.md                    # generated by uilo-agents-md build (default output)
 ├── CLAUDE.md                    # optional: generated when outputs includes it
 ├── docs/agents/
 │   └── core/规则体系.md
@@ -858,9 +218,9 @@ docs/agents.project.custom/<topic>.md           # project-rule overrides (target
 ```
 
 ```bash
-pnpm add -D @uilo/cli-rules @uilo/config
-pnpm exec uilo-rules build                # build AGENTS.md
-pnpm exec uilo-rules check --only rules   # read-only rule/config validation
+pnpm add -D @uilo/cli-agents-md @uilo/config
+pnpm exec uilo-agents-md build                # build AGENTS.md
+pnpm exec uilo-agents-md check --only rules   # read-only rule/config validation
 ```
 
 - Default source order: project note → public rules → project customization → private rules → project rules → project rule customization → local note → local rules.
@@ -1035,7 +395,7 @@ Build note → required-reading gate → inline bodies in `sources` order (entri
 Gate and index fragments in generated documents:
 
 ```md
-> 生成物：由 `uilo-rules build` 按 `uilo.config.*` 的 `rules` 配置生成，勿手改；修改规则文档或配置后重新运行 `uilo-rules build` 重建。
+> 生成物：由 `uilo-agents-md build` 按 `uilo.config.*` 的 `rules` 配置生成，勿手改；修改规则文档或配置后重新运行 `uilo-agents-md build` 重建。
 
 # 必读门禁（强制，先于一切操作）
 
@@ -1079,9 +439,9 @@ Gate and index fragments in generated documents:
 ## Commands and common options
 
 ```bash
-uilo-rules                 # default: equivalent to build
-uilo-rules build [options] # build rule documents from config; supports --dry-run / --workspace
-uilo-rules check [options] # read-only: run all applicable checks
+uilo-agents-md                 # default: equivalent to build
+uilo-agents-md build [options] # build rule documents from config; supports --dry-run / --workspace
+uilo-agents-md check [options] # read-only: run all applicable checks
 ```
 
 ### Build command (`build`)
@@ -1090,7 +450,7 @@ uilo-rules check [options] # read-only: run all applicable checks
 - Each index group declares one absolute base directory and entries only carry document IDs; the gate prints absolute file paths.
 - Atomic writes, idempotent; `--dry-run` prints the plan without writing and exits `1` when files would change.
 - `--workspace` also builds nested rule repositories in the workspace; each nested repository uses its own `uilo.config.*` `outputs`, `always` and `sources`, resolving its own root to absolute paths.
-- Build preflights config, `sources` scanning, frontmatter, duplicate names / IDs / documents, `always` resolution and the body budget; preflight failure or an over-budget body writes nothing. It does not run component or i18n checks; run `uilo-rules check` explicitly.
+- Build preflights config, `sources` scanning, frontmatter, duplicate names / IDs / documents, `always` resolution and the body budget; preflight failure or an over-budget body writes nothing. It does not run component or i18n checks; run `uilo-agents-md check` explicitly.
 
 ### Check command (`check`) and facets
 
@@ -1147,7 +507,7 @@ Commands are limited to `build` (default) and `check`; config fields are limited
 
 ## Programmatic API
 
-The package root (`@uilo/cli-rules`) exports typed high-level APIs; CLI command internals are private:
+The package root (`@uilo/cli-agents-md`) exports typed high-level APIs; CLI command internals are private:
 
 ```ts
 import {
@@ -1165,7 +525,7 @@ import {
   ruleOutputFiles,
   validateRules,
   writeAgentsIndex,
-} from '@uilo/cli-rules';
+} from '@uilo/cli-agents-md';
 
 const config = readRulesConfig(process.cwd());
 const { entries } = collectRuleSources(process.cwd(), config);
@@ -1195,25 +555,25 @@ See the API reference at the end of this README for full signatures and fields.
 
 ```bash
 # CI read-only check: all applicable facets in one process
-pnpm exec uilo-rules check
+pnpm exec uilo-agents-md check
 
 # Only selected facets with machine-readable JSON
-pnpm exec uilo-rules check --only rules,agents --json
+pnpm exec uilo-agents-md check --only rules,agents --json
 
 # Check nested rule repositories in a monorepo
-pnpm exec uilo-rules check --only agents --workspace --json
+pnpm exec uilo-agents-md check --only agents --workspace --json
 
 # Local rule document build (default command; do not replace read-only check in CI)
-pnpm exec uilo-rules build
-pnpm exec uilo-rules build --workspace
+pnpm exec uilo-agents-md build
+pnpm exec uilo-agents-md build --workspace
 ```
 
-- After installing independently, a sub-repository can build rule documents with `uilo-rules build` and validate its `uilo.config.*` `rules` section, rule documents and component structure with `uilo-rules check`; root `pnpm test:rules` covers this package's tests and the rules pipeline.
+- After installing independently, a sub-repository can build rule documents with `uilo-agents-md build` and validate its `uilo.config.*` `rules` section, rule documents and component structure with `uilo-agents-md check`; root `pnpm test:rules` covers this package's tests and the rules pipeline.
 - Changing build or check behavior requires updating this package's tests and root rule tests.
 
 ## FAQ and troubleshooting
 
-**`check` reports missing or stale rule documents**: run `uilo-rules build` to regenerate; `check` is read-only and never writes.
+**`check` reports missing or stale rule documents**: run `uilo-agents-md build` to regenerate; `check` is read-only and never writes.
 
 **`sources` reports unmatched files**: explicit sources must match at least one file; confirm `glob` / `exclude` are root-relative, files end with `.md`, and they are not under skipped directories such as `node_modules`, `.git` or `dist`. Only default sources may be absent.
 
@@ -1223,7 +583,7 @@ pnpm exec uilo-rules build --workspace
 
 **Claude Code does not read `AGENTS.md`**: Claude Code prefers `CLAUDE.md` when both files exist in the same directory; set `outputs` to `['AGENTS.md', 'CLAUDE.md']` and ensure generated files are where the agent reads.
 
-**Monorepo sub-repositories are not updated**: each sub-repository needs its own `uilo.config.*`; run `uilo-rules build --workspace` at the root and validate with `uilo-rules check --workspace`.
+**Monorepo sub-repositories are not updated**: each sub-repository needs its own `uilo.config.*`; run `uilo-agents-md build --workspace` at the root and validate with `uilo-agents-md check --workspace`.
 
 ## Conventions
 
@@ -1235,11 +595,11 @@ pnpm exec uilo-rules build --workspace
 
 ## Commands
 
-### `uilo-rules`
+### `uilo-agents-md`
 
-Uilo rule document builder and check CLI
+Uilo AGENTS.md Builder and check CLI
 
-**Usage**: `uilo-rules [command] [options]`
+**Usage**: `uilo-agents-md [command] [options]`
 
 | Options | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -1252,7 +612,7 @@ Uilo rule document builder and check CLI
 
 Build rule documents (AGENTS.md / CLAUDE.md) from config (default)
 
-**Usage**: `uilo-rules build [options]`
+**Usage**: `uilo-agents-md build [options]`
 
 | Options | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -1263,7 +623,7 @@ Build rule documents (AGENTS.md / CLAUDE.md) from config (default)
 
 Read-only checks for rule docs, rules and component structure (CI gate)
 
-**Usage**: `uilo-rules check [options]`
+**Usage**: `uilo-agents-md check [options]`
 
 | Options | Type | Default | Description |
 | --- | --- | --- | --- |
@@ -1403,6 +763,646 @@ Atomically write the AGENTS.md index file and return the target path.
 
 <TypesTable :types="types" :type-links="typeLinks" />
 
+## Uilo Press · CLI (en-US)
+
+# Uilo Press @uilo/cli-press
+
+Generates component, library, CLI and guide docs from config, TSDoc and content sources, validating READMEs, templates and missing i18n.
+
+**When to use**: Use to generate and validate component, library, CLI and guide docs for packages or sites, produce README files from config, and dispatch an external command to fill missing English i18n copy.
+
+<p class="component-meta">Docs Toolchain · Since 0.3.5 · <DocLink href="https://github.com/UiloOrg/cli-press">Source</DocLink></p>
+
+## Install
+
+```bash
+pnpm add @uilo/cli-press
+```
+
+## When to use and how it compares
+
+- **Use when** docs must be generated from real source/TSDoc, aggregated across a repository layout, kept in sync with README and API tables, maintained in Chinese and English, and gated in CI for missing translations/examples/template errors.
+- **Do not use when** you need a hand-written collaborative docs platform, an interactive component workbench, a TypeScript-only API site (use TypeDoc directly), or just a static site framework (use VitePress / Fumadocs / Docusaurus directly).
+
+| Alternative                       | Focus                                              | Relationship to `@uilo/cli-press`                                                                                             |
+| --------------------------------- | -------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| Storybook Autodocs                | Story-driven component workbench and live examples | Does not replace the workbench; this tool generates README/pages from package source, TSDoc and `content` and validates them |
+| TypeDoc                           | TypeScript symbol API docs                         | This tool also covers SFC components, libraries, CLIs, guides, i18n and site artifacts; use TypeDoc for pure TS API sites    |
+| VitePress / Fumadocs / Docusaurus | Static docs frameworks, themes and search          | This tool generates content, sidebar, manifest, missing reports and `llms.txt` for VitePress sites                           |
+| Ruler / rulesync                  | Distribute rules into tool-native directories      | Complements rule-document building; this tool generates documentation and does not distribute it                             |
+
+## Why use @uilo/cli-press
+
+One tool covers both package READMEs and aggregated documentation sites, so docs follow source code and types instead of hand-written tables:
+
+- **One config, many outputs**: a single `docs.package` produces README files, API tables, CLI references, examples and site pages.
+- **Repository-architecture agnostic**: inputs and outputs are split by file role and accept files, directories, globs, `!` exclusions and locale maps; packages under `packages/*`, `modules/*` or mixed layouts only need path config changes.
+- **Gaps stay visible**: Chinese metadata, API copy and i18n are the source; missing English goes to the `missing` report, and [`check`](#check) fails CI on missing translations, examples and template errors.
+- **Docs come from real code**: components read SFC types and `withDefaults`; libraries read TSDoc and `.d.ts`/`.d.mts`; CLIs statically parse chained Commander definitions.
+- **Extensible**: EJS README/page templates, a typed plugin context and validation hooks compose arbitrary directory layouts by input/output roles.
+
+## Quick start
+
+```bash
+pnpm add -D @uilo/cli-press @uilo/config
+
+# Single package: generate READMEs, then validate everything
+pnpm exec uilo-press readme
+pnpm exec uilo-press check --standalone --readmes
+
+# Aggregated site: explicit build (or omit build); --dry-run validates without writing
+pnpm exec uilo-press build
+pnpm exec uilo-press build --dry-run
+```
+
+Put configuration under `docs` in `uilo.config.*` at the package or repository root. Its type is [`DocsConfig`](/packages/config#type-DocsConfig):
+
+- `docs.package` ([`DocsPackageConfig`](/packages/config#type-DocsPackageConfig), optional): document kind, input/output roles and site metadata for the current package.
+- `docs.site` ([`DocsSiteConfig`](/packages/config#type-DocsSiteConfig), optional): aggregator entry sources, artifact output paths, routes and extensions.
+
+Config lookup only checks the `--root` directory itself (current directory by default) and does not search parent directories. Among files at that root, it picks the first of `uilo.config.ts` > `uilo.config.mjs` > `uilo.config.js` > `uilo.config.json`.
+
+### Minimal runnable project
+
+The minimal config only requires `kind`, but the generator still needs the documentation sources for that kind. This component package can generate docs and pass validation:
+
+```text
+demo/
+├── package.json
+├── uilo.config.ts
+├── src/
+│   ├── meta.ts
+│   ├── demo.types.ts
+│   └── i18n/
+│       ├── zh-CN.json
+│       └── en-US.json
+├── examples/
+│   └── BasicDemo.vue
+└── content/
+    ├── zh-CN.md
+    └── en-US.md
+```
+
+```ts
+// uilo.config.ts
+import { defineUiloConfig } from '@uilo/config/docs';
+
+export default defineUiloConfig({
+  docs: {
+    package: {
+      kind: 'component',
+      name: 'UDemo',
+      slug: 'demo',
+      siteId: 'kit',
+      sitePath: 'components/demo',
+    },
+  },
+});
+```
+
+```ts
+// src/meta.ts
+export const meta = {
+  name: 'UDemo',
+  category: 'basic',
+  since: '0.1.0',
+  i18n: {
+    'zh-CN': { title: '演示', description: '演示组件。' },
+    'en-US': { title: 'Demo', description: 'Demo component.' },
+  },
+} as const;
+
+// src/demo.types.ts
+export interface Props {
+  /** 是否禁用。 */
+  disabled?: boolean;
+}
+```
+
+```json
+// src/i18n/zh-CN.json
+{ "examples.BasicDemo": "基础用法" }
+
+// src/i18n/en-US.json
+{ "examples.BasicDemo": "Basic usage", "props.disabled": "Whether disabled." }
+```
+
+Place an example template in `examples/BasicDemo.vue` and prose in `content/zh-CN.md` and `content/en-US.md`; then run the `readme` and `check` commands above inside `demo/`. Required inputs for other kinds are listed under [Document kinds](#document-kinds).
+
+### Aggregated site
+
+Add `docs.site` at the repository root; every entry package keeps its own `package.json` and `docs.package`:
+
+```ts
+export default defineUiloConfig({
+  docs: {
+    site: {
+      siteId: 'kit',
+      input: {
+        entries: [
+          { dir: '.', group: 'cli' },
+          { dir: 'packages/*', group: 'ui' },
+        ],
+      },
+      output: { root: 'docs' },
+    },
+  },
+});
+```
+
+Run `pnpm exec uilo-press build` (the default command, so `build` may be omitted) to generate site pages, the sidebar, manifest and missing report. Add `--readmes` or set `docs.site.readmes: true` to also write per-package READMEs.
+
+## Configuration
+
+### Package: `docs.package`
+
+Common top-level fields of `docs.package` ([`DocsPackageConfig`](/packages/config#type-DocsPackageConfig)):
+
+| Field                             | Purpose                                                                                     | Default / required                                                                                                                |
+| --------------------------------- | ------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
+| `kind`                            | Document kind: `component` / `library` / `cli` / `guide`                                    | Required                                                                                                                          |
+| `name` / `slug`                   | Display name and URL slug                                                                   | Derived from the package name                                                                                                     |
+| `repository`                      | Real repository URL used for source links and README language switching                     | Falls back to `package.json` `repository` (including `directory`) or git remote of the package directory; fails when unresolvable |
+| `siteId` / `sitePath`             | Docs site ownership and site path; `sitePath` must start with the route prefix for its kind | Optional; used for README links and cross-site checks                                                                             |
+| `title` / `summary` / `whenToUse` | Localized title, summary and usage guidance for pages and README                            | Title and summary fall back to `meta` / `i18n`; `whenToUse` is config-only                                                        |
+| `category` / `since`              | Localized category label and starting version                                               | `since` defaults to `0.1.0`                                                                                                       |
+| `examplesOrder` / `flushExamples` | Example ordering and flush line-break control                                               | Optional                                                                                                                          |
+| `readmeApi`                       | API reference presentation in README: `inline` (default) or `collapsible`                   | Optional; `collapsible` wraps API in `<details>`                                                                                  |
+| `readmeBanner`                    | README top banner image config                                                              | Optional                                                                                                                          |
+| `commands`                        | Static CLI command, argument, option and example declarations (`kind: 'cli'`)               | Falls back to statically parsing chained Commander source                                                                         |
+| `input` / `output`                | Role-based overrides for doc inputs and README outputs                                      | See below                                                                                                                         |
+
+`docs.package.input` ([`DocsPackageInput`](/packages/config#type-DocsPackageInput)) roles and defaults:
+
+| Field         | Purpose                                                                   | Default                                                   |
+| ------------- | ------------------------------------------------------------------------- | --------------------------------------------------------- |
+| `root`        | Base directory for other inputs                                           | Package directory                                         |
+| `packageJson` | `package.json`, single file                                               | Package directory or `root`                               |
+| `meta`        | Metadata, single file (`.ts` / `.json`)                                   | `src/meta.ts`, `meta.json`, then `package.json`           |
+| `entry`       | API / CLI entry, single file                                              | Derived from `exports` / `bin` or `src/index.*`           |
+| `cli`         | CLI entries; multiple matches merge commands and reject duplicates        | Falls back to `entry` / `bin`                             |
+| `source`      | API / component / TSDoc source                                            | Source files under `src/**/*`                             |
+| `types`       | Type declarations, priority over `source`                                 | Optional                                                  |
+| `examples`    | Example source; suffix convention or locale map                           | `examples/*.vue`                                          |
+| `gallery`     | Overview gallery examples, one Vue file per locale                        | `gallery/GalleryDemo*.vue`                                |
+| `content`     | Prose content; files concatenate in order, first paragraph is description | `content/{locale}.md`                                     |
+| `i18n`        | Component/library translation JSON; merged in order                       | `src/i18n/{locale}.json`                                  |
+| `cliLocales`  | CLI catalog JSON; merged in order                                         | `locales/{locale}.json` (legacy `cli.i18n.dir` respected) |
+| `templates`   | `readme` / `page` EJS templates (non-component pages)                     | Optional                                                  |
+
+`docs.package.output` ([`DocsPackageOutput`](/packages/config#type-DocsPackageOutput)) controls README output:
+
+| Field    | Purpose                                                              | Default                         |
+| -------- | -------------------------------------------------------------------- | ------------------------------- |
+| `root`   | Base directory for README output                                     | Package directory               |
+| `readme` | Locale map (string paths) or a string template containing `{locale}` | `README.md` / `README.zh-CN.md` |
+
+### Path and multi-file rules
+
+[`PathPattern`](/packages/config#type-PathPattern) is a string or string array used as a file/directory/glob path or `!pattern` exclusion; relative paths resolve against the relevant `root`:
+
+```ts
+source: ['lib/**/*.ts', '!lib/**/*.test.ts'];
+```
+
+- Explicit roles fail when unmatched; single-file roles (`packageJson`, `meta`, `entry`, templates) fail with candidate paths when multiple files match.
+- Directories expand recursively for file roles; `entries.dir` matches directories.
+- Localized roles accept `{locale}` placeholders or `{ 'zh-CN': ..., 'en-US': ... }` maps; `examples` / `gallery` also keep locale suffixes.
+- `i18n` and `cliLocales` may temporarily omit one locale so [`translate`](#translate) can fill it; other explicit roles may not.
+- Content files concatenate in match order; i18n / CLI catalogs shallow-merge in order (later files override duplicate keys).
+
+### Site: `docs.site`
+
+Site config declares entry sources and separate artifact paths without assuming `packages/<group>/<member>` hierarchy:
+
+```ts
+docs: {
+  site: {
+    siteId: 'kit',
+    routes: { component: 'components', library: 'libs', cli: 'cli', guide: 'guide' },
+    input: {
+      root: 'workspace',
+      entries: [
+        {
+          dir: ['packages/*', '!packages/internal'],
+          group: 'ui',
+          ignore: 'packages/legacy/**',
+        },
+      ],
+    },
+    output: {
+      root: 'site/content/docs',
+      pages: '.',
+      sidebar: 'site/.vitepress/sidebar.json',
+      manifest: 'site/.uilo-docs/manifest.json',
+      missing: 'site/.uilo-docs/i18n-missing.json',
+    },
+  },
+}
+```
+
+`docs.site.input` ([`DocsSiteInput`](/packages/config#type-DocsSiteInput)):
+
+| Field              | Purpose                                                                              | Default   |
+| ------------------ | ------------------------------------------------------------------------------------ | --------- |
+| `root`             | Base directory for entry paths                                                       | Site root |
+| `entries[].dir`    | Package directory or glob; loads matched package roots only, no automatic child scan | Required  |
+| `entries[].group`  | Group identifier / category key                                                      | Required  |
+| `entries[].ignore` | Excluded path or glob for this entry                                                 | —         |
+
+`docs.site.output` ([`DocsSiteOutput`](/packages/config#type-DocsSiteOutput)):
+
+| Field      | Purpose                                        | Default                           |
+| ---------- | ---------------------------------------------- | --------------------------------- |
+| `root`     | Output root; `--docs` can override             | `../docs`                         |
+| `pages`    | Generated page directory                       | `{root}`                          |
+| `sidebar`  | Sidebar file                                   | `{root}/.vitepress/sidebar.json`  |
+| `nav`      | Top navigation output (site config + `addNav`) | `{root}/.vitepress/nav.json`      |
+| `manifest` | Manifest file                                  | `{root}/.uilo-docs/manifest.json` |
+| `missing`  | i18n missing report                            | `{root}/i18n-missing.json`        |
+| `llms`     | LLM documentation index (`llms.txt`)           | `{root}/public/llms.txt`          |
+| `llmsFull` | LLM full documentation (`llms-full.txt`)       | `{root}/public/llms-full.txt`     |
+
+- Each entry still needs its own `package.json` and `docs.package` in `uilo.config.*`; `entries[].ignore` and `docs.site.ignore` accept paths or globs.
+- `docs.site.readmes: true` is equivalent to `--readmes` for site builds.
+- Relative output paths resolve against `output.root` and support `{root}` placeholders; example and theme imports in pages are computed relative to the real output location.
+- `docs.site.nav` is appended per locale to `output.nav` (plugin `addNav` items follow it); `docs.site.sidebar` recursively merges into `output.sidebar` (arrays append, objects merge).
+- `docs.site.templates.overview` / `theme` override the EJS templates for overview and theme pages; paths are relative to the repository root, see [EJS templates](#ejs-templates).
+- Site generation checks slug uniqueness and aborts with the conflicting entries. See [`DocsSiteConfig`](/packages/config#type-DocsSiteConfig) for `siteId`, `routes`, `categories`, `overview`, `areas`, `plugins` and other fields.
+
+## Document kinds
+
+| Kind        | Inputs                                                     | Output                                                       |
+| ----------- | ---------------------------------------------------------- | ------------------------------------------------------------ |
+| `component` | `meta`, SFC types and `withDefaults`, examples, content    | Props/Emits/Slots/Expose tables and page                     |
+| `library`   | Entry TSDoc, `.d.ts` / `.d.mts`, examples, content         | Functions/types/variables/classes API and page               |
+| `cli`       | Static Commander chain parsing, or `docs.package.commands` | Commands, aliases, arguments, options, defaults and examples |
+| `guide`     | Bilingual `content` and titles                             | Guide page without API source requirement                    |
+
+Commander parsing supports only a static chained subset (`program.command/.option/.requiredOption/.argument(s)/.alias/.description`, etc.); declare dynamic `.addCommand`, `.aliases([...])` or variable arguments via `docs.package.commands`. Commands declared with `{ hidden: true }` or `{ noHelp: true }` are skipped and not documented. `commands` entries use [`CliCommandDoc`](/packages/config#type-CliCommandDoc):
+
+```ts
+docs: {
+  package: {
+    kind: 'cli',
+    commands: [
+      {
+        name: 'build',
+        aliases: ['b'],
+        summary: { 'zh-CN': '构建子应用', 'en-US': 'Build the child app' },
+        usage: 'uilo build <dir>',
+        args: [{ name: 'dir', required: true, description: { 'zh-CN': '应用目录', 'en-US': 'App directory' } }],
+        options: [
+          {
+            name: '--watch',
+            alias: '-w',
+            type: 'boolean',
+            description: { 'zh-CN': '监听变更', 'en-US': 'Watch for changes' },
+          },
+        ],
+        examples: [
+          {
+            key: 'basic',
+            title: { 'zh-CN': '基础构建', 'en-US': 'Basic build' },
+            code: 'uilo build ./app',
+          },
+        ],
+      },
+    ],
+  },
+}
+```
+
+## Commands and common options
+
+| Scenario        | Command                                    | Programmatic API | Scope and outputs                                                                                              |
+| --------------- | ------------------------------------------ | ---------------- | -------------------------------------------------------------------------------------------------------------- |
+| Aggregated site | `uilo-press build` (`build` can be omitted) | `buildSite`      | Writes pages/sidebar/manifest/missing from `docs.site`; writes READMEs with `--readmes` or `docs.site.readmes` |
+| Package README  | `uilo-press readme`                         | `buildReadme`    | Only the current package at `--root`; ignores site `entries`; writes README files only, never site pages       |
+| Validation      | `uilo-press check`                          | `checkDocs`      | Validates entries/config/missing translations/templates without writing; `--readmes` also validates READMEs    |
+| Missing copy    | `uilo-press translate`                      | —                | Fills missing English fields in translation JSON only; never rewrites prose or README files                    |
+
+- Aliases: `build`/`b`, `readme`/`r`, `check`/`c`, `translate`/`t`. Each command accepts only its own options; options may appear before or after the command, and `build` is the default command.
+- Common options: `--root <dir>` is the repository or package root (default current directory); `--docs <dir>` overrides the site/documentation root (`docs.site.output.root` and the missing-report base) without changing README paths; `--lang <locale>` only controls CLI messages (docs always generate `en-US` and `zh-CN`); `--json` emits one JSON line per log (including errors): `level` / `code` / `message` / `data`.
+- `build` options: `--readmes` also generates READMEs for aggregated entries; `--only <a,b>` rewrites only selected entry pages and READMEs without trimming global sidebar/manifest/missing report; `--template` / `--page-template` override README / non-component page templates; `--dry-run` runs the read-only `check` flow (with `--readmes` it also validates READMEs) and writes nothing, for previews and CI.
+- `readme` options: `--component <name>` limits to one component, `--meta <file>` sets metadata, `--only <a,b>` filters entries, `--template` overrides the README template; `--dry-run` validates without writing. It never generates site pages.
+- `check` options: `--readmes` additionally checks language switches and cross-site links; `--standalone` validates only the package at root; `--component` / `--meta` / `--only` narrow scope; `--template` / `--page-template` validate template rendering.
+- `translate` options: `--docs` locates the missing report and `--only` filters entries; it only writes translation JSON and never changes prose or README files.
+- To also generate READMEs for every entry during site builds, use `uilo-press build --readmes` or configure `docs.site.readmes: true`; do not run `readme` at the repository root as a substitute for site generation.
+- Legacy forms still work: bare `uilo-press --standalone` and `readme --standalone` run single-package README generation; `--with-readmes` / `-w` still alias `build --readmes`; `--component` is only for `readme` / `check`, and partial site updates use `--only`.
+
+## EJS templates
+
+Set `readme` or `page` under `docs.package.input.templates`, or override with `--template` / `--page-template`. Context variables:
+
+| Variable                        | Purpose                                  |
+| ------------------------------- | ---------------------------------------- |
+| `entry`                         | Current component/entry object           |
+| `locale`                        | Current locale                           |
+| `title` / `description`         | Title and description                    |
+| `content`                       | Prose content                            |
+| `examples` / `api` / `commands` | Example, API and command blocks          |
+| `install` / `languageSwitch`    | Install command and language switch link |
+| `banner` / `docsUrl` / `repo`   | Banner, docs URL and repository URL      |
+| `text`                          | Built-in text bundle                     |
+
+`<%= %>` escapes; use `<%- %>` for Markdown:
+
+```ejs
+# <%= title %>
+
+<%- install %>
+
+<%- content %>
+```
+
+Templates must stay inside the repository; `check` renders them with the documented context and fails on syntax errors or missing variables.
+
+Site-level templates are configured through `docs.site.templates` (paths relative to the repository root):
+
+- `overview`: overrides overview pages (including area overviews). Context: `locale`, `route`, `style` (`list` / `gallery`), `scope`, `title`, `intro`, `components`, `extras`, `entries`, `content` (default rendered result), `text`; use `<%- content %>` to keep default content.
+- `theme`: overrides theme pages with the overview fields plus `theme`, `lead` and `sections`; `title` / `overview` are the current theme values and `content` is the default theme page.
+- `check` compiles site templates to validate syntax; runtime rendering errors abort generation.
+
+## Translation
+
+`uilo-press translate` only fills missing English i18n / CLI metadata; it never rewrites `content/en-US.md` or regenerates README files:
+
+- Reads `docs.site.output.missing` (defaults to `docs/i18n-missing.json` without a site); entries include the actual package directory.
+- Set `UILO_DOC_TRANSLATOR` to an executable command; stdin receives JSON:
+
+```json
+{
+  "locale": "en-US",
+  "component": "button",
+  "packageName": "@uilo/button",
+  "entries": [{ "key": "props.disabled", "source": "是否禁用。" }]
+}
+```
+
+- stdout must return `{"translations":{"props.disabled":"Whether disabled."}}`.
+- Per-command timeout uses `UILO_DOC_TRANSLATOR_TIMEOUT` (default 120000ms); output is capped at 5MB and timeouts or non-zero exit abort.
+- Results merge into the unique default-locale target of `docs.package.input.i18n` (default `src/i18n/en-US.json`); invalid existing JSON fails without overwriting, and writes are atomic via temp files.
+- When `UILO_DOC_TRANSLATOR` is unset, it only prints the pending count and command usage, writes nothing and exits successfully.
+- `--only` filters entries; `--json` outputs structured logs. Author `content/en-US.md` prose separately.
+
+Minimal translator example:
+
+```js
+// scripts/translate.mjs
+let stdin = '';
+for await (const chunk of process.stdin) stdin += chunk;
+const request = JSON.parse(stdin);
+const translations = Object.fromEntries(
+  request.entries.map((entry) => [entry.key, `[en] ${entry.source}`]),
+);
+process.stdout.write(JSON.stringify({ translations }));
+```
+
+```bash
+UILO_DOC_TRANSLATOR='node scripts/translate.mjs' pnpm exec uilo-press translate
+```
+
+## Plugins
+
+Site-specific pages and artifacts plug in through `docs.site.plugins`; official plugins live in [`@uilo/cli-docs-plugins`](/packages/cli-docs-plugins):
+
+```ts
+import { defineUiloConfig } from '@uilo/config/docs';
+import { changelog, playground, reports } from '@uilo/cli-docs-plugins';
+
+export default defineUiloConfig({
+  docs: {
+    site: {
+      siteId: 'cli',
+      input: { entries: [{ dir: '.', group: 'cli' }] },
+      output: { root: 'docs' },
+      plugins: [
+        changelog({ basePath: 'changelog' }),
+        reports({ dataDir: 'docs/public/reports/data' }),
+        playground({ output: '.vitepress/playground/meta.ts' }),
+      ],
+    },
+  },
+});
+```
+
+Plugins consume only `ctx.entries` and explicit options and never scan sources themselves; the core does not depend on business packages. The plugin context [`DocsPluginContext`](/cli/cli-press#type-DocsPluginContext) routes all output through the core writer: `writePage` / `emitFile` append under `docs.site.output.pages`, `addSidebar` merges into `docs.site.output.sidebar`, `addNav` writes `docs.site.output.nav` (emitted when items exist, for site navigation config to merge), and `diagnostics` participate in `check` failures. Minimal custom plugin:
+
+```ts
+import { definePlugin } from '@uilo/cli-press';
+
+export const examplePlugin = definePlugin({
+  name: 'examples',
+  order: 50,
+  async render(ctx) {
+    for (const entry of ctx.entries) {
+      if (entry.kind !== 'component') continue;
+      ctx.writePage(`examples/${entry.slug}.md`, `# ${entry.name}\n`);
+      ctx.addSidebar('en-US', {
+        text: 'Examples',
+        items: [{ text: entry.name, link: `/examples/${entry.slug}` }],
+      });
+    }
+  },
+  validate(ctx) {
+    if (!ctx.entries.length) ctx.diagnostics.push('No entries found.');
+  },
+});
+```
+
+Hooks run by `order`, then `name`: `beforeCollect` → collect `entries` → `afterCollect` → core page rendering → `render` → writing outputs → `afterRender`; `check` calls `validate`. Hooks may return `void` or `Promise<void>`.
+
+## CI gate
+
+```bash
+# Build and validate (real build, writes files)
+pnpm exec uilo-press build --readmes
+pnpm exec uilo-press check --readmes
+
+# Read-only preflight (no writes) for PRs or release gates
+pnpm exec uilo-press check --readmes
+pnpm exec uilo-press build --dry-run
+
+# Single package
+pnpm exec uilo-press check --standalone --readmes
+```
+
+`check` exits `1` on failure; with `--json` every log line (including errors) is parseable JSON. Site builds also write `public/llms.txt` and `public/llms-full.txt` so agents can discover documentation entry points quickly.
+
+## Validation, cleanup and outputs
+
+- Site artifacts go to separate `pages` / `sidebar` / `manifest` / `missing` paths plus `public/llms.txt` / `public/llms-full.txt`; `check` and `--dry-run` write nothing; package READMEs go to `docs.package.output.readme`.
+- Generation only removes pages recorded in the previous `manifest`; it never recursively deletes route directories, preserving hand-written files and other generated pages under `--only`.
+- `check` validates kinds, paired `content`, English examples, unique slugs, sitePath vs routes, missing i18n, template rendering and configured path/glob resolution; `--readmes` also checks language switches and cross-site links; content checks reject concatenated duplicate headings (such as `### Foo### Foo`) and references to the removed legacy shared-rule entry path.
+- README links inside the site become absolute docs URLs based on `siteId`; site pages keep base-relative paths.
+- Generated files must not be edited; every README comes from [`uilo-press readme`](#readme) or site generation (`build --readmes` / `docs.site.readmes`).
+- CLI exits `0` on success and `1` on config, validation, generation or translator command failures; errors go to stderr (one JSON error line with `--json`).
+
+## Programmatic API
+
+The `@uilo/cli-press` package root exports only stable entry points; internal parser/configuration helpers are not public API:
+
+```ts
+import { buildReadme, buildSite, checkDocs, definePlugin } from '@uilo/cli-press';
+
+const result = await buildReadme({ root: '/path/to/package' });
+// { command: 'readme', entries: 1, outputDir: '...', siteId?: '...', readmes: ['README...'] }
+```
+
+- `buildSite(options?)`: builds the site from `docs.site`; options match [`DocsBuildOptions`](/cli/cli-press#type-DocsBuildOptions) (`withReadmes`, `only`, `dryRun`, `docs`, etc.).
+- `buildReadme(options?)`: generates README files for the package at root (forces standalone mode) without site pages.
+- `checkDocs(options?)`: runs the same read-only validation as `uilo-press check`; `checkReadmes: true` also validates READMEs; throws on failure.
+- All three return [`DocsBuildResult`](/cli/cli-press#type-DocsBuildResult): `command`, `entries`, `outputDir`, `siteId?`, and `readmes` (absolute paths written by this run).
+- `definePlugin(plugin)`: returns the same plugin object while preserving inference; hook context is typed as [`DocsPluginContext`](/cli/cli-press#type-DocsPluginContext), with no `ctx: unknown`.
+
+See the generated API reference at the end of this page for full signatures, field descriptions and plugin context types.
+
+## FAQ and troubleshooting
+
+- **`check` reports missing `content` or English copy**: components and guides require paired `zh-CN` / `en-US`; add `content/{zh-CN,en-US}.md`, or use `translate` for i18n metadata only (not prose).
+- **Duplicate slug or invalid `sitePath`**: slugs must be unique within a site; `sitePath` must start with its route (for example `components/...` or `cli/...`).
+- **Missing template variables or template outside repo**: EJS templates only access the documented context and must live inside the repository root; verify `--template` / `--page-template` paths.
+- **`--dry-run` vs `--only`**: `--dry-run` validates without writing; `--only` rewrites only selected entries and does not trim global sidebar / manifest / missing artifacts.
+- **Generated pages or READMEs missing**: run `build --readmes` (or set `docs.site.readmes: true`); never edit generated outputs, fix sources/config and regenerate.
+- **Need an LLM endpoint for a site**: site builds write `docs/public/llms.txt` and `docs/public/llms-full.txt`; customize paths with `docs.site.output.llms` / `docs.site.output.llmsFull`.
+
+## Conventions
+
+- Component examples pair `<ExampleKey>.vue` with `<ExampleKey>.en-US.vue`; Chinese examples without English fail. Localized `examples` maps are read from their paths.
+- Parser or renderer changes need tests covering standalone, configured aggregation, CLI, templates, translation and custom input/output paths.
+
+## Commands
+
+### `uilo-press`
+
+Uilo Press documentation build, validation and translation
+
+**Usage**: `uilo-press [command] [options]`
+
+### `build`
+
+Build site documentation
+
+**Usage**: `uilo-press build [options]`
+
+**Aliases**: `b`
+
+| Options | Type | Default | Description |
+| --- | --- | --- | --- |
+| `-r, --root` | string | — | Repository or package root |
+| `-d, --docs` | string | — | Site or documentation root |
+| `-l, --lang` | string | `en-US` | CLI message language |
+| `-j, --json` | boolean | — | Structured output |
+| `-R, --readmes` | boolean | — | Also generate README for each aggregated entry |
+| `-o, --only` | string | — | Only process the given entries (comma separated) |
+| `-t, --template` | string | — | README EJS template |
+| `-p, --page-template` | string | — | Page EJS template |
+| `-n, --dry-run` | boolean | — | Check only, do not write files (build / README preview) |
+
+### `readme`
+
+Generate README for the current package
+
+**Usage**: `uilo-press readme [options]`
+
+**Aliases**: `r`
+
+| Options | Type | Default | Description |
+| --- | --- | --- | --- |
+| `-r, --root` | string | — | Repository or package root |
+| `-l, --lang` | string | `en-US` | CLI message language |
+| `-j, --json` | boolean | — | Structured output |
+| `-c, --component` | string | — | Select one component |
+| `-m, --meta` | string | — | Component metadata path (overrides discovery) |
+| `-o, --only` | string | — | Only process the given entries (comma separated) |
+| `-t, --template` | string | — | README EJS template |
+| `-n, --dry-run` | boolean | — | Check only, do not write files (build / README preview) |
+
+### `check`
+
+Validate configuration, content and generated output
+
+**Usage**: `uilo-press check [options]`
+
+**Aliases**: `c`
+
+| Options | Type | Default | Description |
+| --- | --- | --- | --- |
+| `-r, --root` | string | — | Repository or package root |
+| `-d, --docs` | string | — | Site or documentation root |
+| `-l, --lang` | string | `en-US` | CLI message language |
+| `-j, --json` | boolean | — | Structured output |
+| `-R, --readmes` | boolean | — | Also validate generated README files |
+| `-s, --standalone` | boolean | — | Validate only the package at root (standalone mode) |
+| `-c, --component` | string | — | Select one component |
+| `-m, --meta` | string | — | Component metadata path (overrides discovery) |
+| `-o, --only` | string | — | Only process the given entries (comma separated) |
+| `-t, --template` | string | — | README EJS template |
+| `-p, --page-template` | string | — | Page EJS template |
+
+### `translate`
+
+Translate only missing entries
+
+**Usage**: `uilo-press translate [options]`
+
+**Aliases**: `t`
+
+| Options | Type | Default | Description |
+| --- | --- | --- | --- |
+| `-r, --root` | string | — | Repository or package root |
+| `-d, --docs` | string | — | Site or documentation root |
+| `-l, --lang` | string | `en-US` | CLI message language |
+| `-j, --json` | boolean | — | Structured output |
+| `-o, --only` | string | — | Only process the given entries (comma separated) |
+
+## API
+
+### Functions
+
+#### `definePlugin`
+
+```ts
+definePlugin<T extends DocsPlugin>(plugin: T): T
+```
+
+Define a docs plugin while preserving type inference.
+
+<FunctionTable :params="fn0Params" :returns="fn0Returns" :type-links="typeLinks" />
+
+#### `buildSite`
+
+```ts
+buildSite(options?: DocsBuildOptions): Promise<DocsBuildResult>
+```
+
+Build the aggregated documentation site from `docs.site`.
+
+<FunctionTable :params="fn1Params" :returns="fn1Returns" :type-links="typeLinks" />
+
+#### `buildReadme`
+
+```ts
+buildReadme(options?: DocsBuildOptions): Promise<DocsBuildResult>
+```
+
+Generate README files for the package at root in standalone mode; site pages are not generated.
+
+<FunctionTable :params="fn2Params" :returns="fn2Returns" :type-links="typeLinks" />
+
+#### `checkDocs`
+
+```ts
+checkDocs(options?: DocsBuildOptions): Promise<DocsBuildResult>
+```
+
+Validate config, entries, missing translations, templates and generated files without writing.
+
+<FunctionTable :params="fn3Params" :returns="fn3Returns" :type-links="typeLinks" />
+
+<TypesTable :types="types" :type-links="typeLinks" />
+
 ## Docs Plugins (en-US)
 
 # Docs Plugins @uilo/cli-docs-plugins
@@ -1445,7 +1445,7 @@ export default defineUiloConfig({
 
 - Plugins only consume `SiteContext.entries` and explicit options and never scan sources themselves.
 - Plugins produce content through `writePage` / `emitFile`; the core writes and validates once.
-- A failing plugin leaves no partial output; [`uilo-docs check`](/cli/cli-docs#check) runs plugin `validate` hooks.
+- A failing plugin leaves no partial output; [`uilo-press check`](/cli/cli-press#check) runs plugin `validate` hooks.
 
 ## API
 
@@ -1662,7 +1662,7 @@ import { component } from '@uilo/config/rules';
 export default { rules: component };
 ```
 
-The `rules` section supports `always` (document ID or path), `outputs` (`AGENTS.md` / `CLAUDE.md`, defaulting to `['AGENTS.md']`) and optional `sources`; rule documents are built by `uilo-rules build` from `@uilo/cli-rules`.
+The `rules` section supports `always` (document ID or path), `outputs` (`AGENTS.md` / `CLAUDE.md`, defaulting to `['AGENTS.md']`) and optional `sources`; rule documents are built by `uilo-agents-md build` from `@uilo/cli-agents-md`.
 
 `sources` is generic document-source config: each item is `{ name, desc?, glob, exclude?, inline?, custom?, optional? }` and does not distinguish rules / Skills; `name` groups and optional `desc` overrides the default usage guidance; `inline: true` inlines the whole group, while a string array selects a subset by document ID / repository-relative or absolute `.md` path / glob; inlined documents stay out of the index and the rest join the on-demand index grouped by `name`. `custom` is a boolean or `{ target?: string }` (default target `公共规则`), marks a customization layer whose files share the target source's document ID and prefix their `description` with `项目差异：`; it is mutually exclusive with `inline`. `glob` / `exclude` accept repository-relative or repository-contained absolute patterns (`..` and escaping the repository are rejected); `optional: true` allows a source to be absent. Omitting `sources` uses built-in defaults (project note, public rules, project customization, private rules, project rules, project rule customization, local note, local rules).
 
@@ -1728,7 +1728,7 @@ description: 项目差异：在修改安全基线、鉴权或密钥存储时使�
 
 - When a custom source has matched entries, the builder emits mandatory pairing text under `## 按需索引` keyed by source names (`「项目定制」↔「公共规则」…`); `always` matches the same ID in both base and custom groups.
 - Private rule sources omit `custom` and need neither matching IDs nor the `项目差异：` prefix; the default glob is `docs/agents.custom/private/**/*.md`.
-- Recommended commands: `uilo-rules build` to generate and `uilo-rules check --only rules` to validate; see the “Project customization and integration (`rules.custom`)” section of the `@uilo/cli-rules` documentation for full file rules, explicit `sources` config, and error cases.
+- Recommended commands: `uilo-agents-md build` to generate and `uilo-agents-md check --only rules` to validate; see the “Project customization and integration (`rules.custom`)” section of the `@uilo/cli-agents-md` documentation for full file rules, explicit `sources` config, and error cases.
 
 ## Entry point reference
 
@@ -1819,11 +1819,11 @@ See the type tables for fields, defaults and full shapes:
 - [`DocsPackageInput`](/packages/config#type-DocsPackageInput) / [`DocsPackageOutput`](/packages/config#type-DocsPackageOutput)
 - [`DocsSiteInput`](/packages/config#type-DocsSiteInput) / [`DocsSiteOutput`](/packages/config#type-DocsSiteOutput)
 
-Use `@uilo/config/docs-site` for VitePress helpers such as [`defineDocsSiteConfig`](#definedocssiteconfig), [`docsSites`](#type-DocsSiteDefinition), [`siteUrl`](#siteurl), [`docsMarkdownConfig`](#docsmarkdownconfig), [`docsLocaleThemeConfig`](#docslocalethemeconfig) and navigation; the [`@uilo/cli-docs`](/cli/cli-docs) package provides the docs generator CLI.
+Use `@uilo/config/docs-site` for VitePress helpers such as [`defineDocsSiteConfig`](#definedocssiteconfig), [`docsSites`](#type-DocsSiteDefinition), [`siteUrl`](#siteurl), [`docsMarkdownConfig`](#docsmarkdownconfig), [`docsLocaleThemeConfig`](#docslocalethemeconfig) and navigation; the [`@uilo/cli-press`](/cli/cli-press) package provides the docs generator CLI.
 
 ## Commands
 
-`uilo-ci` is provided by `@uilo/cli-ci`; the rule document builder command `uilo-rules` is provided by `@uilo/cli-rules`. This package provides configuration and types only.
+`uilo-ci` is provided by `@uilo/cli-ci`; the rule document builder command `uilo-agents-md` is provided by `@uilo/cli-agents-md`. This package provides configuration and types only.
 
 ## API
 
@@ -2258,663 +2258,23 @@ export default SharedTheme;
 - Table cells come from repository Markdown and type declarations, never user input.
 - Column labels follow the current VitePress locale.
 
-## 文档生成器 · CLI (zh-CN)
+## AGENTS.md Builder · CLI (zh-CN)
 
-# 文档生成器 @uilo/cli-docs
-
-从配置、TSDoc 与内容源生成组件、函数库、CLI 和指南文档，校验 README、模板与 i18n 缺失。
-
-**何时使用**：生成与校验包/站点的组件、函数库、CLI 与指南文档，按配置产出 README，并可调度外部命令补齐缺失英文 i18n 文案时使用。
-
-<p class="component-meta">文档工具链 · 起始版本 0.3.5 · <DocLink href="https://github.com/UiloOrg/cli-docs">源码</DocLink></p>
-
-## 安装
-
-```bash
-pnpm add @uilo/cli-docs
-```
-
-## 何时使用与定位
-
-- **适合**：需要从真实源码/TSDoc 生成并按仓库结构聚合文档、同步 README 与 API、维护中英双语、并在 CI 拦截漏译/漏示例/模板错误时。
-- **不适合**：需要手写为主的在线文档协作平台、可交互组件工作台、仅生成 TypeScript API 站点（直接使用 TypeDoc）或只想选一个静态站点框架（直接使用 VitePress / Fumadocs / Docusaurus）。
-
-| 同类                              | 侧重点                              | 与 `@uilo/cli-docs` 的关系                                                                |
-| --------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------- |
-| Storybook Autodocs                | 围绕 stories 的组件工作台与交互示例 | 不替代组件工作台；本工具从包源码、TSDoc 与 `content` 直接生成 README/页面并校验           |
-| TypeDoc                           | TypeScript 符号 API 文档            | 本工具同时覆盖 SFC 组件、库、CLI、指南、i18n 与站点产物；需要纯 TS API 站可直接用 TypeDoc |
-| VitePress / Fumadocs / Docusaurus | 静态文档站框架、主题与搜索          | 本工具生成内容、sidebar、manifest、缺失报告与 `llms.txt`，输出对接 VitePress 站点         |
-| Ruler / rulesync                  | 把规则分发到不同代理的原生目录      | 与本工具规则文档构建互补；本工具负责生成文档，不负责分发                                  |
-
-## 为什么使用 @uilo/cli-docs
-
-一套工具覆盖「单包 README」与「聚合文档站」，让文档跟着源码和类型生成，而不是手写表格与人工对表：
-
-- **一份配置，多种产物**：同一份 `docs.package` 生成 README、API 表格、命令文档、示例与站点页面。
-- **不绑定仓库架构**：输入输出按文件角色拆分，支持文件、目录、glob、`!` 排除与多语言映射；包放在 `packages/*`、`modules/*` 或混合布局都只需改路径配置。
-- **缺失可追踪**：中文元数据、API 与 i18n 为源，英文缺失写入 `missing` 报告；[`check`](#check) 在 CI 中拦截漏译、漏示例和模板错误。
-- **文档来自真实代码**：组件读取 SFC 类型与 `withDefaults`，函数库读取 TSDoc 与 `.d.ts`/`.d.mts`，CLI 静态解析 Commander 链式定义。
-- **可扩展**：提供 EJS README / 页面模板、类型化插件上下文与校验钩子，按角色组合任意目录布局。
-
-## 快速开始
-
-```bash
-pnpm add -D @uilo/cli-docs @uilo/config
-
-# 单包：生成 README，再做全量校验
-pnpm exec uilo-docs readme
-pnpm exec uilo-docs check --standalone --readmes
-
-# 聚合站点：显式 build（也可省略 build）；--dry-run 只校验不写盘
-pnpm exec uilo-docs build
-pnpm exec uilo-docs build --dry-run
-```
-
-配置写在包或仓库根的 `uilo.config.*` 的 `docs` 字段中，类型由 [`DocsConfig`](/zh-CN/packages/config#type-DocsConfig) 定义：
-
-- `docs.package`（[`DocsPackageConfig`](/zh-CN/packages/config#type-DocsPackageConfig)，可选）：当前包的文档类型、输入输出角色与站点归属，用于 README 与站点条目。
-- `docs.site`（[`DocsSiteConfig`](/zh-CN/packages/config#type-DocsSiteConfig)，可选）：聚合站点的输入条目来源、各产物输出路径、路由与扩展配置。
-
-配置查找只发生在 `--root` 目录本身（默认当前目录），不向父目录搜索；同级文件按 `uilo.config.ts` > `uilo.config.mjs` > `uilo.config.js` > `uilo.config.json` 的顺序取第一个。
-
-### 最小可运行项目
-
-最小配置只需 `kind`；但生成器仍要找到对应类型的文档源。下面是一个可生成并通过校验的组件包：
-
-```text
-demo/
-├── package.json
-├── uilo.config.ts
-├── src/
-│   ├── meta.ts
-│   ├── demo.types.ts
-│   └── i18n/
-│       ├── zh-CN.json
-│       └── en-US.json
-├── examples/
-│   └── BasicDemo.vue
-└── content/
-    ├── zh-CN.md
-    └── en-US.md
-```
-
-```ts
-// uilo.config.ts
-import { defineUiloConfig } from '@uilo/config/docs';
-
-export default defineUiloConfig({
-  docs: {
-    package: {
-      kind: 'component',
-      name: 'UDemo',
-      slug: 'demo',
-      siteId: 'kit',
-      sitePath: 'components/demo',
-    },
-  },
-});
-```
-
-```ts
-// src/meta.ts
-export const meta = {
-  name: 'UDemo',
-  category: 'basic',
-  since: '0.1.0',
-  i18n: {
-    'zh-CN': { title: '演示', description: '演示组件。' },
-    'en-US': { title: 'Demo', description: 'Demo component.' },
-  },
-} as const;
-
-// src/demo.types.ts
-export interface Props {
-  /** 是否禁用。 */
-  disabled?: boolean;
-}
-```
-
-```json
-// src/i18n/zh-CN.json
-{ "examples.BasicDemo": "基础用法" }
-
-// src/i18n/en-US.json
-{ "examples.BasicDemo": "Basic usage", "props.disabled": "Whether disabled." }
-```
-
-`examples/BasicDemo.vue` 放入示例模板，`content/zh-CN.md` 与 `content/en-US.md` 放入中英文正文；然后在 `demo/` 下运行上面的 `readme` 与 `check` 命令。其他类型缺少的输入见[文档类型](#文档类型)。
-
-### 聚合站点
-
-在仓库根添加 `docs.site`，每个条目包仍保留自己的 `package.json` 与 `docs.package`：
-
-```ts
-export default defineUiloConfig({
-  docs: {
-    site: {
-      siteId: 'kit',
-      input: {
-        entries: [
-          { dir: '.', group: 'cli' },
-          { dir: 'packages/*', group: 'ui' },
-        ],
-      },
-      output: { root: 'docs' },
-    },
-  },
-});
-```
-
-运行 `pnpm exec uilo-docs build`（默认命令，可省略 `build`）生成站点页面、sidebar、manifest 与缺失报告；需要同时生成包级 README 时加 `--readmes` 或设置 `docs.site.readmes: true`。
-
-## 配置方式
-
-### 包：`docs.package`
-
-`docs.package`（[`DocsPackageConfig`](/zh-CN/packages/config#type-DocsPackageConfig)）的常用顶层字段：
-
-| 字段                              | 说明                                                      | 默认 / 必填                                                                                    |
-| --------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
-| `kind`                            | 文档类型：`component` / `library` / `cli` / `guide`       | 必填                                                                                           |
-| `name` / `slug`                   | 展示名称与 URL slug                                       | 取包名及去掉作用域后的名称                                                                     |
-| `repository`                      | 真实仓库链接（源码链接与 README 语言切换使用）            | 省略时取 `package.json` 的 `repository`（含 `directory`）或当前目录 git remote；无法解析时报错 |
-| `siteId` / `sitePath`             | 文档站归属与站内路径；`sitePath` 必须匹配对应路由此前缀起 | 可选；用于 README 文档链接与跨站校验                                                           |
-| `title` / `summary` / `whenToUse` | 页面与 README 的本地化标题、摘要与使用场景                | 标题与摘要可从 `meta` / `i18n` 推导；`whenToUse` 只来自配置                                    |
-| `category` / `since`              | 本地化分类标签与起始版本                                  | `since` 默认 `0.1.0`                                                                           |
-| `examplesOrder` / `flushExamples` | 示例排序与 flush 换行控制                                 | 可选                                                                                           |
-| `readmeApi`                       | README 中 API 参考展示：`inline`（默认）或 `collapsible`  | 可选；`collapsible` 使用 `<details>` 折叠                                                      |
-| `readmeBanner`                    | README 顶部横幅图片配置                                   | 可选                                                                                           |
-| `commands`                        | 静态声明 CLI 命令、参数、选项与示例（`kind: 'cli'`）      | 未声明时静态解析 Commander 链式源码                                                            |
-| `input` / `output`                | 按角色覆盖文档输入与 README 输出                          | 见下表                                                                                         |
-
-`docs.package.input`（[`DocsPackageInput`](/zh-CN/packages/config#type-DocsPackageInput)）角色与默认值：
-
-| 字段          | 说明                                         | 默认                                                |
-| ------------- | -------------------------------------------- | --------------------------------------------------- |
-| `root`        | 其它输入路径的基准目录                       | 包目录                                              |
-| `packageJson` | `package.json`，单文件                       | 包目录或 `root` 下 `package.json`                   |
-| `meta`        | 元数据，单文件（`.ts` / `.json`）            | 依次回退 `src/meta.ts`、`meta.json`、`package.json` |
-| `entry`       | API / CLI 入口，单文件                       | 从 `exports` / `bin` 或 `src/index.*` 推导          |
-| `cli`         | CLI 入口，可多个；多个入口合并命令并检查重名 | 回退 `entry` / `bin`                                |
-| `source`      | API / 组件 / TSDoc 源码                      | `src/**/*` 中的源码文件                             |
-| `types`       | 类型声明，优先级高于 `source`                | 可选                                                |
-| `examples`    | 示例源码；支持语言后缀约定或按语言配置       | `examples/*.vue`                                    |
-| `gallery`     | 概览画廊示例，每语言一个 Vue 文件            | `gallery/GalleryDemo*.vue`                          |
-| `content`     | 文档正文；多文件按顺序拼接，首段作为描述     | `content/{locale}.md`                               |
-| `i18n`        | 组件 / 库翻译 JSON；多文件按顺序合并         | `src/i18n/{locale}.json`                            |
-| `cliLocales`  | CLI 文案 JSON；多文件按顺序合并              | `locales/{locale}.json`（兼容 `cli.i18n.dir`）      |
-| `templates`   | `readme` / `page` EJS 模板（非组件页面）     | 可选                                                |
-
-`docs.package.output`（[`DocsPackageOutput`](/zh-CN/packages/config#type-DocsPackageOutput)）控制 README 输出：
-
-| 字段     | 说明                                                     | 默认                            |
-| -------- | -------------------------------------------------------- | ------------------------------- |
-| `root`   | README 输出基准目录                                      | 包目录                          |
-| `readme` | 按语言对象（值为字符串路径）或含 `{locale}` 的字符串模板 | `README.md` / `README.zh-CN.md` |
-
-### 路径与多文件规则
-
-[`PathPattern`](/zh-CN/packages/config#type-PathPattern) 为字符串或字符串数组，可作为文件/目录/glob 路径，或 `!pattern` 排除；相对路径基于对应 `root`：
-
-```ts
-source: ['lib/**/*.ts', '!lib/**/*.test.ts'];
-```
-
-- 显式角色未匹配到文件会报错；单文件角色（`packageJson`、`meta`、`entry`、模板）匹配多个文件时报歧义并列出候选。
-- 目录用于文件角色时递归展开；`entries.dir` 按目录匹配。
-- 本地化角色支持 `{locale}` 占位符，或 `{ 'zh-CN': ..., 'en-US': ... }` 映射；`examples` / `gallery` 兼容语言后缀约定。
-- `i18n` 与 `cliLocales` 允许某个语言文件暂缺（供 `translate` 回填），其余显式角色不允许缺失。
-- 内容多文件按匹配顺序拼接；i18n / CLI 文案多文件按顺序浅合并，后者覆盖前者同名 key。
-
-### 站点：`docs.site`
-
-站点配置声明条目来源与各产物路径，不要求 `packages/<group>/<member>` 固定层级：
-
-```ts
-docs: {
-  site: {
-    siteId: 'kit',
-    routes: { component: 'components', library: 'libs', cli: 'cli', guide: 'guide' },
-    input: {
-      root: 'workspace',
-      entries: [
-        {
-          dir: ['packages/*', '!packages/internal'],
-          group: 'ui',
-          ignore: 'packages/legacy/**',
-        },
-      ],
-    },
-    output: {
-      root: 'site/content/docs',
-      pages: '.',
-      sidebar: 'site/.vitepress/sidebar.json',
-      manifest: 'site/.uilo-docs/manifest.json',
-      missing: 'site/.uilo-docs/i18n-missing.json',
-    },
-  },
-}
-```
-
-`docs.site.input`（[`DocsSiteInput`](/zh-CN/packages/config#type-DocsSiteInput)）：
-
-| 字段               | 说明                                                      | 默认       |
-| ------------------ | --------------------------------------------------------- | ---------- |
-| `root`             | 条目路径基准                                              | 站点根目录 |
-| `entries[].dir`    | 包目录路径或 glob；只加载匹配到的包目录，不自动展开子目录 | 必填       |
-| `entries[].group`  | 分组标识 / 分类 key                                       | 必填       |
-| `entries[].ignore` | 该条目排除的路径或 glob                                   | —          |
-
-`docs.site.output`（[`DocsSiteOutput`](/zh-CN/packages/config#type-DocsSiteOutput)）：
-
-| 字段       | 说明                                    | 默认                              |
-| ---------- | --------------------------------------- | --------------------------------- |
-| `root`     | 输出根目录；`--docs` 也可覆盖           | `../docs`                         |
-| `pages`    | 生成页面目录                            | `{root}`                          |
-| `sidebar`  | sidebar 文件                            | `{root}/.vitepress/sidebar.json`  |
-| `nav`      | 顶部导航输出文件（站点配置 + `addNav`） | `{root}/.vitepress/nav.json`      |
-| `manifest` | manifest 文件                           | `{root}/.uilo-docs/manifest.json` |
-| `missing`  | i18n 缺失报告                           | `{root}/i18n-missing.json`        |
-| `llms`     | LLM 文档索引（llms.txt）                | `{root}/public/llms.txt`          |
-| `llmsFull` | LLM 文档全文（llms-full.txt）           | `{root}/public/llms-full.txt`     |
-
-- 每个条目仍需自身的 `package.json` 与 `uilo.config.*` 中的 `docs.package`；`entries[].ignore` 与 `docs.site.ignore` 支持路径或 glob。
-- `docs.site.readmes: true` 等价于站点构建的 `--readmes`。
-- 相对输出路径基于 `output.root`，支持 `{root}` 占位符；页面中的示例导入与主题导入按真实输出目录计算相对路径。
-- `docs.site.nav` 按语言追加到 `output.nav`（插件 `addNav` 内容在其后）；`docs.site.sidebar` 递归合并进 `output.sidebar`（数组追加、对象合并）。
-- `docs.site.templates.overview` / `theme` 可覆盖总览页与主题页的 EJS 模板，路径相对仓库根目录，详见 [EJS 模板](#ejs-模板)。
-- 站点生成前会检查 slug 唯一；重复 slug 会中止并给出条目冲突。`siteId`、`routes`、`categories`、`overview`、`areas`、`plugins` 等完整字段见 [`DocsSiteConfig`](/zh-CN/packages/config#type-DocsSiteConfig)。
-
-## 文档类型
-
-| 类型        | 输入重点                                                | 产物                                 |
-| ----------- | ------------------------------------------------------- | ------------------------------------ |
-| `component` | `meta`、SFC 类型与 `withDefaults`、示例、内容           | Props/Emits/Slots/Expose 表格与页面  |
-| `library`   | 入口 TSDoc、`.d.ts` / `.d.mts`、示例、内容              | 函数/类型/变量/类 API 与页面         |
-| `cli`       | 静态解析 Commander 链式源码，或 `docs.package.commands` | 命令、别名、参数、选项、默认值与示例 |
-| `guide`     | 双语 `content` 与标题描述                               | 指南页面，不要求 API 源码            |
-
-Commander 解析仅覆盖静态链式子集（`program.command/.option/.requiredOption/.argument(s)/.alias/.description` 等）；动态 `.addCommand`、`.aliases([...])`、变量参数请用 `docs.package.commands` 声明；声明为 `{ hidden: true }` 或 `{ noHelp: true }` 的隐藏命令不会生成命令文档。`commands` 使用 [`CliCommandDoc`](/zh-CN/packages/config#type-CliCommandDoc)：
-
-```ts
-docs: {
-  package: {
-    kind: 'cli',
-    commands: [
-      {
-        name: 'build',
-        aliases: ['b'],
-        summary: { 'zh-CN': '构建子应用', 'en-US': 'Build the child app' },
-        usage: 'uilo build <dir>',
-        args: [{ name: 'dir', required: true, description: { 'zh-CN': '应用目录', 'en-US': 'App directory' } }],
-        options: [
-          {
-            name: '--watch',
-            alias: '-w',
-            type: 'boolean',
-            description: { 'zh-CN': '监听变更', 'en-US': 'Watch for changes' },
-          },
-        ],
-        examples: [
-          {
-            key: 'basic',
-            title: { 'zh-CN': '基础构建', 'en-US': 'Basic build' },
-            code: 'uilo build ./app',
-          },
-        ],
-      },
-    ],
-  },
-}
-```
-
-## 命令与常用选项
-
-| 场景         | 命令                                   | 编程 API      | 范围与产物                                                                |
-| ------------ | -------------------------------------- | ------------- | ------------------------------------------------------------------------- |
-| 聚合站点     | `uilo-docs build`（省略 `build` 亦可） | `buildSite`   | 按 `docs.site` 写页面/sidebar/manifest/missing；`--readmes` 时写 README   |
-| 单包 README  | `uilo-docs readme`                     | `buildReadme` | 只处理 `--root` 当前包，忽略站点 `entries`，只写该包 README，不写站点页面 |
-| 校验         | `uilo-docs check`                      | `checkDocs`   | 校验条目/配置/缺失翻译/模板；不写盘；加 `--readmes` 同时校验已生成 README |
-| 翻译缺失文案 | `uilo-docs translate`                  | —             | 只补缺失英文字段，写回翻译 JSON，不改正文与 README                        |
-
-- 别名：`build`/`b`、`readme`/`r`、`check`/`c`、`translate`/`t`。每个命令只接受自身选项；参数可写在命令前或后，默认命令为 `build`。
-- 通用选项：`--root <dir>` 指向仓库或当前包根目录（默认当前目录）；`--docs <dir>` 覆盖站点/文档根目录（`docs.site.output.root` 与翻译缺失报告基准），不改变 README 路径；`--lang <locale>` 只控制 CLI 消息语言（文档始终生成 `en-US` 与 `zh-CN`）；`--json` 让每条日志（含错误）输出一行 JSON：`level` / `code` / `message` / `data`。
-- `build` 选项：`--readmes` 同时为聚合站点各条目生成 README；`--only <a,b>` 只重写选中条目的页面与 README，不裁剪全局 sidebar / manifest / 缺失报告；`--template` / `--page-template` 覆盖 README / 非组件页面模板；`--dry-run` 按 `check` 流程只读校验且不写盘（加 `--readmes` 也校验 README），适合生成前预览与 CI。
-- `readme` 选项：`--component <name>` 限定单个组件，`--meta <file>` 指定元数据，`--only <a,b>` 过滤条目，`--template` 覆盖 README 模板，`--dry-run` 只校验不写盘；不会生成站点页面。
-- `check` 选项：`--readmes` 额外检查语言切换与跨站链接；`--standalone` 强制只校验根目录当前包；`--component` / `--meta` / `--only` 限定范围；`--template` / `--page-template` 校验模板渲染。
-- `translate` 选项：`--docs` 定位缺失报告、`--only` 过滤条目；它只写回翻译 JSON，不修改正文与 README。
-- 聚合站点要同时产出每个条目的 README，使用 `uilo-docs build --readmes` 或配置 `docs.site.readmes: true`；不要在仓库根用 `readme` 代替站点构建。
-- 兼容旧写法：裸 `uilo-docs --standalone` 与 `readme --standalone` 仍按单包 README 执行；`--with-readmes` / `-w` 仍等价于 `build --readmes`；`--component` 仅用于 `readme` / `check`，站点局部更新用 `--only`。
-
-## EJS 模板
-
-在 `docs.package.input.templates` 配置 `readme` 或 `page`，或用 `--template` / `--page-template` 覆盖。可用上下文：
-
-| 变量                            | 说明                     |
-| ------------------------------- | ------------------------ |
-| `entry`                         | 当前组件/条目对象        |
-| `locale`                        | 当前语言                 |
-| `title` / `description`         | 标题与描述               |
-| `content`                       | 正文内容                 |
-| `examples` / `api` / `commands` | 示例、API、命令区块      |
-| `install` / `languageSwitch`    | 安装命令与语言切换链接   |
-| `banner` / `docsUrl` / `repo`   | 横幅、文档地址与仓库地址 |
-| `text`                          | 内置文案包               |
-
-`<%= %>` 会转义，输出 Markdown 用 `<%- %>`：
-
-```ejs
-# <%= title %>
-
-<%- install %>
-
-<%- content %>
-```
-
-模板必须位于仓库内；`check` 会用约定上下文实际渲染，语法错误或缺失变量都会失败。
-
-站点级模板通过 `docs.site.templates` 配置（路径相对仓库根目录）：
-
-- `overview`：覆盖总览页（含分区总览），上下文含 `locale`、`route`、`style`（`list` / `gallery`）、`scope`、`title`、`intro`、`components`、`extras`、`entries`、`content`（默认渲染结果）、`text`；可用 `<%- content %>` 保留默认内容并按需包装。
-- `theme`：覆盖主题页，上下文在总览字段基础上增加 `theme`、`lead`、`sections`，`title` / `overview` 为当前主题值，`content` 为默认主题页。
-- `check` 会编译校验站点模板语法；运行出错时生成中止。
-
-## 翻译
-
-`uilo-docs translate` 只补齐 i18n / CLI 元数据中的缺失英文，不改写 `content/en-US.md` 正文，也不重新生成 README：
-
-- 读取 `docs.site.output.missing`（非站点模式默认 `docs/i18n-missing.json`），缺失条目包含实际包目录。
-- 设置 `UILO_DOC_TRANSLATOR` 为可执行命令；stdin 接收 JSON：
-
-```json
-{
-  "locale": "en-US",
-  "component": "button",
-  "packageName": "@uilo/button",
-  "entries": [{ "key": "props.disabled", "source": "是否禁用。" }]
-}
-```
-
-- stdout 需返回 `{"translations":{"props.disabled":"Whether disabled."}}`。
-- 单次命令超时由 `UILO_DOC_TRANSLATOR_TIMEOUT` 控制（默认 120000ms），输出上限 5MB；超时或非零退出会中止。
-- 结果合并到 `docs.package.input.i18n` 的默认语言目标（默认 `src/i18n/en-US.json`；目标需唯一确定）；现有文件非法 JSON 会报错且不覆盖，写入采用临时文件原子替换。
-- 未设置 `UILO_DOC_TRANSLATOR` 时只打印待翻译数量和命令用法，不写文件并正常退出。
-- `--only` 过滤条目；`--json` 输出结构化日志。正文 `content/en-US.md` 仍需作者或外部流程提供。
-
-最小 translator 示例：
-
-```js
-// scripts/translate.mjs
-let stdin = '';
-for await (const chunk of process.stdin) stdin += chunk;
-const request = JSON.parse(stdin);
-const translations = Object.fromEntries(
-  request.entries.map((entry) => [entry.key, `[en] ${entry.source}`]),
-);
-process.stdout.write(JSON.stringify({ translations }));
-```
-
-```bash
-UILO_DOC_TRANSLATOR='node scripts/translate.mjs' pnpm exec uilo-docs translate
-```
-
-## 插件
-
-站点专属页面与产物通过 `docs.site.plugins` 接入，官方插件在 [`@uilo/cli-docs-plugins`](/zh-CN/packages/cli-docs-plugins)：
-
-```ts
-import { defineUiloConfig } from '@uilo/config/docs';
-import { changelog, playground, reports } from '@uilo/cli-docs-plugins';
-
-export default defineUiloConfig({
-  docs: {
-    site: {
-      siteId: 'cli',
-      input: { entries: [{ dir: '.', group: 'cli' }] },
-      output: { root: 'docs' },
-      plugins: [
-        changelog({ basePath: 'changelog' }),
-        reports({ dataDir: 'docs/public/reports/data' }),
-        playground({ output: '.vitepress/playground/meta.ts' }),
-      ],
-    },
-  },
-});
-```
-
-插件只消费 `ctx.entries` 与显式 options，禁止自行扫描 sources；核心不依赖任何业务域包。插件上下文 [`DocsPluginContext`](/zh-CN/cli/cli-docs#type-DocsPluginContext) 的页面与文件统一由核心写盘：`writePage` / `emitFile` 追加到 `docs.site.output.pages`，`addSidebar` 合并进 `docs.site.output.sidebar`，`addNav` 写入 `docs.site.output.nav`（存在条目时生成，由站点导航配置合并），`diagnostics` 参与 `check` 失败判定。最小自定义插件：
-
-```ts
-import { definePlugin } from '@uilo/cli-docs';
-
-export const examplePlugin = definePlugin({
-  name: 'examples',
-  order: 50,
-  async render(ctx) {
-    for (const entry of ctx.entries) {
-      if (entry.kind !== 'component') continue;
-      ctx.writePage(`examples/${entry.slug}.md`, `# ${entry.name}\n`);
-      ctx.addSidebar('en-US', {
-        text: 'Examples',
-        items: [{ text: entry.name, link: `/examples/${entry.slug}` }],
-      });
-    }
-  },
-  validate(ctx) {
-    if (!ctx.entries.length) ctx.diagnostics.push('No entries found.');
-  },
-});
-```
-
-钩子按 `order` 再按 `name` 执行：`beforeCollect` → 收集 `entries` → `afterCollect` → 核心渲染页面 → `render` → 写盘 → `afterRender`；`check` 时调用 `validate`。钩子可返回 `void` 或 `Promise<void>`。
-
-## CI 门禁
-
-```bash
-# 生成并校验（真实构建，会写盘）
-pnpm exec uilo-docs build --readmes
-pnpm exec uilo-docs check --readmes
-
-# 只读预检（不写盘），适合 PR 或发布前
-pnpm exec uilo-docs check --readmes
-pnpm exec uilo-docs build --dry-run
-
-# 单包
-pnpm exec uilo-docs check --standalone --readmes
-```
-
-`check` 失败时退出码为 `1`；`--json` 下每行日志（含错误）输出为可解析 JSON。生成的站点还会写出 `public/llms.txt` 与 `public/llms-full.txt`，供代理快速发现文档入口。
-
-## 校验、清理与产物
-
-- 站点产物写入分离配置的 `pages` / `sidebar` / `manifest` / `missing` 以及 `public/llms.txt` / `public/llms-full.txt`；`check` 与 `--dry-run` 不写盘；包级 README 写入 `docs.package.output.readme`。
-- 生成只清理上一次 `manifest` 记录的生成页面，不递归删除路由目录；手写页面与 `--only` 下其他生成页面不会被误删。
-- `check` 默认校验 kind、`content` 成对、示例英文、slug 唯一、sitePath 与 routes、i18n 缺失、模板渲染及配置路径/glob；`--readmes` 额外检查语言切换与跨站链接；内容检查会拒绝重复拼接的标题（如 `### Foo### Foo`）和已废弃的旧共享规则入口路径引用。
-- README 中的站内链接按 `siteId` 转为文档站绝对 URL；站点页面保持 base 相对路径。
-- 生成物禁止手改；所有 README 必须由 [`uilo-docs readme`](#readme) 或站点生成（`build --readmes` / `docs.site.readmes`）产出。
-- CLI 成功退出码为 `0`；配置、校验、生成或翻译命令失败时退出码为 `1`，错误写入 stderr（`--json` 时为一行 JSON 错误）。
-
-## 编程 API
-
-包根（`@uilo/cli-docs`）只导出稳定入口；内部解析/配置函数不属于公共 API：
-
-```ts
-import { buildReadme, buildSite, checkDocs, definePlugin } from '@uilo/cli-docs';
-
-const result = await buildReadme({ root: '/path/to/package' });
-// { command: 'readme', entries: 1, outputDir: '...', siteId?: '...', readmes: ['README...'] }
-```
-
-- `buildSite(options?)`：按 `docs.site` 构建站点；选项对应 [`DocsBuildOptions`](/zh-CN/cli/cli-docs#type-DocsBuildOptions)（如 `withReadmes`、`only`、`dryRun`、`docs`）。
-- `buildReadme(options?)`：在当前根目录包上生成 README（强制单包模式），不生成站点页面。
-- `checkDocs(options?)`：执行与 `uilo-docs check` 相同的只读校验，`checkReadmes: true` 同时校验 README；失败时抛出错误。
-- 三者都返回 [`DocsBuildResult`](/zh-CN/cli/cli-docs#type-DocsBuildResult)：`command`、`entries`、`outputDir`、`siteId?`、`readmes`（本次写入的 README 绝对路径）。
-- `definePlugin(plugin)`：返回同一插件对象并保留类型推断；插件钩子上下文类型为 [`DocsPluginContext`](/zh-CN/cli/cli-docs#type-DocsPluginContext)，`ctx: unknown` 不再出现。
-
-完整函数签名、字段说明与插件上下文类型见文末 API 参考。
-
-## FAQ 与故障排查
-
-- **`check` 报缺少 `content` / 英文内容**：组件与指南要求 `zh-CN` / `en-US` 成对；补齐 `content/{zh-CN,en-US}.md`，或用 `translate` 补 i18n 元数据（不补正文）。
-- **slug 重复或 `sitePath` 报错**：`slug` 在站点内必须唯一；`sitePath` 必须以对应 route 开头（如组件 `components/...`、命令行 `cli/...`）。
-- **模板变量缺失或模板越界**：EJS 模板只能访问文档化上下文，且必须位于仓库根内；用 `--template` / `--page-template` 时确认路径解析到仓库内文件。
-- **`--dry-run` 与 `--only`**：`--dry-run` 只读校验不写盘；`--only` 只重写选中条目，不裁剪全局 sidebar / manifest / missing 产物。
-- **生成的页面或 README 缺失**：先运行 `build --readmes`（或配置 `docs.site.readmes: true`）；不要手改生成物，修复源配置/正文后重新生成。
-- **需要独立站点的 LLM 入口**：站点构建默认写出 `docs/public/llms.txt` 与 `docs/public/llms-full.txt`，可用 `docs.site.output.llms` / `docs.site.output.llmsFull` 自定义路径。
-
-## 约定
-
-- 组件示例按 `<ExampleKey>.vue` / `<ExampleKey>.en-US.vue` 配对，中文示例缺英文时失败；配置本地化 `examples` 映射时按映射读取。
-- 修改解析或渲染逻辑需同步补测试，覆盖 standalone、配置聚合、CLI、模板、翻译与自定义输入输出路径。
-
-## 命令
-
-### `uilo-docs`
-
-Uilo 文档生成与 i18n 补齐
-
-**用法**：`uilo-docs [command] [options]`
-
-### `build`
-
-构建站点文档
-
-**用法**：`uilo-docs build [options]`
-
-**简称**：`b`
-
-| 选项 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `-r, --root` | string | — | 仓库或当前包根目录 |
-| `-d, --docs` | string | — | 站点或文档根目录 |
-| `-l, --lang` | string | `en-US` | CLI 消息语言 |
-| `-j, --json` | boolean | — | 结构化输出 |
-| `-R, --readmes` | boolean | — | 同时为聚合站点各条目生成 README |
-| `-o, --only` | string | — | 只处理指定条目（逗号分隔） |
-| `-t, --template` | string | — | README EJS 模板 |
-| `-p, --page-template` | string | — | 页面 EJS 模板 |
-| `-n, --dry-run` | boolean | — | 只检查不写盘（构建 / README 预览） |
-
-### `readme`
-
-生成当前包的 README
-
-**用法**：`uilo-docs readme [options]`
-
-**简称**：`r`
-
-| 选项 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `-r, --root` | string | — | 仓库或当前包根目录 |
-| `-l, --lang` | string | `en-US` | CLI 消息语言 |
-| `-j, --json` | boolean | — | 结构化输出 |
-| `-c, --component` | string | — | 只处理指定组件 |
-| `-m, --meta` | string | — | 组件元数据文件路径（覆盖默认查找） |
-| `-o, --only` | string | — | 只处理指定条目（逗号分隔） |
-| `-t, --template` | string | — | README EJS 模板 |
-| `-n, --dry-run` | boolean | — | 只检查不写盘（构建 / README 预览） |
-
-### `check`
-
-校验配置、内容与生成物
-
-**用法**：`uilo-docs check [options]`
-
-**简称**：`c`
-
-| 选项 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `-r, --root` | string | — | 仓库或当前包根目录 |
-| `-d, --docs` | string | — | 站点或文档根目录 |
-| `-l, --lang` | string | `en-US` | CLI 消息语言 |
-| `-j, --json` | boolean | — | 结构化输出 |
-| `-R, --readmes` | boolean | — | 同时校验已生成的 README |
-| `-s, --standalone` | boolean | — | 只校验根目录当前包（单包模式） |
-| `-c, --component` | string | — | 只处理指定组件 |
-| `-m, --meta` | string | — | 组件元数据文件路径（覆盖默认查找） |
-| `-o, --only` | string | — | 只处理指定条目（逗号分隔） |
-| `-t, --template` | string | — | README EJS 模板 |
-| `-p, --page-template` | string | — | 页面 EJS 模板 |
-
-### `translate`
-
-增量翻译缺失文案
-
-**用法**：`uilo-docs translate [options]`
-
-**简称**：`t`
-
-| 选项 | 类型 | 默认值 | 说明 |
-| --- | --- | --- | --- |
-| `-r, --root` | string | — | 仓库或当前包根目录 |
-| `-d, --docs` | string | — | 站点或文档根目录 |
-| `-l, --lang` | string | `en-US` | CLI 消息语言 |
-| `-j, --json` | boolean | — | 结构化输出 |
-| `-o, --only` | string | — | 只处理指定条目（逗号分隔） |
-
-## API
-
-### 函数
-
-#### `definePlugin`
-
-```ts
-definePlugin<T extends DocsPlugin>(plugin: T): T
-```
-
-定义文档插件并保留类型推断。
-
-<FunctionTable :params="fn0Params" :returns="fn0Returns" :type-links="typeLinks" />
-
-#### `buildSite`
-
-```ts
-buildSite(options?: DocsBuildOptions): Promise<DocsBuildResult>
-```
-
-按 `docs.site` 配置生成聚合文档站。
-
-<FunctionTable :params="fn1Params" :returns="fn1Returns" :type-links="typeLinks" />
-
-#### `buildReadme`
-
-```ts
-buildReadme(options?: DocsBuildOptions): Promise<DocsBuildResult>
-```
-
-生成当前根目录包的 README（单包模式，不生成站点页面）。
-
-<FunctionTable :params="fn2Params" :returns="fn2Returns" :type-links="typeLinks" />
-
-#### `checkDocs`
-
-```ts
-checkDocs(options?: DocsBuildOptions): Promise<DocsBuildResult>
-```
-
-校验配置、条目、翻译缺失、模板与生成物，不写盘。
-
-<FunctionTable :params="fn3Params" :returns="fn3Returns" :type-links="typeLinks" />
-
-<TypesTable :types="types" :type-links="typeLinks" />
-
-## 规则文档构建器 · CLI (zh-CN)
-
-# 规则文档构建器 @uilo/cli-rules
+# AGENTS.md Builder @uilo/cli-agents-md
 
 按配置的通用文档源构建 AGENTS.md / CLAUDE.md 规则文档（inline 正文、必读门禁、按组按需索引与绝对基准目录），并提供规则与组件结构校验。
 
 **何时使用**：生成规则文档、接入已有 Skill 或其他文档目录、同步子仓索引，或在提交前 / CI 中检查规范时使用。
 
-<p class="component-meta">命令行 · 起始版本 0.4.3 · <DocLink href="https://github.com/UiloOrg/cli-rules">源码</DocLink></p>
+<p class="component-meta">命令行 · 起始版本 0.4.3 · <DocLink href="https://github.com/UiloOrg/cli-agents-md">源码</DocLink></p>
 
 ## 安装
 
 ```bash
-pnpm add @uilo/cli-rules
+pnpm add @uilo/cli-agents-md
 ```
 
-默认命令为 `build`：`uilo-rules` 无子命令等价于 `uilo-rules build`。`check` 只有显式调用时才执行校验，不会修改生成物。
+默认命令为 `build`：`uilo-agents-md` 无子命令等价于 `uilo-agents-md build`。`check` 只有显式调用时才执行校验，不会修改生成物。
 
 ## 规则越来越多之后
 
@@ -2922,7 +2282,7 @@ pnpm add @uilo/cli-rules
 
 把这些文档移到 `docs/` 能缩短入口，却会带来新的断层：Agent 不知道有哪些文档、什么任务下该读，以及基准目录在哪里。规则被下沉后，往往也就不再被读到。
 
-`uilo-rules` 在入口中保留三类信息：必须常驻的短约束、操作前必须读取的门禁，以及带 `description` 的按需索引。规则没有被删除，只是从“每次全部加载”变成“需要时能够找到并读取”。
+`uilo-agents-md` 在入口中保留三类信息：必须常驻的短约束、操作前必须读取的门禁，以及带 `description` 的按需索引。规则没有被删除，只是从“每次全部加载”变成“需要时能够找到并读取”。
 
 入口正文预算默认 16384 字节，可通过 `rules.limit` 调整。预算只计算生成说明、必读门禁与 inline 正文，不包含按需索引；按需索引仍会随入口文档进入上下文，需要控制条目数量与 `description` 长度。
 
@@ -2957,9 +2317,9 @@ pnpm add @uilo/cli-rules
 
 按需读取是“入口可发现 + Agent 主动读取”的渐进式披露，不是自动语义检索。它依赖清晰的 `description`、稳定的基准目录与 Agent 遵循入口说明；命中后仍会占用上下文，也不保证每条规则都会被读取，不能替代必须常驻的红线。
 
-与向量检索的区别：`uilo-rules` 不建立向量库，也不做分块相似度召回；它把“有哪些文档、每组从哪里读取、各自适合什么任务”写入可审阅的静态入口，由 Agent 在任务中按需打开完整文件。完整读取能保留规则之间的顺序、层级和相邻约束。
+与向量检索的区别：`uilo-agents-md` 不建立向量库，也不做分块相似度召回；它把“有哪些文档、每组从哪里读取、各自适合什么任务”写入可审阅的静态入口，由 Agent 在任务中按需打开完整文件。完整读取能保留规则之间的顺序、层级和相邻约束。
 
-对于仓库里数量可控、要求精确、需要随版本审阅的规则与流程，这种确定性索引更可预测，也不需要额外服务。向量检索更适合无法提前枚举、语义问题模糊的海量非结构化资料；它不保证命中关键红线，因此不应替代 `inline` 与 `always` 门禁。两者可以并存：规则入口由 `uilo-rules` 组织，大语料检索交给独立工具。
+对于仓库里数量可控、要求精确、需要随版本审阅的规则与流程，这种确定性索引更可预测，也不需要额外服务。向量检索更适合无法提前枚举、语义问题模糊的海量非结构化资料；它不保证命中关键红线，因此不应替代 `inline` 与 `always` 门禁。两者可以并存：规则入口由 `uilo-agents-md` 组织，大语料检索交给独立工具。
 
 ## 设计思路
 
@@ -2972,16 +2332,16 @@ pnpm add @uilo/cli-rules
 ## 快速开始
 
 ```bash
-pnpm add -D @uilo/cli-rules @uilo/config
+pnpm add -D @uilo/cli-agents-md @uilo/config
 
 # 按配置构建规则文档（默认命令，可省略 build）
-pnpm exec uilo-rules
+pnpm exec uilo-agents-md
 
 # monorepo 同时构建嵌套规则仓的规则文档
-pnpm exec uilo-rules build --workspace
+pnpm exec uilo-agents-md build --workspace
 
 # 显式只读校验（CI 门禁）
-pnpm exec uilo-rules check
+pnpm exec uilo-agents-md check
 ```
 
 ## 最小可运行项目
@@ -2994,7 +2354,7 @@ project/
 ├── uilo.config.ts
 ├── AGENTS.project.md            # 默认 inline 源：原样内联
 ├── AGENTS.local.md              # 可选默认 inline 源（本机）
-├── AGENTS.md                    # 由 uilo-rules build 生成（默认输出）
+├── AGENTS.md                    # 由 uilo-agents-md build 生成（默认输出）
 ├── CLAUDE.md                    # 可选：配置 outputs 后生成
 ├── docs/agents/
 │   └── core/规则体系.md
@@ -3116,9 +2476,9 @@ docs/agents.project.custom/<topic>.md           # 项目规则定制：target = 
 ```
 
 ```bash
-pnpm add -D @uilo/cli-rules @uilo/config
-pnpm exec uilo-rules build                # 生成 AGENTS.md
-pnpm exec uilo-rules check --only rules   # 只读校验规则与配置
+pnpm add -D @uilo/cli-agents-md @uilo/config
+pnpm exec uilo-agents-md build                # 生成 AGENTS.md
+pnpm exec uilo-agents-md check --only rules   # 只读校验规则与配置
 ```
 
 - 默认源顺序：项目说明 → 公共规则 → 项目定制 → 私有规则 → 项目规则 → 项目规则定制 → 本地说明 → 本地规则。
@@ -3293,7 +2653,7 @@ export default defineUiloConfig({
 构建产物中的必读门禁与按需索引片段：
 
 ```md
-> 生成物：由 `uilo-rules build` 按 `uilo.config.*` 的 `rules` 配置生成，勿手改；修改规则文档或配置后重新运行 `uilo-rules build` 重建。
+> 生成物：由 `uilo-agents-md build` 按 `uilo.config.*` 的 `rules` 配置生成，勿手改；修改规则文档或配置后重新运行 `uilo-agents-md build` 重建。
 
 # 必读门禁（强制，先于一切操作）
 
@@ -3337,9 +2697,9 @@ export default defineUiloConfig({
 ## 命令与常用选项
 
 ```bash
-uilo-rules                 # 默认：等价于 build
-uilo-rules build [options] # 按配置构建规则文档，支持 --dry-run / --workspace
-uilo-rules check [options] # 只读：运行当前目标适用的全部校验
+uilo-agents-md                 # 默认：等价于 build
+uilo-agents-md build [options] # 按配置构建规则文档，支持 --dry-run / --workspace
+uilo-agents-md check [options] # 只读：运行当前目标适用的全部校验
 ```
 
 ### 构建命令（`build`）
@@ -3348,7 +2708,7 @@ uilo-rules check [options] # 只读：运行当前目标适用的全部校验
 - 每组索引只写一次绝对基准目录，条目只写文档 ID；必读门禁输出绝对文件路径。
 - 原子写入、幂等；`--dry-run` 只输出计划、不写盘，有待写入文件时退出码为 `1`。
 - `--workspace` 同时构建工作区内嵌套规则仓的规则文档；嵌套仓使用各自 `uilo.config.*` 的 `outputs`、`always` 与 `sources`，并把各自仓根解析为绝对路径。
-- 构建先预检配置与 `sources` 扫描、frontmatter、重名/重复 ID、`always` 解析与正文预算；预检或超限失败不写盘。构建不执行组件或 i18n 校验；需要校验请显式运行 `uilo-rules check`。
+- 构建先预检配置与 `sources` 扫描、frontmatter、重名/重复 ID、`always` 解析与正文预算；预检或超限失败不写盘。构建不执行组件或 i18n 校验；需要校验请显式运行 `uilo-agents-md check`。
 
 ### 检查命令（`check`）与 facet
 
@@ -3405,7 +2765,7 @@ uilo-rules check [options] # 只读：运行当前目标适用的全部校验
 
 ## 编程 API
 
-包根（`@uilo/cli-rules`）导出带类型声明的高层 API；CLI 子命令实现不公开：
+包根（`@uilo/cli-agents-md`）导出带类型声明的高层 API；CLI 子命令实现不公开：
 
 ```ts
 import {
@@ -3423,7 +2783,7 @@ import {
   ruleOutputFiles,
   validateRules,
   writeAgentsIndex,
-} from '@uilo/cli-rules';
+} from '@uilo/cli-agents-md';
 
 const config = readRulesConfig(process.cwd());
 const { entries } = collectRuleSources(process.cwd(), config);
@@ -3453,25 +2813,25 @@ buildRuleDocuments(process.cwd(), entries, config);
 
 ```bash
 # CI 只读校验：单进程聚合全部适用检查
-pnpm exec uilo-rules check
+pnpm exec uilo-agents-md check
 
 # 只校验指定 facet，并输出机器可读 JSON
-pnpm exec uilo-rules check --only rules,agents --json
+pnpm exec uilo-agents-md check --only rules,agents --json
 
 # monorepo 同时校验嵌套规则仓
-pnpm exec uilo-rules check --only agents --workspace --json
+pnpm exec uilo-agents-md check --only agents --workspace --json
 
 # 本地构建规则文档（默认命令；不要在 CI 中替代只读 check）
-pnpm exec uilo-rules build
-pnpm exec uilo-rules build --workspace
+pnpm exec uilo-agents-md build
+pnpm exec uilo-agents-md build --workspace
 ```
 
-- 子仓独立安装后可通过 `uilo-rules build` 生成规则文档，并用 `uilo-rules check` 校验 `uilo.config.*` 的 `rules` 段、规则文档与组件结构；根仓 `pnpm test:rules` 会覆盖本包测试与规则链路。
+- 子仓独立安装后可通过 `uilo-agents-md build` 生成规则文档，并用 `uilo-agents-md check` 校验 `uilo.config.*` 的 `rules` 段、规则文档与组件结构；根仓 `pnpm test:rules` 会覆盖本包测试与规则链路。
 - 修改构建或校验行为需同步补充本包测试与根仓规则测试。
 
 ## FAQ 与故障排查
 
-**`check` 报规则文档缺失或不一致**：执行 `uilo-rules build` 重新生成；`check` 只读，不会替你写盘。
+**`check` 报规则文档缺失或不一致**：执行 `uilo-agents-md build` 重新生成；`check` 只读，不会替你写盘。
 
 **`sources` 报未匹配文件**：显式源会校验非空；确认 `glob` / `exclude` 是仓库根相对路径、文件带 `.md` 且不在 `node_modules`、`.git`、`dist` 等跳过目录；只允许缺失的默认源使用 `optional` 语义。
 
@@ -3481,7 +2841,7 @@ pnpm exec uilo-rules build --workspace
 
 **Claude Code 没读 `AGENTS.md`**：Claude Code 在同目录存在 `CLAUDE.md` 时优先读 `CLAUDE.md`；把 `outputs` 配成 `['AGENTS.md', 'CLAUDE.md']`，并确认生成物未被忽略到读取范围之外。
 
-**monorepo 子仓没有更新**：子仓需要各自的 `uilo.config.*`；在根仓运行 `uilo-rules build --workspace`，校验用 `uilo-rules check --workspace`。
+**monorepo 子仓没有更新**：子仓需要各自的 `uilo.config.*`；在根仓运行 `uilo-agents-md build --workspace`，校验用 `uilo-agents-md check --workspace`。
 
 ## 约定
 
@@ -3493,11 +2853,11 @@ pnpm exec uilo-rules build --workspace
 
 ## 命令
 
-### `uilo-rules`
+### `uilo-agents-md`
 
-Uilo 规则文档构建器与校验 CLI
+Uilo AGENTS.md Builder 与校验 CLI
 
-**用法**：`uilo-rules [command] [options]`
+**用法**：`uilo-agents-md [command] [options]`
 
 | 选项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -3510,7 +2870,7 @@ Uilo 规则文档构建器与校验 CLI
 
 按配置构建规则文档（AGENTS.md / CLAUDE.md，默认）
 
-**用法**：`uilo-rules build [options]`
+**用法**：`uilo-agents-md build [options]`
 
 | 选项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -3521,7 +2881,7 @@ Uilo 规则文档构建器与校验 CLI
 
 只读校验规则文档、规则与组件结构（CI 门禁）
 
-**用法**：`uilo-rules check [options]`
+**用法**：`uilo-agents-md check [options]`
 
 | 选项 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
@@ -3661,6 +3021,646 @@ writeAgentsIndex(root: string, rules: RuleEntry[], config: RulesConfigResult | R
 
 <TypesTable :types="types" :type-links="typeLinks" />
 
+## Uilo Press · CLI (zh-CN)
+
+# Uilo Press @uilo/cli-press
+
+从配置、TSDoc 与内容源生成组件、函数库、CLI 和指南文档，校验 README、模板与 i18n 缺失。
+
+**何时使用**：生成与校验包/站点的组件、函数库、CLI 与指南文档，按配置产出 README，并可调度外部命令补齐缺失英文 i18n 文案时使用。
+
+<p class="component-meta">文档工具链 · 起始版本 0.3.5 · <DocLink href="https://github.com/UiloOrg/cli-press">源码</DocLink></p>
+
+## 安装
+
+```bash
+pnpm add @uilo/cli-press
+```
+
+## 何时使用与定位
+
+- **适合**：需要从真实源码/TSDoc 生成并按仓库结构聚合文档、同步 README 与 API、维护中英双语、并在 CI 拦截漏译/漏示例/模板错误时。
+- **不适合**：需要手写为主的在线文档协作平台、可交互组件工作台、仅生成 TypeScript API 站点（直接使用 TypeDoc）或只想选一个静态站点框架（直接使用 VitePress / Fumadocs / Docusaurus）。
+
+| 同类                              | 侧重点                              | 与 `@uilo/cli-press` 的关系                                                                |
+| --------------------------------- | ----------------------------------- | ----------------------------------------------------------------------------------------- |
+| Storybook Autodocs                | 围绕 stories 的组件工作台与交互示例 | 不替代组件工作台；本工具从包源码、TSDoc 与 `content` 直接生成 README/页面并校验           |
+| TypeDoc                           | TypeScript 符号 API 文档            | 本工具同时覆盖 SFC 组件、库、CLI、指南、i18n 与站点产物；需要纯 TS API 站可直接用 TypeDoc |
+| VitePress / Fumadocs / Docusaurus | 静态文档站框架、主题与搜索          | 本工具生成内容、sidebar、manifest、缺失报告与 `llms.txt`，输出对接 VitePress 站点         |
+| Ruler / rulesync                  | 把规则分发到不同代理的原生目录      | 与本工具规则文档构建互补；本工具负责生成文档，不负责分发                                  |
+
+## 为什么使用 @uilo/cli-press
+
+一套工具覆盖「单包 README」与「聚合文档站」，让文档跟着源码和类型生成，而不是手写表格与人工对表：
+
+- **一份配置，多种产物**：同一份 `docs.package` 生成 README、API 表格、命令文档、示例与站点页面。
+- **不绑定仓库架构**：输入输出按文件角色拆分，支持文件、目录、glob、`!` 排除与多语言映射；包放在 `packages/*`、`modules/*` 或混合布局都只需改路径配置。
+- **缺失可追踪**：中文元数据、API 与 i18n 为源，英文缺失写入 `missing` 报告；[`check`](#check) 在 CI 中拦截漏译、漏示例和模板错误。
+- **文档来自真实代码**：组件读取 SFC 类型与 `withDefaults`，函数库读取 TSDoc 与 `.d.ts`/`.d.mts`，CLI 静态解析 Commander 链式定义。
+- **可扩展**：提供 EJS README / 页面模板、类型化插件上下文与校验钩子，按角色组合任意目录布局。
+
+## 快速开始
+
+```bash
+pnpm add -D @uilo/cli-press @uilo/config
+
+# 单包：生成 README，再做全量校验
+pnpm exec uilo-press readme
+pnpm exec uilo-press check --standalone --readmes
+
+# 聚合站点：显式 build（也可省略 build）；--dry-run 只校验不写盘
+pnpm exec uilo-press build
+pnpm exec uilo-press build --dry-run
+```
+
+配置写在包或仓库根的 `uilo.config.*` 的 `docs` 字段中，类型由 [`DocsConfig`](/zh-CN/packages/config#type-DocsConfig) 定义：
+
+- `docs.package`（[`DocsPackageConfig`](/zh-CN/packages/config#type-DocsPackageConfig)，可选）：当前包的文档类型、输入输出角色与站点归属，用于 README 与站点条目。
+- `docs.site`（[`DocsSiteConfig`](/zh-CN/packages/config#type-DocsSiteConfig)，可选）：聚合站点的输入条目来源、各产物输出路径、路由与扩展配置。
+
+配置查找只发生在 `--root` 目录本身（默认当前目录），不向父目录搜索；同级文件按 `uilo.config.ts` > `uilo.config.mjs` > `uilo.config.js` > `uilo.config.json` 的顺序取第一个。
+
+### 最小可运行项目
+
+最小配置只需 `kind`；但生成器仍要找到对应类型的文档源。下面是一个可生成并通过校验的组件包：
+
+```text
+demo/
+├── package.json
+├── uilo.config.ts
+├── src/
+│   ├── meta.ts
+│   ├── demo.types.ts
+│   └── i18n/
+│       ├── zh-CN.json
+│       └── en-US.json
+├── examples/
+│   └── BasicDemo.vue
+└── content/
+    ├── zh-CN.md
+    └── en-US.md
+```
+
+```ts
+// uilo.config.ts
+import { defineUiloConfig } from '@uilo/config/docs';
+
+export default defineUiloConfig({
+  docs: {
+    package: {
+      kind: 'component',
+      name: 'UDemo',
+      slug: 'demo',
+      siteId: 'kit',
+      sitePath: 'components/demo',
+    },
+  },
+});
+```
+
+```ts
+// src/meta.ts
+export const meta = {
+  name: 'UDemo',
+  category: 'basic',
+  since: '0.1.0',
+  i18n: {
+    'zh-CN': { title: '演示', description: '演示组件。' },
+    'en-US': { title: 'Demo', description: 'Demo component.' },
+  },
+} as const;
+
+// src/demo.types.ts
+export interface Props {
+  /** 是否禁用。 */
+  disabled?: boolean;
+}
+```
+
+```json
+// src/i18n/zh-CN.json
+{ "examples.BasicDemo": "基础用法" }
+
+// src/i18n/en-US.json
+{ "examples.BasicDemo": "Basic usage", "props.disabled": "Whether disabled." }
+```
+
+`examples/BasicDemo.vue` 放入示例模板，`content/zh-CN.md` 与 `content/en-US.md` 放入中英文正文；然后在 `demo/` 下运行上面的 `readme` 与 `check` 命令。其他类型缺少的输入见[文档类型](#文档类型)。
+
+### 聚合站点
+
+在仓库根添加 `docs.site`，每个条目包仍保留自己的 `package.json` 与 `docs.package`：
+
+```ts
+export default defineUiloConfig({
+  docs: {
+    site: {
+      siteId: 'kit',
+      input: {
+        entries: [
+          { dir: '.', group: 'cli' },
+          { dir: 'packages/*', group: 'ui' },
+        ],
+      },
+      output: { root: 'docs' },
+    },
+  },
+});
+```
+
+运行 `pnpm exec uilo-press build`（默认命令，可省略 `build`）生成站点页面、sidebar、manifest 与缺失报告；需要同时生成包级 README 时加 `--readmes` 或设置 `docs.site.readmes: true`。
+
+## 配置方式
+
+### 包：`docs.package`
+
+`docs.package`（[`DocsPackageConfig`](/zh-CN/packages/config#type-DocsPackageConfig)）的常用顶层字段：
+
+| 字段                              | 说明                                                      | 默认 / 必填                                                                                    |
+| --------------------------------- | --------------------------------------------------------- | ---------------------------------------------------------------------------------------------- |
+| `kind`                            | 文档类型：`component` / `library` / `cli` / `guide`       | 必填                                                                                           |
+| `name` / `slug`                   | 展示名称与 URL slug                                       | 取包名及去掉作用域后的名称                                                                     |
+| `repository`                      | 真实仓库链接（源码链接与 README 语言切换使用）            | 省略时取 `package.json` 的 `repository`（含 `directory`）或当前目录 git remote；无法解析时报错 |
+| `siteId` / `sitePath`             | 文档站归属与站内路径；`sitePath` 必须匹配对应路由此前缀起 | 可选；用于 README 文档链接与跨站校验                                                           |
+| `title` / `summary` / `whenToUse` | 页面与 README 的本地化标题、摘要与使用场景                | 标题与摘要可从 `meta` / `i18n` 推导；`whenToUse` 只来自配置                                    |
+| `category` / `since`              | 本地化分类标签与起始版本                                  | `since` 默认 `0.1.0`                                                                           |
+| `examplesOrder` / `flushExamples` | 示例排序与 flush 换行控制                                 | 可选                                                                                           |
+| `readmeApi`                       | README 中 API 参考展示：`inline`（默认）或 `collapsible`  | 可选；`collapsible` 使用 `<details>` 折叠                                                      |
+| `readmeBanner`                    | README 顶部横幅图片配置                                   | 可选                                                                                           |
+| `commands`                        | 静态声明 CLI 命令、参数、选项与示例（`kind: 'cli'`）      | 未声明时静态解析 Commander 链式源码                                                            |
+| `input` / `output`                | 按角色覆盖文档输入与 README 输出                          | 见下表                                                                                         |
+
+`docs.package.input`（[`DocsPackageInput`](/zh-CN/packages/config#type-DocsPackageInput)）角色与默认值：
+
+| 字段          | 说明                                         | 默认                                                |
+| ------------- | -------------------------------------------- | --------------------------------------------------- |
+| `root`        | 其它输入路径的基准目录                       | 包目录                                              |
+| `packageJson` | `package.json`，单文件                       | 包目录或 `root` 下 `package.json`                   |
+| `meta`        | 元数据，单文件（`.ts` / `.json`）            | 依次回退 `src/meta.ts`、`meta.json`、`package.json` |
+| `entry`       | API / CLI 入口，单文件                       | 从 `exports` / `bin` 或 `src/index.*` 推导          |
+| `cli`         | CLI 入口，可多个；多个入口合并命令并检查重名 | 回退 `entry` / `bin`                                |
+| `source`      | API / 组件 / TSDoc 源码                      | `src/**/*` 中的源码文件                             |
+| `types`       | 类型声明，优先级高于 `source`                | 可选                                                |
+| `examples`    | 示例源码；支持语言后缀约定或按语言配置       | `examples/*.vue`                                    |
+| `gallery`     | 概览画廊示例，每语言一个 Vue 文件            | `gallery/GalleryDemo*.vue`                          |
+| `content`     | 文档正文；多文件按顺序拼接，首段作为描述     | `content/{locale}.md`                               |
+| `i18n`        | 组件 / 库翻译 JSON；多文件按顺序合并         | `src/i18n/{locale}.json`                            |
+| `cliLocales`  | CLI 文案 JSON；多文件按顺序合并              | `locales/{locale}.json`（兼容 `cli.i18n.dir`）      |
+| `templates`   | `readme` / `page` EJS 模板（非组件页面）     | 可选                                                |
+
+`docs.package.output`（[`DocsPackageOutput`](/zh-CN/packages/config#type-DocsPackageOutput)）控制 README 输出：
+
+| 字段     | 说明                                                     | 默认                            |
+| -------- | -------------------------------------------------------- | ------------------------------- |
+| `root`   | README 输出基准目录                                      | 包目录                          |
+| `readme` | 按语言对象（值为字符串路径）或含 `{locale}` 的字符串模板 | `README.md` / `README.zh-CN.md` |
+
+### 路径与多文件规则
+
+[`PathPattern`](/zh-CN/packages/config#type-PathPattern) 为字符串或字符串数组，可作为文件/目录/glob 路径，或 `!pattern` 排除；相对路径基于对应 `root`：
+
+```ts
+source: ['lib/**/*.ts', '!lib/**/*.test.ts'];
+```
+
+- 显式角色未匹配到文件会报错；单文件角色（`packageJson`、`meta`、`entry`、模板）匹配多个文件时报歧义并列出候选。
+- 目录用于文件角色时递归展开；`entries.dir` 按目录匹配。
+- 本地化角色支持 `{locale}` 占位符，或 `{ 'zh-CN': ..., 'en-US': ... }` 映射；`examples` / `gallery` 兼容语言后缀约定。
+- `i18n` 与 `cliLocales` 允许某个语言文件暂缺（供 `translate` 回填），其余显式角色不允许缺失。
+- 内容多文件按匹配顺序拼接；i18n / CLI 文案多文件按顺序浅合并，后者覆盖前者同名 key。
+
+### 站点：`docs.site`
+
+站点配置声明条目来源与各产物路径，不要求 `packages/<group>/<member>` 固定层级：
+
+```ts
+docs: {
+  site: {
+    siteId: 'kit',
+    routes: { component: 'components', library: 'libs', cli: 'cli', guide: 'guide' },
+    input: {
+      root: 'workspace',
+      entries: [
+        {
+          dir: ['packages/*', '!packages/internal'],
+          group: 'ui',
+          ignore: 'packages/legacy/**',
+        },
+      ],
+    },
+    output: {
+      root: 'site/content/docs',
+      pages: '.',
+      sidebar: 'site/.vitepress/sidebar.json',
+      manifest: 'site/.uilo-docs/manifest.json',
+      missing: 'site/.uilo-docs/i18n-missing.json',
+    },
+  },
+}
+```
+
+`docs.site.input`（[`DocsSiteInput`](/zh-CN/packages/config#type-DocsSiteInput)）：
+
+| 字段               | 说明                                                      | 默认       |
+| ------------------ | --------------------------------------------------------- | ---------- |
+| `root`             | 条目路径基准                                              | 站点根目录 |
+| `entries[].dir`    | 包目录路径或 glob；只加载匹配到的包目录，不自动展开子目录 | 必填       |
+| `entries[].group`  | 分组标识 / 分类 key                                       | 必填       |
+| `entries[].ignore` | 该条目排除的路径或 glob                                   | —          |
+
+`docs.site.output`（[`DocsSiteOutput`](/zh-CN/packages/config#type-DocsSiteOutput)）：
+
+| 字段       | 说明                                    | 默认                              |
+| ---------- | --------------------------------------- | --------------------------------- |
+| `root`     | 输出根目录；`--docs` 也可覆盖           | `../docs`                         |
+| `pages`    | 生成页面目录                            | `{root}`                          |
+| `sidebar`  | sidebar 文件                            | `{root}/.vitepress/sidebar.json`  |
+| `nav`      | 顶部导航输出文件（站点配置 + `addNav`） | `{root}/.vitepress/nav.json`      |
+| `manifest` | manifest 文件                           | `{root}/.uilo-docs/manifest.json` |
+| `missing`  | i18n 缺失报告                           | `{root}/i18n-missing.json`        |
+| `llms`     | LLM 文档索引（llms.txt）                | `{root}/public/llms.txt`          |
+| `llmsFull` | LLM 文档全文（llms-full.txt）           | `{root}/public/llms-full.txt`     |
+
+- 每个条目仍需自身的 `package.json` 与 `uilo.config.*` 中的 `docs.package`；`entries[].ignore` 与 `docs.site.ignore` 支持路径或 glob。
+- `docs.site.readmes: true` 等价于站点构建的 `--readmes`。
+- 相对输出路径基于 `output.root`，支持 `{root}` 占位符；页面中的示例导入与主题导入按真实输出目录计算相对路径。
+- `docs.site.nav` 按语言追加到 `output.nav`（插件 `addNav` 内容在其后）；`docs.site.sidebar` 递归合并进 `output.sidebar`（数组追加、对象合并）。
+- `docs.site.templates.overview` / `theme` 可覆盖总览页与主题页的 EJS 模板，路径相对仓库根目录，详见 [EJS 模板](#ejs-模板)。
+- 站点生成前会检查 slug 唯一；重复 slug 会中止并给出条目冲突。`siteId`、`routes`、`categories`、`overview`、`areas`、`plugins` 等完整字段见 [`DocsSiteConfig`](/zh-CN/packages/config#type-DocsSiteConfig)。
+
+## 文档类型
+
+| 类型        | 输入重点                                                | 产物                                 |
+| ----------- | ------------------------------------------------------- | ------------------------------------ |
+| `component` | `meta`、SFC 类型与 `withDefaults`、示例、内容           | Props/Emits/Slots/Expose 表格与页面  |
+| `library`   | 入口 TSDoc、`.d.ts` / `.d.mts`、示例、内容              | 函数/类型/变量/类 API 与页面         |
+| `cli`       | 静态解析 Commander 链式源码，或 `docs.package.commands` | 命令、别名、参数、选项、默认值与示例 |
+| `guide`     | 双语 `content` 与标题描述                               | 指南页面，不要求 API 源码            |
+
+Commander 解析仅覆盖静态链式子集（`program.command/.option/.requiredOption/.argument(s)/.alias/.description` 等）；动态 `.addCommand`、`.aliases([...])`、变量参数请用 `docs.package.commands` 声明；声明为 `{ hidden: true }` 或 `{ noHelp: true }` 的隐藏命令不会生成命令文档。`commands` 使用 [`CliCommandDoc`](/zh-CN/packages/config#type-CliCommandDoc)：
+
+```ts
+docs: {
+  package: {
+    kind: 'cli',
+    commands: [
+      {
+        name: 'build',
+        aliases: ['b'],
+        summary: { 'zh-CN': '构建子应用', 'en-US': 'Build the child app' },
+        usage: 'uilo build <dir>',
+        args: [{ name: 'dir', required: true, description: { 'zh-CN': '应用目录', 'en-US': 'App directory' } }],
+        options: [
+          {
+            name: '--watch',
+            alias: '-w',
+            type: 'boolean',
+            description: { 'zh-CN': '监听变更', 'en-US': 'Watch for changes' },
+          },
+        ],
+        examples: [
+          {
+            key: 'basic',
+            title: { 'zh-CN': '基础构建', 'en-US': 'Basic build' },
+            code: 'uilo build ./app',
+          },
+        ],
+      },
+    ],
+  },
+}
+```
+
+## 命令与常用选项
+
+| 场景         | 命令                                   | 编程 API      | 范围与产物                                                                |
+| ------------ | -------------------------------------- | ------------- | ------------------------------------------------------------------------- |
+| 聚合站点     | `uilo-press build`（省略 `build` 亦可） | `buildSite`   | 按 `docs.site` 写页面/sidebar/manifest/missing；`--readmes` 时写 README   |
+| 单包 README  | `uilo-press readme`                     | `buildReadme` | 只处理 `--root` 当前包，忽略站点 `entries`，只写该包 README，不写站点页面 |
+| 校验         | `uilo-press check`                      | `checkDocs`   | 校验条目/配置/缺失翻译/模板；不写盘；加 `--readmes` 同时校验已生成 README |
+| 翻译缺失文案 | `uilo-press translate`                  | —             | 只补缺失英文字段，写回翻译 JSON，不改正文与 README                        |
+
+- 别名：`build`/`b`、`readme`/`r`、`check`/`c`、`translate`/`t`。每个命令只接受自身选项；参数可写在命令前或后，默认命令为 `build`。
+- 通用选项：`--root <dir>` 指向仓库或当前包根目录（默认当前目录）；`--docs <dir>` 覆盖站点/文档根目录（`docs.site.output.root` 与翻译缺失报告基准），不改变 README 路径；`--lang <locale>` 只控制 CLI 消息语言（文档始终生成 `en-US` 与 `zh-CN`）；`--json` 让每条日志（含错误）输出一行 JSON：`level` / `code` / `message` / `data`。
+- `build` 选项：`--readmes` 同时为聚合站点各条目生成 README；`--only <a,b>` 只重写选中条目的页面与 README，不裁剪全局 sidebar / manifest / 缺失报告；`--template` / `--page-template` 覆盖 README / 非组件页面模板；`--dry-run` 按 `check` 流程只读校验且不写盘（加 `--readmes` 也校验 README），适合生成前预览与 CI。
+- `readme` 选项：`--component <name>` 限定单个组件，`--meta <file>` 指定元数据，`--only <a,b>` 过滤条目，`--template` 覆盖 README 模板，`--dry-run` 只校验不写盘；不会生成站点页面。
+- `check` 选项：`--readmes` 额外检查语言切换与跨站链接；`--standalone` 强制只校验根目录当前包；`--component` / `--meta` / `--only` 限定范围；`--template` / `--page-template` 校验模板渲染。
+- `translate` 选项：`--docs` 定位缺失报告、`--only` 过滤条目；它只写回翻译 JSON，不修改正文与 README。
+- 聚合站点要同时产出每个条目的 README，使用 `uilo-press build --readmes` 或配置 `docs.site.readmes: true`；不要在仓库根用 `readme` 代替站点构建。
+- 兼容旧写法：裸 `uilo-press --standalone` 与 `readme --standalone` 仍按单包 README 执行；`--with-readmes` / `-w` 仍等价于 `build --readmes`；`--component` 仅用于 `readme` / `check`，站点局部更新用 `--only`。
+
+## EJS 模板
+
+在 `docs.package.input.templates` 配置 `readme` 或 `page`，或用 `--template` / `--page-template` 覆盖。可用上下文：
+
+| 变量                            | 说明                     |
+| ------------------------------- | ------------------------ |
+| `entry`                         | 当前组件/条目对象        |
+| `locale`                        | 当前语言                 |
+| `title` / `description`         | 标题与描述               |
+| `content`                       | 正文内容                 |
+| `examples` / `api` / `commands` | 示例、API、命令区块      |
+| `install` / `languageSwitch`    | 安装命令与语言切换链接   |
+| `banner` / `docsUrl` / `repo`   | 横幅、文档地址与仓库地址 |
+| `text`                          | 内置文案包               |
+
+`<%= %>` 会转义，输出 Markdown 用 `<%- %>`：
+
+```ejs
+# <%= title %>
+
+<%- install %>
+
+<%- content %>
+```
+
+模板必须位于仓库内；`check` 会用约定上下文实际渲染，语法错误或缺失变量都会失败。
+
+站点级模板通过 `docs.site.templates` 配置（路径相对仓库根目录）：
+
+- `overview`：覆盖总览页（含分区总览），上下文含 `locale`、`route`、`style`（`list` / `gallery`）、`scope`、`title`、`intro`、`components`、`extras`、`entries`、`content`（默认渲染结果）、`text`；可用 `<%- content %>` 保留默认内容并按需包装。
+- `theme`：覆盖主题页，上下文在总览字段基础上增加 `theme`、`lead`、`sections`，`title` / `overview` 为当前主题值，`content` 为默认主题页。
+- `check` 会编译校验站点模板语法；运行出错时生成中止。
+
+## 翻译
+
+`uilo-press translate` 只补齐 i18n / CLI 元数据中的缺失英文，不改写 `content/en-US.md` 正文，也不重新生成 README：
+
+- 读取 `docs.site.output.missing`（非站点模式默认 `docs/i18n-missing.json`），缺失条目包含实际包目录。
+- 设置 `UILO_DOC_TRANSLATOR` 为可执行命令；stdin 接收 JSON：
+
+```json
+{
+  "locale": "en-US",
+  "component": "button",
+  "packageName": "@uilo/button",
+  "entries": [{ "key": "props.disabled", "source": "是否禁用。" }]
+}
+```
+
+- stdout 需返回 `{"translations":{"props.disabled":"Whether disabled."}}`。
+- 单次命令超时由 `UILO_DOC_TRANSLATOR_TIMEOUT` 控制（默认 120000ms），输出上限 5MB；超时或非零退出会中止。
+- 结果合并到 `docs.package.input.i18n` 的默认语言目标（默认 `src/i18n/en-US.json`；目标需唯一确定）；现有文件非法 JSON 会报错且不覆盖，写入采用临时文件原子替换。
+- 未设置 `UILO_DOC_TRANSLATOR` 时只打印待翻译数量和命令用法，不写文件并正常退出。
+- `--only` 过滤条目；`--json` 输出结构化日志。正文 `content/en-US.md` 仍需作者或外部流程提供。
+
+最小 translator 示例：
+
+```js
+// scripts/translate.mjs
+let stdin = '';
+for await (const chunk of process.stdin) stdin += chunk;
+const request = JSON.parse(stdin);
+const translations = Object.fromEntries(
+  request.entries.map((entry) => [entry.key, `[en] ${entry.source}`]),
+);
+process.stdout.write(JSON.stringify({ translations }));
+```
+
+```bash
+UILO_DOC_TRANSLATOR='node scripts/translate.mjs' pnpm exec uilo-press translate
+```
+
+## 插件
+
+站点专属页面与产物通过 `docs.site.plugins` 接入，官方插件在 [`@uilo/cli-docs-plugins`](/zh-CN/packages/cli-docs-plugins)：
+
+```ts
+import { defineUiloConfig } from '@uilo/config/docs';
+import { changelog, playground, reports } from '@uilo/cli-docs-plugins';
+
+export default defineUiloConfig({
+  docs: {
+    site: {
+      siteId: 'cli',
+      input: { entries: [{ dir: '.', group: 'cli' }] },
+      output: { root: 'docs' },
+      plugins: [
+        changelog({ basePath: 'changelog' }),
+        reports({ dataDir: 'docs/public/reports/data' }),
+        playground({ output: '.vitepress/playground/meta.ts' }),
+      ],
+    },
+  },
+});
+```
+
+插件只消费 `ctx.entries` 与显式 options，禁止自行扫描 sources；核心不依赖任何业务域包。插件上下文 [`DocsPluginContext`](/zh-CN/cli/cli-press#type-DocsPluginContext) 的页面与文件统一由核心写盘：`writePage` / `emitFile` 追加到 `docs.site.output.pages`，`addSidebar` 合并进 `docs.site.output.sidebar`，`addNav` 写入 `docs.site.output.nav`（存在条目时生成，由站点导航配置合并），`diagnostics` 参与 `check` 失败判定。最小自定义插件：
+
+```ts
+import { definePlugin } from '@uilo/cli-press';
+
+export const examplePlugin = definePlugin({
+  name: 'examples',
+  order: 50,
+  async render(ctx) {
+    for (const entry of ctx.entries) {
+      if (entry.kind !== 'component') continue;
+      ctx.writePage(`examples/${entry.slug}.md`, `# ${entry.name}\n`);
+      ctx.addSidebar('en-US', {
+        text: 'Examples',
+        items: [{ text: entry.name, link: `/examples/${entry.slug}` }],
+      });
+    }
+  },
+  validate(ctx) {
+    if (!ctx.entries.length) ctx.diagnostics.push('No entries found.');
+  },
+});
+```
+
+钩子按 `order` 再按 `name` 执行：`beforeCollect` → 收集 `entries` → `afterCollect` → 核心渲染页面 → `render` → 写盘 → `afterRender`；`check` 时调用 `validate`。钩子可返回 `void` 或 `Promise<void>`。
+
+## CI 门禁
+
+```bash
+# 生成并校验（真实构建，会写盘）
+pnpm exec uilo-press build --readmes
+pnpm exec uilo-press check --readmes
+
+# 只读预检（不写盘），适合 PR 或发布前
+pnpm exec uilo-press check --readmes
+pnpm exec uilo-press build --dry-run
+
+# 单包
+pnpm exec uilo-press check --standalone --readmes
+```
+
+`check` 失败时退出码为 `1`；`--json` 下每行日志（含错误）输出为可解析 JSON。生成的站点还会写出 `public/llms.txt` 与 `public/llms-full.txt`，供代理快速发现文档入口。
+
+## 校验、清理与产物
+
+- 站点产物写入分离配置的 `pages` / `sidebar` / `manifest` / `missing` 以及 `public/llms.txt` / `public/llms-full.txt`；`check` 与 `--dry-run` 不写盘；包级 README 写入 `docs.package.output.readme`。
+- 生成只清理上一次 `manifest` 记录的生成页面，不递归删除路由目录；手写页面与 `--only` 下其他生成页面不会被误删。
+- `check` 默认校验 kind、`content` 成对、示例英文、slug 唯一、sitePath 与 routes、i18n 缺失、模板渲染及配置路径/glob；`--readmes` 额外检查语言切换与跨站链接；内容检查会拒绝重复拼接的标题（如 `### Foo### Foo`）和已废弃的旧共享规则入口路径引用。
+- README 中的站内链接按 `siteId` 转为文档站绝对 URL；站点页面保持 base 相对路径。
+- 生成物禁止手改；所有 README 必须由 [`uilo-press readme`](#readme) 或站点生成（`build --readmes` / `docs.site.readmes`）产出。
+- CLI 成功退出码为 `0`；配置、校验、生成或翻译命令失败时退出码为 `1`，错误写入 stderr（`--json` 时为一行 JSON 错误）。
+
+## 编程 API
+
+包根（`@uilo/cli-press`）只导出稳定入口；内部解析/配置函数不属于公共 API：
+
+```ts
+import { buildReadme, buildSite, checkDocs, definePlugin } from '@uilo/cli-press';
+
+const result = await buildReadme({ root: '/path/to/package' });
+// { command: 'readme', entries: 1, outputDir: '...', siteId?: '...', readmes: ['README...'] }
+```
+
+- `buildSite(options?)`：按 `docs.site` 构建站点；选项对应 [`DocsBuildOptions`](/zh-CN/cli/cli-press#type-DocsBuildOptions)（如 `withReadmes`、`only`、`dryRun`、`docs`）。
+- `buildReadme(options?)`：在当前根目录包上生成 README（强制单包模式），不生成站点页面。
+- `checkDocs(options?)`：执行与 `uilo-press check` 相同的只读校验，`checkReadmes: true` 同时校验 README；失败时抛出错误。
+- 三者都返回 [`DocsBuildResult`](/zh-CN/cli/cli-press#type-DocsBuildResult)：`command`、`entries`、`outputDir`、`siteId?`、`readmes`（本次写入的 README 绝对路径）。
+- `definePlugin(plugin)`：返回同一插件对象并保留类型推断；插件钩子上下文类型为 [`DocsPluginContext`](/zh-CN/cli/cli-press#type-DocsPluginContext)，`ctx: unknown` 不再出现。
+
+完整函数签名、字段说明与插件上下文类型见文末 API 参考。
+
+## FAQ 与故障排查
+
+- **`check` 报缺少 `content` / 英文内容**：组件与指南要求 `zh-CN` / `en-US` 成对；补齐 `content/{zh-CN,en-US}.md`，或用 `translate` 补 i18n 元数据（不补正文）。
+- **slug 重复或 `sitePath` 报错**：`slug` 在站点内必须唯一；`sitePath` 必须以对应 route 开头（如组件 `components/...`、命令行 `cli/...`）。
+- **模板变量缺失或模板越界**：EJS 模板只能访问文档化上下文，且必须位于仓库根内；用 `--template` / `--page-template` 时确认路径解析到仓库内文件。
+- **`--dry-run` 与 `--only`**：`--dry-run` 只读校验不写盘；`--only` 只重写选中条目，不裁剪全局 sidebar / manifest / missing 产物。
+- **生成的页面或 README 缺失**：先运行 `build --readmes`（或配置 `docs.site.readmes: true`）；不要手改生成物，修复源配置/正文后重新生成。
+- **需要独立站点的 LLM 入口**：站点构建默认写出 `docs/public/llms.txt` 与 `docs/public/llms-full.txt`，可用 `docs.site.output.llms` / `docs.site.output.llmsFull` 自定义路径。
+
+## 约定
+
+- 组件示例按 `<ExampleKey>.vue` / `<ExampleKey>.en-US.vue` 配对，中文示例缺英文时失败；配置本地化 `examples` 映射时按映射读取。
+- 修改解析或渲染逻辑需同步补测试，覆盖 standalone、配置聚合、CLI、模板、翻译与自定义输入输出路径。
+
+## 命令
+
+### `uilo-press`
+
+Uilo Press 文档构建、校验与翻译
+
+**用法**：`uilo-press [command] [options]`
+
+### `build`
+
+构建站点文档
+
+**用法**：`uilo-press build [options]`
+
+**简称**：`b`
+
+| 选项 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `-r, --root` | string | — | 仓库或当前包根目录 |
+| `-d, --docs` | string | — | 站点或文档根目录 |
+| `-l, --lang` | string | `en-US` | CLI 消息语言 |
+| `-j, --json` | boolean | — | 结构化输出 |
+| `-R, --readmes` | boolean | — | 同时为聚合站点各条目生成 README |
+| `-o, --only` | string | — | 只处理指定条目（逗号分隔） |
+| `-t, --template` | string | — | README EJS 模板 |
+| `-p, --page-template` | string | — | 页面 EJS 模板 |
+| `-n, --dry-run` | boolean | — | 只检查不写盘（构建 / README 预览） |
+
+### `readme`
+
+生成当前包的 README
+
+**用法**：`uilo-press readme [options]`
+
+**简称**：`r`
+
+| 选项 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `-r, --root` | string | — | 仓库或当前包根目录 |
+| `-l, --lang` | string | `en-US` | CLI 消息语言 |
+| `-j, --json` | boolean | — | 结构化输出 |
+| `-c, --component` | string | — | 只处理指定组件 |
+| `-m, --meta` | string | — | 组件元数据文件路径（覆盖默认查找） |
+| `-o, --only` | string | — | 只处理指定条目（逗号分隔） |
+| `-t, --template` | string | — | README EJS 模板 |
+| `-n, --dry-run` | boolean | — | 只检查不写盘（构建 / README 预览） |
+
+### `check`
+
+校验配置、内容与生成物
+
+**用法**：`uilo-press check [options]`
+
+**简称**：`c`
+
+| 选项 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `-r, --root` | string | — | 仓库或当前包根目录 |
+| `-d, --docs` | string | — | 站点或文档根目录 |
+| `-l, --lang` | string | `en-US` | CLI 消息语言 |
+| `-j, --json` | boolean | — | 结构化输出 |
+| `-R, --readmes` | boolean | — | 同时校验已生成的 README |
+| `-s, --standalone` | boolean | — | 只校验根目录当前包（单包模式） |
+| `-c, --component` | string | — | 只处理指定组件 |
+| `-m, --meta` | string | — | 组件元数据文件路径（覆盖默认查找） |
+| `-o, --only` | string | — | 只处理指定条目（逗号分隔） |
+| `-t, --template` | string | — | README EJS 模板 |
+| `-p, --page-template` | string | — | 页面 EJS 模板 |
+
+### `translate`
+
+增量翻译缺失文案
+
+**用法**：`uilo-press translate [options]`
+
+**简称**：`t`
+
+| 选项 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `-r, --root` | string | — | 仓库或当前包根目录 |
+| `-d, --docs` | string | — | 站点或文档根目录 |
+| `-l, --lang` | string | `en-US` | CLI 消息语言 |
+| `-j, --json` | boolean | — | 结构化输出 |
+| `-o, --only` | string | — | 只处理指定条目（逗号分隔） |
+
+## API
+
+### 函数
+
+#### `definePlugin`
+
+```ts
+definePlugin<T extends DocsPlugin>(plugin: T): T
+```
+
+定义文档插件并保留类型推断。
+
+<FunctionTable :params="fn0Params" :returns="fn0Returns" :type-links="typeLinks" />
+
+#### `buildSite`
+
+```ts
+buildSite(options?: DocsBuildOptions): Promise<DocsBuildResult>
+```
+
+按 `docs.site` 配置生成聚合文档站。
+
+<FunctionTable :params="fn1Params" :returns="fn1Returns" :type-links="typeLinks" />
+
+#### `buildReadme`
+
+```ts
+buildReadme(options?: DocsBuildOptions): Promise<DocsBuildResult>
+```
+
+生成当前根目录包的 README（单包模式，不生成站点页面）。
+
+<FunctionTable :params="fn2Params" :returns="fn2Returns" :type-links="typeLinks" />
+
+#### `checkDocs`
+
+```ts
+checkDocs(options?: DocsBuildOptions): Promise<DocsBuildResult>
+```
+
+校验配置、条目、翻译缺失、模板与生成物，不写盘。
+
+<FunctionTable :params="fn3Params" :returns="fn3Returns" :type-links="typeLinks" />
+
+<TypesTable :types="types" :type-links="typeLinks" />
+
 ## 文档站插件集 (zh-CN)
 
 # 文档站插件集 @uilo/cli-docs-plugins
@@ -3703,7 +3703,7 @@ export default defineUiloConfig({
 
 - 插件只消费 `SiteContext.entries` 与显式 options，禁止自行扫描 sources。
 - 插件通过 `writePage` / `emitFile` 产出内容，核心统一写盘与校验。
-- 插件失败不写半成品；[`uilo-docs check`](/zh-CN/cli/cli-docs#check) 会执行插件的 `validate` 钩子。
+- 插件失败不写半成品；[`uilo-press check`](/zh-CN/cli/cli-press#check) 会执行插件的 `validate` 钩子。
 
 ## API
 
@@ -3920,7 +3920,7 @@ import { component } from '@uilo/config/rules';
 export default { rules: component };
 ```
 
-`rules` 段支持 `always`（文档 ID 或路径）、`outputs`（`AGENTS.md` / `CLAUDE.md`，省略默认 `['AGENTS.md']`）与可选 `sources` 文档源；由 `@uilo/cli-rules` 的 `uilo-rules build` 构建规则文档。
+`rules` 段支持 `always`（文档 ID 或路径）、`outputs`（`AGENTS.md` / `CLAUDE.md`，省略默认 `['AGENTS.md']`）与可选 `sources` 文档源；由 `@uilo/cli-agents-md` 的 `uilo-agents-md build` 构建规则文档。
 
 `sources` 是通用文档源配置：每项 `{ name, desc?, glob, exclude?, inline?, custom?, optional? }`，不区分规则 / Skill；`name` 分组，`desc` 可选覆盖默认使用说明；`inline` 为 `true` 时整组内联，为字符串数组时按文档 ID／仓库内相对或绝对 `.md` 路径／glob 只内联组内部分文档，内联文档不进索引，其余按 `name` 分组进入按需索引。`custom` 为布尔值或 `{ target?: string }`（默认 target `公共规则`），标记项目定制层，文件与目标规则同 ID 且 `description` 为 `项目差异：` + 目标描述；与 `inline` 互斥。`glob` / `exclude` 支持仓库根相对或仓库内绝对模式（禁止 `..` 与越界）；`optional: true` 允许源缺失。省略 `sources` 使用内置默认源（项目说明、公共规则、项目定制、私有规则、项目规则、项目规则定制、本地说明、本地规则）。
 
@@ -3986,7 +3986,7 @@ description: 项目差异：在修改安全基线、鉴权或密钥存储时使�
 
 - 定制源有命中条目时，构建器在 `## 按需索引` 下按 source 名生成强制绑定文本（`「项目定制」↔「公共规则」：同名 ID 必须成对读取…`）；`always` 同名 ID 同时命中基础与定制文档。
 - 私有规则 source 不设 `custom`，不要求同 ID 或 `项目差异：` 前缀；默认 `docs/agents.custom/private/**/*.md`。
-- 推荐命令：`uilo-rules build` 生成；`uilo-rules check --only rules` 校验；详细的文件规范、显式 `sources` 配置和错误说明见 `@uilo/cli-rules` 文档的「项目定制与接入（rules.custom）」。
+- 推荐命令：`uilo-agents-md build` 生成；`uilo-agents-md check --only rules` 校验；详细的文件规范、显式 `sources` 配置和错误说明见 `@uilo/cli-agents-md` 文档的「项目定制与接入（rules.custom）」。
 
 ## 入口速查
 
@@ -4077,11 +4077,11 @@ export default defineUiloConfig({
 - [`DocsPackageInput`](/zh-CN/packages/config#type-DocsPackageInput) / [`DocsPackageOutput`](/zh-CN/packages/config#type-DocsPackageOutput)
 - [`DocsSiteInput`](/zh-CN/packages/config#type-DocsSiteInput) / [`DocsSiteOutput`](/zh-CN/packages/config#type-DocsSiteOutput)
 
-文档站构建使用 `@uilo/config/docs-site` 的 [`defineDocsSiteConfig`](#definedocssiteconfig)、[`docsSites`](#type-DocsSiteDefinition)、[`siteUrl`](#siteurl)、[`docsMarkdownConfig`](#docsmarkdownconfig)、[`docsLocaleThemeConfig`](#docslocalethemeconfig) 等；文档生成 CLI 由 [`@uilo/cli-docs`](/zh-CN/cli/cli-docs) 提供。
+文档站构建使用 `@uilo/config/docs-site` 的 [`defineDocsSiteConfig`](#definedocssiteconfig)、[`docsSites`](#type-DocsSiteDefinition)、[`siteUrl`](#siteurl)、[`docsMarkdownConfig`](#docsmarkdownconfig)、[`docsLocaleThemeConfig`](#docslocalethemeconfig) 等；文档生成 CLI 由 [`@uilo/cli-press`](/zh-CN/cli/cli-press) 提供。
 
 ## 命令
 
-CI 编排命令 `uilo-ci` 由 `@uilo/cli-ci` 提供；规则文档构建命令 `uilo-rules` 由 `@uilo/cli-rules` 提供。本包只负责配置与类型入口，不再内置这两个 CLI。
+CI 编排命令 `uilo-ci` 由 `@uilo/cli-ci` 提供；规则文档构建命令 `uilo-agents-md` 由 `@uilo/cli-agents-md` 提供。本包只负责配置与类型入口，不再内置这两个 CLI。
 
 ## API
 

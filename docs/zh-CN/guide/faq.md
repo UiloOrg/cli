@@ -1,8 +1,8 @@
 # FAQ 与排障
 
-## Rules
+## AGENTS.md Builder
 
-**`check` 报规则文档缺失或不一致**：执行 `uilo-rules build` 重新生成；`check` 只读，不会替你写盘。
+**`check` 报规则文档缺失或不一致**：执行 `uilo-agents-md build` 重新生成；`check` 只读，不会替你写盘。
 
 **`sources` 报未匹配文件**：显式源必须至少匹配一个 `.md` 文件；确认 `glob` / `exclude` 是仓库根相对路径，文件不在 `node_modules`、`.git`、`dist` 等跳过目录，且只有默认源允许缺失。
 
@@ -12,11 +12,11 @@
 
 **Claude Code 没读 `AGENTS.md`**：同目录存在 `CLAUDE.md` 时 Claude Code 优先读取 `CLAUDE.md`；把 `outputs` 设为 `['AGENTS.md', 'CLAUDE.md']`。
 
-**monorepo 子仓没有更新**：子仓需要各自的 `uilo.config.*`；在根仓运行 `uilo-rules build --workspace` 与 `check --workspace`。
+**monorepo 子仓没有更新**：子仓需要各自的 `uilo.config.*`；在根仓运行 `uilo-agents-md build --workspace` 与 `check --workspace`。
 
 **还支持旧 `rules.config.*` / `resident` / `skills` 吗？** 不支持，当前未发布旧版兼容；只读取 `uilo.config.*` 的 `rules` 段（`always` / `outputs` / `sources`），未知字段校验失败。
 
-## Docs
+## Uilo Press
 
 **`check` 报缺少 `content` / 英文内容**：组件与指南要求 `zh-CN` / `en-US` 成对；补齐 `content/{zh-CN,en-US}.md`，或用 `translate` 补 i18n 元数据。
 
@@ -30,4 +30,4 @@
 
 **需要 LLM 文档入口**：站点构建写出 `public/llms.txt` 与 `public/llms-full.txt`，可用 `docs.site.output.llms` / `llmsFull` 自定义路径。
 
-更多说明见 [Rules 参考](/zh-CN/cli/cli-rules) 与 [Docs 参考](/zh-CN/cli/cli-docs)。
+更多说明见 [AGENTS.md Builder 参考](/zh-CN/cli/cli-agents-md) 与 [Uilo Press 参考](/zh-CN/cli/cli-press)。

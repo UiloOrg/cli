@@ -30,7 +30,7 @@ pnpm exec uilo --help
 - `build`: asar, resources and native installers.
 - `validate`: version, manifest and resource checks.
 - `publish`: release and update artifacts.
-- `config` / `rules` / `docs`: engineering config, rule checks and docs generation.
+- `config` / `agents-md` / `press`: engineering config, AGENTS.md Builder rule builds/checks and Uilo Press docs generation.
 
 ## Commands
 

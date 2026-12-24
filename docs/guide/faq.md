@@ -1,8 +1,8 @@
 # FAQ & troubleshooting
 
-## Rules
+## AGENTS.md Builder
 
-**`check` reports missing or stale rule documents**: run `uilo-rules build`; `check` is read-only and never writes.
+**`check` reports missing or stale rule documents**: run `uilo-agents-md build`; `check` is read-only and never writes.
 
 **`sources` reports unmatched files**: explicit sources must match at least one `.md`; confirm `glob` / `exclude` are root-relative, files are outside skipped directories such as `node_modules`, `.git` or `dist`, and only default sources may be absent.
 
@@ -12,11 +12,11 @@
 
 **Claude Code does not read `AGENTS.md`**: Claude Code prefers `CLAUDE.md` when both exist; set `outputs` to `['AGENTS.md', 'CLAUDE.md']`.
 
-**Monorepo sub-repositories are not updated**: each sub-repository needs its own `uilo.config.*`; run `uilo-rules build --workspace` and `check --workspace` at the root.
+**Monorepo sub-repositories are not updated**: each sub-repository needs its own `uilo.config.*`; run `uilo-agents-md build --workspace` and `check --workspace` at the root.
 
 **Are old `rules.config.*` / `resident` / `skills` supported?** No; there is no legacy compatibility in this unreleased version. Only `uilo.config.*` `rules` (`always` / `outputs` / `sources`) is read and unknown fields fail validation.
 
-## Docs
+## Uilo Press
 
 **`check` reports missing `content` or English copy**: components and guides require paired `zh-CN` / `en-US`; add `content/{zh-CN,en-US}.md` or use `translate` for i18n metadata.
 
@@ -30,4 +30,4 @@
 
 **Need LLM endpoints**: site builds write `public/llms.txt` and `public/llms-full.txt`; customize with `docs.site.output.llms` / `llmsFull`.
 
-See the [Rules reference](/cli/cli-rules) and [Docs reference](/cli/cli-docs) for details.
+See the [AGENTS.md Builder reference](/cli/cli-agents-md) and [Uilo Press reference](/cli/cli-press) for details.

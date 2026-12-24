@@ -1,32 +1,32 @@
 # 指南
 
-> 本指南介绍两个相互独立的工具：`uilo-rules`（规则文档构建器）与 `@uilo/cli-docs`（文档生成器）。两者各有独立的快速开始、配置与参考文档，可按需单独使用。
+> 本指南介绍两个相互独立的工具：`uilo-agents-md`（AGENTS.md Builder）与 `@uilo/cli-press`（Uilo Press）。两者各有独立的快速开始、配置与参考文档，可按需单独使用。
 
 ## 选择路径
 
-### Rules
+### AGENTS.md Builder
 
-1. [Rules 快速开始](/zh-CN/guide/rules/)：安装、配置、生成并校验 `AGENTS.md` / `CLAUDE.md`。
-2. [读取层级与上下文](/zh-CN/guide/rules/context)：决定哪些内容内联、哪些设为必读、哪些按需索引。
-3. [接入主流 Agent 与 CI](/zh-CN/guide/rules/agents)：输出文件、主流代理入口、monorepo 与校验。
+1. [AGENTS.md Builder 快速开始](/zh-CN/guide/agents-md/)：安装、配置、生成并校验 `AGENTS.md` / `CLAUDE.md`。
+2. [读取层级与上下文](/zh-CN/guide/agents-md/context)：决定哪些内容内联、哪些设为必读、哪些按需索引。
+3. [接入主流 Agent 与 CI](/zh-CN/guide/agents-md/agents)：输出文件、主流代理入口、monorepo 与校验。
 
-### Docs
+### Uilo Press
 
-1. [Docs 快速开始](/zh-CN/guide/docs/)：安装、配置并生成包文档或站点文档。
-2. [文档站、插件与翻译](/zh-CN/guide/docs/site)：站点聚合、产物、自定义插件、翻译与模板。
+1. [Uilo Press 快速开始](/zh-CN/guide/press/)：安装、配置并生成包文档或站点文档。
+2. [文档站、插件与翻译](/zh-CN/guide/press/site)：站点聚合、产物、自定义插件、翻译与模板。
 
 ## 指南目录
 
-### Rules
+### AGENTS.md Builder
 
-- [Rules 快速开始](/zh-CN/guide/rules/)：安装、最小配置、构建与校验。
-- [读取层级与上下文](/zh-CN/guide/rules/context)：inline / always / 按需索引的差异与选择。
-- [接入主流 Agent 与 CI](/zh-CN/guide/rules/agents)：`AGENTS.md` / `CLAUDE.md`、代理兼容、monorepo、CI。
+- [AGENTS.md Builder 快速开始](/zh-CN/guide/agents-md/)：安装、最小配置、构建与校验。
+- [读取层级与上下文](/zh-CN/guide/agents-md/context)：inline / always / 按需索引的差异与选择。
+- [接入主流 Agent 与 CI](/zh-CN/guide/agents-md/agents)：`AGENTS.md` / `CLAUDE.md`、代理兼容、monorepo、CI。
 
-### Docs
+### Uilo Press
 
-- [Docs 快速开始](/zh-CN/guide/docs/)：包文档、站点文档、生成与校验。
-- [文档站、插件与翻译](/zh-CN/guide/docs/site)：站点聚合、产物、自定义插件、翻译与模板。
+- [Uilo Press 快速开始](/zh-CN/guide/press/)：包文档、站点文档、生成与校验。
+- [文档站、插件与翻译](/zh-CN/guide/press/site)：站点聚合、产物、自定义插件、翻译与模板。
 
 ### 帮助
 
@@ -41,6 +41,6 @@
 
 ## 参考文档
 
-- [`uilo-rules` 参考](/zh-CN/cli/cli-rules)：全部配置字段、默认源、CLI、API 与上下文行为。
-- [`uilo-docs` 参考](/zh-CN/cli/cli-docs)：配置、模板、插件、翻译、校验与产物。
-- [关联包总览](/zh-CN/packages/)：与规则构建器和文档生成器配套的工程包。
+- [`uilo-agents-md` 参考](/zh-CN/cli/cli-agents-md)：全部配置字段、默认源、CLI、API 与上下文行为。
+- [`uilo-press` 参考](/zh-CN/cli/cli-press)：配置、模板、插件、翻译、校验与产物。
+- [关联包总览](/zh-CN/packages/)：与 AGENTS.md Builder 和 Uilo Press 配套的工程包。
