@@ -259,8 +259,8 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         demo: {
           eyebrow: 'AGENTS.md Builder 演示',
           title: '从 Markdown 文档源，到 Agent 真正遵循的规则。',
-          body: '先看清规则膨胀与三层读取：常驻约束、必读门禁、按需索引；再演示用 rules.limit 控制正文预算，以及构建与只读校验如何保持一致。',
-          meta: '1 分 34 秒 · 中文配音 · 产品功能演示',
+          body: '先用说明动画看清规则膨胀、三层读取与 rules.limit 正文预算，再进入隔离的 VS Code / Kilo Code 真实会话，观察 Agent 按必读门禁与按需索引检查 0.3.0 发布条件。',
+          meta: '1 分 55 秒 · 说明动画 + 真实 Kilo Code 会话 · 中文解说',
           link: { label: '打开 AGENTS.md Builder 指南', link: rulesGuide },
         },
         quick: {
@@ -343,7 +343,7 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
           eyebrow: 'Uilo Press 演示',
           title: '从源码与内容源生成双语 README。',
           body: '读取配置、TSDoc 与双语内容源，生成 README、API 参考、VitePress 页面与 llms.txt，再用只读校验确认产物与来源一致。',
-          meta: '1 分 7 秒 · 中文配音 · 产品功能演示',
+          meta: '53 秒 · 中文解说 · 产品功能演示',
           link: { label: '打开 Uilo Press 指南', link: docsGuide },
         },
         quick: {
@@ -527,8 +527,8 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         demo: {
           eyebrow: 'AGENTS.md Builder demo',
           title: 'From Markdown sources to rules an agent actually follows.',
-          body: 'See rule bloat and the three read levels—always-on constraints, a required gate, and an on-demand index—then configure rules.limit and verify the result with a read-only check.',
-          meta: '1m 24s · narrated product walkthrough',
+          body: 'Start with an explainer on rule bloat, the three read levels, and the rules.limit body budget, then watch an isolated VS Code / Kilo Code session inspect a 0.3.0 release against the required gate and on-demand index.',
+          meta: '1m 35s · explainer animation + real Kilo Code session · narrated',
           link: { label: 'Open AGENTS.md Builder guide', link: rulesGuide },
         },
         quick: {
@@ -611,7 +611,7 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
           eyebrow: 'Uilo Press demo',
           title: 'From source and content to a bilingual README.',
           body: 'Read config, TSDoc, and bilingual content sources to generate READMEs, API references, VitePress pages, and llms.txt, then run a read-only check against those sources.',
-          meta: '1m 2s · narrated product walkthrough',
+          meta: '47s · narrated product walkthrough',
           link: { label: 'Open Uilo Press guide', link: docsGuide },
         },
         quick: {
