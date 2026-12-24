@@ -648,7 +648,7 @@ Builds AGENTS.md / CLAUDE.md rule documents from configured generic document sou
 
 **When to use**: Use to build rule documents, index existing Skill or document directories, sync sub-repository indexes, or check conventions before commits or in CI.
 
-<p class="component-meta">CLI · Since 0.4.2 · <DocLink href="https://github.com/UiloOrg/cli-rules">Source</DocLink></p>
+<p class="component-meta">CLI · Since 0.4.3 · <DocLink href="https://github.com/UiloOrg/cli-rules">Source</DocLink></p>
 
 ## Install
 
@@ -969,16 +969,16 @@ export default defineUiloConfig({
 
 When `sources` is omitted, built-in default sources are used:
 
-| Order | `name`       | `glob`                               | Notes                                                          |
-| ----- | ------------ | ------------------------------------ | -------------------------------------------------------------- |
-| 1     | 项目说明     | `AGENTS.project.md`                  | `inline: true`, emitted verbatim                               |
-| 2     | 公共规则     | `docs/agents/**/*.md`                | excludes `README.md` / `AGENTS.md`                             |
-| 3     | 项目定制     | `docs/agents.custom/**/*.md`         | `custom: true`; excludes `README.md`, `AGENTS.md`, `private/`  |
-| 4     | 私有规则     | `docs/agents.custom/private/**/*.md` | excludes `README.md` / `AGENTS.md`; ordinary indexed source    |
-| 5     | 项目规则     | `docs/agents.project/**/*.md`        | excludes `README.md` / `AGENTS.md`                             |
+| Order | `name`       | `glob`                               | Notes                                                                |
+| ----- | ------------ | ------------------------------------ | -------------------------------------------------------------------- |
+| 1     | 项目说明     | `AGENTS.project.md`                  | `inline: true`, emitted verbatim                                     |
+| 2     | 公共规则     | `docs/agents/**/*.md`                | excludes `README.md` / `AGENTS.md`                                   |
+| 3     | 项目定制     | `docs/agents.custom/**/*.md`         | `custom: true`; excludes `README.md`, `AGENTS.md`, `private/`        |
+| 4     | 私有规则     | `docs/agents.custom/private/**/*.md` | excludes `README.md` / `AGENTS.md`; ordinary indexed source          |
+| 5     | 项目规则     | `docs/agents.project/**/*.md`        | excludes `README.md` / `AGENTS.md`                                   |
 | 6     | 项目规则定制 | `docs/agents.project.custom/**/*.md` | `custom: { target: '项目规则' }`; excludes `README.md` / `AGENTS.md` |
-| 7     | 本地说明     | `AGENTS.local.md`                    | `inline: true`, emitted verbatim                               |
-| 8     | 本地规则     | `docs/agents.local/**/*.md`          | excludes `README.md` / `AGENTS.md`                             |
+| 7     | 本地说明     | `AGENTS.local.md`                    | `inline: true`, emitted verbatim                                     |
+| 8     | 本地规则     | `docs/agents.local/**/*.md`          | excludes `README.md` / `AGENTS.md`                                   |
 
 The rules source repository (`package.json` name `agent-rules`) defaults to `**/*.md` excluding `README.md` / `AGENTS.md`. Built-in sources are optional and absent files do not fail.
 
@@ -2906,7 +2906,7 @@ checkDocs(options?: DocsBuildOptions): Promise<DocsBuildResult>
 
 **何时使用**：生成规则文档、接入已有 Skill 或其他文档目录、同步子仓索引，或在提交前 / CI 中检查规范时使用。
 
-<p class="component-meta">命令行 · 起始版本 0.4.2 · <DocLink href="https://github.com/UiloOrg/cli-rules">源码</DocLink></p>
+<p class="component-meta">命令行 · 起始版本 0.4.3 · <DocLink href="https://github.com/UiloOrg/cli-rules">源码</DocLink></p>
 
 ## 安装
 
@@ -3040,7 +3040,7 @@ description: 在任何操作前读取的规则体系说明。
 | --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
 | `always`  | 必读选择器数组：文档 ID、仓库根相对路径或仓库内绝对路径；生成“必读门禁”并输出绝对文件路径，不进入索引；重复 ID 全部命中；未命中跳过 |
 | `outputs` | 构建输出的规则文档，仅支持 `AGENTS.md` / `CLAUDE.md`；省略默认 `['AGENTS.md']`，非法、空数组或重复会校验失败                        |
-| `sources` | 文档源数组，每项 `{ name, desc?, glob, exclude?, inline?, custom?, optional? }`；省略时使用内置默认源                                                    |
+| `sources` | 文档源数组，每项 `{ name, desc?, glob, exclude?, inline?, custom?, optional? }`；省略时使用内置默认源                               |
 | `limit`   | 规则入口正文预算（UTF-8 字节，正整数）；省略默认 `16384`；只统计生成说明、必读门禁与 inline 正文                                    |
 | `error`   | 读取结果中的加载/配置错误；成功为 `null`                                                                                            |
 
@@ -3227,16 +3227,16 @@ export default defineUiloConfig({
 
 省略 `sources` 时使用内置默认源：
 
-| 顺序 | `name`       | `glob`                               | 说明                                                          |
-| ---- | ------------ | ------------------------------------ | ------------------------------------------------------------- |
-| 1    | 项目说明     | `AGENTS.project.md`                  | `inline: true`，原样内联                                      |
-| 2    | 公共规则     | `docs/agents/**/*.md`                | 排除 `README.md`/`AGENTS.md`                                  |
-| 3    | 项目定制     | `docs/agents.custom/**/*.md`         | `custom: true`；排除 `README.md`、`AGENTS.md`、`private/`     |
-| 4    | 私有规则     | `docs/agents.custom/private/**/*.md` | 排除 `README.md`/`AGENTS.md`；普通索引源                      |
-| 5    | 项目规则     | `docs/agents.project/**/*.md`        | 排除 `README.md`/`AGENTS.md`                                  |
+| 顺序 | `name`       | `glob`                               | 说明                                                           |
+| ---- | ------------ | ------------------------------------ | -------------------------------------------------------------- |
+| 1    | 项目说明     | `AGENTS.project.md`                  | `inline: true`，原样内联                                       |
+| 2    | 公共规则     | `docs/agents/**/*.md`                | 排除 `README.md`/`AGENTS.md`                                   |
+| 3    | 项目定制     | `docs/agents.custom/**/*.md`         | `custom: true`；排除 `README.md`、`AGENTS.md`、`private/`      |
+| 4    | 私有规则     | `docs/agents.custom/private/**/*.md` | 排除 `README.md`/`AGENTS.md`；普通索引源                       |
+| 5    | 项目规则     | `docs/agents.project/**/*.md`        | 排除 `README.md`/`AGENTS.md`                                   |
 | 6    | 项目规则定制 | `docs/agents.project.custom/**/*.md` | `custom: { target: '项目规则' }`；排除 `README.md`/`AGENTS.md` |
-| 7    | 本地说明     | `AGENTS.local.md`                    | `inline: true`，原样内联                                      |
-| 8    | 本地规则     | `docs/agents.local/**/*.md`          | 排除 `README.md`/`AGENTS.md`                                  |
+| 7    | 本地说明     | `AGENTS.local.md`                    | `inline: true`，原样内联                                       |
+| 8    | 本地规则     | `docs/agents.local/**/*.md`          | 排除 `README.md`/`AGENTS.md`                                   |
 
 规则源仓库（`package.json` name 为 `agent-rules`）默认源为 `**/*.md`（排除 `README.md`/`AGENTS.md`）。默认源均为可选源，缺失不报错。
 
