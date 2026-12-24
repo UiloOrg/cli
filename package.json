@@ -17,7 +17,7 @@
     "prepare": "simple-git-hooks",
     "format:check": "prettier --check .",
     "docs:gen": "uilo-press",
-    "docs:dev": "vitepress dev docs",
+    "docs:dev": "vitepress dev docs --host 0.0.0.0 --port 5173 --strictPort",
     "docs:build": "pnpm docs:gen && vitepress build docs",
     "ci": "uilo-ci",
     "test:rules": "uilo-agents-md check",

@@ -65,4 +65,5 @@ pnpm exec uilo-agents-md check --workspace
 
 - [读取层级与上下文](/zh-CN/guide/agents-md/context)：选择 inline、必读或按需文档。
 - [接入主流 Agent 与 CI](/zh-CN/guide/agents-md/agents)：代理入口与自动检查。
+- [已有项目接入](/zh-CN/guide/agents-md/existing-project)：选择公共主题、保留已有规则并迁移生成的入口文档。
 - [完整配置与 API](/zh-CN/cli/cli-agents-md)。

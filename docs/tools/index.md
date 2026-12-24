@@ -8,7 +8,13 @@ Browse Uilo CLIs and engineering libraries by category to find the right tool fo
 
 Builds AGENTS.md / CLAUDE.md rule documents from configured generic document sources (inline bodies, required-reading gate, grouped on-demand index and absolute base directories) and provides rule and component structure checks.
 
-**When to use**: Use to build rule documents, index existing Skill or document directories, sync sub-repository indexes, or check conventions before commits or in CI.
+**When to use**: Use to build rule documents, adopt public rule themes or onboard an existing project, index existing Skill or document directories, sync sub-repository indexes, or check conventions before commits or in CI.
+
+### [Skeleton Generator](/cli/cli-skeleton) `CLI`
+
+Extracts visible layout shapes from a real page DOM and emits JSON or a ready-to-mount USkeleton Vue skeleton component.
+
+**When to use**: Use to generate loading placeholders matching the real layout of an existing page, or to generate a USkeleton component offline from local HTML.
 
 ## Project Config
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { withBase } from 'vitepress';
+import { docsSiteBrand } from '@uilo/docs-theme/brand';
 
 import cliPackage from '../../../../package.json';
 import { useLocalePath } from '../use-locale-path';
@@ -11,8 +11,9 @@ defineProps<{
 }>();
 
 const localePath = useLocalePath();
-const markLight = withBase('/brand/uilo-mark.svg');
-const markDark = withBase('/brand/uilo-mark-dark.svg');
+const { logo } = docsSiteBrand('cli');
+const markLight = logo.light;
+const markDark = logo.dark;
 const version = cliPackage.version;
 </script>
 

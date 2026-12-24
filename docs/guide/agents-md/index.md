@@ -65,4 +65,5 @@ Add generated files to `.gitignore` (commit config and sources, regenerate on th
 
 - [Read levels & context](/guide/agents-md/context): choose inline, required or on-demand docs.
 - [Agents & CI](/guide/agents-md/agents): entry points and automated checks.
+- [Existing project onboarding](/guide/agents-md/existing-project): choose public themes, preserve legacy rules and migrate generated entry files.
 - [Full configuration & API](/cli/cli-agents-md).

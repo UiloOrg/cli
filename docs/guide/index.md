@@ -9,6 +9,7 @@
 1. [AGENTS.md Builder quick start](/guide/agents-md/): install, configure, build and check `AGENTS.md` / `CLAUDE.md`.
 2. [Read levels & context](/guide/agents-md/context): decide what is inline, required reading or indexed on demand.
 3. [Agents & CI](/guide/agents-md/agents): output files, mainstream agent entry points, monorepo and checks.
+4. [Existing project onboarding](/guide/agents-md/existing-project): choose public themes, preserve legacy rules and migrate generated entry files.
 
 ### Uilo Press
 
@@ -22,6 +23,7 @@
 - [AGENTS.md Builder quick start](/guide/agents-md/): install, minimal config, build and check.
 - [Read levels & context](/guide/agents-md/context): inline / always / on-demand index.
 - [Agents & CI](/guide/agents-md/agents): `AGENTS.md` / `CLAUDE.md`, agent compatibility, monorepo, CI.
+- [Existing project onboarding](/guide/agents-md/existing-project): choose public themes, preserve legacy rules and migrate generated entry files.
 
 ### Uilo Press
 

@@ -9,6 +9,7 @@
 1. [AGENTS.md Builder 快速开始](/zh-CN/guide/agents-md/)：安装、配置、生成并校验 `AGENTS.md` / `CLAUDE.md`。
 2. [读取层级与上下文](/zh-CN/guide/agents-md/context)：决定哪些内容内联、哪些设为必读、哪些按需索引。
 3. [接入主流 Agent 与 CI](/zh-CN/guide/agents-md/agents)：输出文件、主流代理入口、monorepo 与校验。
+4. [已有项目接入](/zh-CN/guide/agents-md/existing-project)：选择公共主题、保留已有规则并迁移生成的入口文档。
 
 ### Uilo Press
 
@@ -22,6 +23,7 @@
 - [AGENTS.md Builder 快速开始](/zh-CN/guide/agents-md/)：安装、最小配置、构建与校验。
 - [读取层级与上下文](/zh-CN/guide/agents-md/context)：inline / always / 按需索引的差异与选择。
 - [接入主流 Agent 与 CI](/zh-CN/guide/agents-md/agents)：`AGENTS.md` / `CLAUDE.md`、代理兼容、monorepo、CI。
+- [已有项目接入](/zh-CN/guide/agents-md/existing-project)：选择公共主题、保留已有规则并迁移生成的入口文档。
 
 ### Uilo Press
 

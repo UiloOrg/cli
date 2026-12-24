@@ -24,6 +24,7 @@ export default defineDocsSiteConfig({
                 { text: 'AGENTS.md Builder quick start', link: '/guide/agents-md/' },
                 { text: 'Read levels & context', link: '/guide/agents-md/context' },
                 { text: 'Agents & CI', link: '/guide/agents-md/agents' },
+                { text: 'Existing project onboarding', link: '/guide/agents-md/existing-project' },
               ],
             },
             {
@@ -56,6 +57,7 @@ export default defineDocsSiteConfig({
                 { text: 'AGENTS.md Builder 快速开始', link: '/zh-CN/guide/agents-md/' },
                 { text: '读取层级与上下文', link: '/zh-CN/guide/agents-md/context' },
                 { text: '接入主流 Agent 与 CI', link: '/zh-CN/guide/agents-md/agents' },
+                { text: '已有项目接入', link: '/zh-CN/guide/agents-md/existing-project' },
               ],
             },
             {
