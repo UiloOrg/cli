@@ -30,7 +30,6 @@ export default defineUiloConfig({
       },
       sitePath: 'cli/cli',
       category: { 'zh-CN': '命令行', 'en-US': 'CLI' },
-      since: '0.1.2',
     },
     site: {
       siteId: 'cli',

@@ -7,7 +7,6 @@
 **何时使用**：日常开发、构建、校验与发布子应用时直接使用 uilo 命令。
 
 - 分类：命令行
-- 起始版本：0.1.2
 - 仓库：[UiloOrg/cli](https://github.com/UiloOrg/cli)
 - 文档：[uiloorg.github.io/cli/zh-CN/cli/cli](https://uiloorg.github.io/cli/zh-CN/cli/cli)
 

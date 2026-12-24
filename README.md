@@ -7,7 +7,6 @@ Aggregates child-app lifecycle commands: create, dev, build, validate and publis
 **When to use**：Use the uilo command for day-to-day child-app development, build, validation and release.
 
 - Category: CLI
-- Since: 0.1.2
 - Repository: [UiloOrg/cli](https://github.com/UiloOrg/cli)
 - Documentation: [uiloorg.github.io/cli/cli/cli](https://uiloorg.github.io/cli/cli/cli)
 
