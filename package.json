@@ -68,5 +68,6 @@
   "files": [
     "dist",
     "locales"
-  ]
+  ],
+  "license": "MIT"
 }
