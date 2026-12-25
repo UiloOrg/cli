@@ -4,7 +4,7 @@ English | [简体中文](https://github.com/UiloOrg/cli/blob/main/README.zh-CN.m
 
 Aggregates child-app lifecycle commands: create, dev, build, validate and publish.
 
-**When to use**：Use the uilo command for day-to-day child-app development, build, validation and release.
+**When to use**: Use the uilo command for day-to-day child-app development, build, validation and release.
 
 - Category: CLI
 - Repository: [UiloOrg/cli](https://github.com/UiloOrg/cli)
@@ -102,7 +102,7 @@ createUiloI18n(argv: string[]): CliI18n
 | --------- | ---------- | ------- | ----------- |
 | `argv`    | `string[]` | —       | —           |
 
-**Returns**：`CliI18n`
+**Returns**: `CliI18n`
 
 #### `pickUiText`
 
@@ -116,7 +116,7 @@ pickUiText(locale: string, zh: string, en: string)
 | `zh`      | `string` | —       | —           |
 | `en`      | `string` | —       | —           |
 
-**Returns**：`void`
+**Returns**: `void`
 
 #### `createUiloReporter`
 
@@ -129,4 +129,4 @@ createUiloReporter(i18n: CliI18n, json: boolean): CliReporter
 | `i18n`    | `CliI18n` | —       | —           |
 | `json`    | `boolean` | —       | —           |
 
-**Returns**：`CliReporter`
+**Returns**: `CliReporter`

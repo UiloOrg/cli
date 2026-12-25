@@ -1,89 +1,89 @@
 [submodule "docs/agents/core"]
 	path = docs/agents/core
-	url = git@github.com:UiloOrg/agent-rules-core-zh.git
+	url = https://github.com/UiloOrg/agent-rules-core-zh.git
+
 
 [submodule "packages/build"]
 	path = packages/build
-	url = git@github.com:UiloOrg/cli-build.git
+	url = https://github.com/UiloOrg/cli-build.git
 	branch = main
+
 
 [submodule "packages/config"]
 	path = packages/config
-	url = git@github.com:UiloOrg/config.git
+	url = https://github.com/UiloOrg/config.git
+
 
 [submodule "packages/create"]
 	path = packages/create
-	url = git@github.com:UiloOrg/cli-create.git
+	url = https://github.com/UiloOrg/cli-create.git
 	branch = main
+
 
 [submodule "packages/dev"]
 	path = packages/dev
-	url = git@github.com:UiloOrg/cli-dev.git
+	url = https://github.com/UiloOrg/cli-dev.git
 	branch = main
+
 
 [submodule "packages/press"]
 	path = packages/press
-	url = git@github.com:UiloOrg/cli-press.git
+	url = https://github.com/UiloOrg/cli-press.git
+
 
 [submodule "packages/publish"]
 	path = packages/publish
-	url = git@github.com:UiloOrg/cli-publish.git
+	url = https://github.com/UiloOrg/cli-publish.git
 	branch = main
+
 
 [submodule "packages/agents-md"]
 	path = packages/agents-md
-	url = git@github.com:UiloOrg/cli-agents-md.git
+	url = https://github.com/UiloOrg/cli-agents-md.git
+
 
 [submodule "packages/skeleton"]
 	path = packages/skeleton
-	url = git@github.com:UiloOrg/cli-skeleton.git
+	url = https://github.com/UiloOrg/cli-skeleton.git
+
 
 [submodule "packages/test-utils"]
 	path = packages/test-utils
-	url = git@github.com:UiloOrg/test-utils.git
+	url = https://github.com/UiloOrg/test-utils.git
+
 
 [submodule "packages/validate"]
 	path = packages/validate
-	url = git@github.com:UiloOrg/cli-validate.git
+	url = https://github.com/UiloOrg/cli-validate.git
 	branch = main
+
 
 [submodule "docs/agents/testing"]
 	path = docs/agents/testing
-	url = git@github.com:UiloOrg/agent-rules-testing-zh.git
+	url = https://github.com/UiloOrg/agent-rules-testing-zh.git
+
 
 [submodule "docs/agents/release"]
 	path = docs/agents/release
-	url = git@github.com:UiloOrg/agent-rules-release-zh.git
+	url = https://github.com/UiloOrg/agent-rules-release-zh.git
+
 
 [submodule "packages/cli-ci"]
 	path = packages/cli-ci
-	url = git@github.com:UiloOrg/cli-ci.git
+	url = https://github.com/UiloOrg/cli-ci.git
 	branch = main
+
 [submodule "packages/cli-i18n"]
 	path = packages/cli-i18n
-	url = git@github.com:UiloOrg/cli-i18n.git
+	url = https://github.com/UiloOrg/cli-i18n.git
 	branch = main
+
 [submodule "packages/docs-plugins"]
 	path = packages/docs-plugins
-	url = git@github.com:UiloOrg/cli-docs-plugins.git
+	url = https://github.com/UiloOrg/cli-docs-plugins.git
 	branch = main
+
 [submodule "packages/docs-theme"]
 	path = packages/docs-theme
-	url = git@github.com:UiloOrg/docs-theme.git
+	url = https://github.com/UiloOrg/docs-theme.git
 	branch = main
-
-[submodule "docs/agents.custom/core"]
-	path = docs/agents.custom/core
-	url = git@github.com:UiloOrg/agent-rules-core-custom.git
-
-[submodule "docs/agents.custom/testing"]
-	path = docs/agents.custom/testing
-	url = git@github.com:UiloOrg/agent-rules-testing-custom.git
-
-[submodule "docs/agents.custom/release"]
-	path = docs/agents.custom/release
-	url = git@github.com:UiloOrg/agent-rules-release-custom.git
-
-[submodule "docs/agents.custom/private"]
-	path = docs/agents.custom/private
-	url = git@github.com:UiloOrg/agent-rules-private.git

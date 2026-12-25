@@ -1,7 +1,7 @@
 {
   "name": "@uilo/cli",
   "version": "0.1.2",
-  "description": "Uilo 子应用工具链聚合入口",
+  "description": "Uilo child-app toolchain aggregate",
   "type": "module",
   "bin": {
     "uilo": "./dist/index.js"
