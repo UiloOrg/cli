@@ -275,7 +275,7 @@ Project customization `docs/agents.custom/core/security.md`:
 ```md
 ---
 name: core-security-custom
-description: "<customization marker>Use when changing security baselines, authentication or secret storage."
+description: '<customization marker>Use when changing security baselines, authentication or secret storage.'
 ---
 
 # Security Baseline (Project Customization)
@@ -356,16 +356,16 @@ export default defineUiloConfig({
 
 When `sources` is omitted, built-in default sources are used:
 
-| Order | Role                 | `glob`                               | Notes                                                                 |
-| ----- | -------------------- | ------------------------------------ | --------------------------------------------------------------------- |
-| 1     | Project notes        | `AGENTS.project.md`                  | `inline: true`, emitted verbatim                                      |
-| 2     | Public rules         | `docs/agents/**/*.md`                | excludes `README.md` / `AGENTS.md`                                    |
-| 3     | Project customization | `docs/agents.custom/**/*.md`        | `custom: true`; excludes `README.md`, `AGENTS.md`, `private/`         |
-| 4     | Private rules        | `docs/agents.custom/private/**/*.md` | excludes `README.md` / `AGENTS.md`; ordinary indexed source           |
-| 5     | Project rules        | `docs/agents.project/**/*.md`        | excludes `README.md` / `AGENTS.md`                                    |
+| Order | Role                   | `glob`                               | Notes                                                                 |
+| ----- | ---------------------- | ------------------------------------ | --------------------------------------------------------------------- |
+| 1     | Project notes          | `AGENTS.project.md`                  | `inline: true`, emitted verbatim                                      |
+| 2     | Public rules           | `docs/agents/**/*.md`                | excludes `README.md` / `AGENTS.md`                                    |
+| 3     | Project customization  | `docs/agents.custom/**/*.md`         | `custom: true`; excludes `README.md`, `AGENTS.md`, `private/`         |
+| 4     | Private rules          | `docs/agents.custom/private/**/*.md` | excludes `README.md` / `AGENTS.md`; ordinary indexed source           |
+| 5     | Project rules          | `docs/agents.project/**/*.md`        | excludes `README.md` / `AGENTS.md`                                    |
 | 6     | Project rule overrides | `docs/agents.project.custom/**/*.md` | `custom` targeting the project-rules source; excludes README / AGENTS |
-| 7     | Local notes          | `AGENTS.local.md`                    | `inline: true`, emitted verbatim                                      |
-| 8     | Local rules          | `docs/agents.local/**/*.md`          | excludes `README.md` / `AGENTS.md`                                    |
+| 7     | Local notes            | `AGENTS.local.md`                    | `inline: true`, emitted verbatim                                      |
+| 8     | Local rules            | `docs/agents.local/**/*.md`          | excludes `README.md` / `AGENTS.md`                                    |
 
 Built-in default source names are localized (Chinese in the default rule set); the labels in the table describe their roles. When authoring English rule documents, use explicit `sources` with your own English names and explicit `custom: { target: ... }` values. The rules source repository (`package.json` name `agent-rules`) defaults to `**/*.md` excluding `README.md` / `AGENTS.md`. Built-in sources are optional and absent files do not fail.
 
@@ -2159,6 +2159,26 @@ Build the root link for a docs site and locale.
 
 <FunctionTable :params="fn14Params" :returns="fn14Returns" :type-links="typeLinks" />
 
+#### `docsPagePath`
+
+```ts
+docsPagePath(relativePath?: string): string
+```
+
+Convert a repository-relative Markdown path to a site page path.
+
+<FunctionTable :params="fn15Params" :returns="fn15Returns" :type-links="typeLinks" />
+
+#### `docsPageUrl`
+
+```ts
+docsPageUrl(siteId: DocSiteId, relativePath?: string): string
+```
+
+Build the absolute URL for a docs page, including locale and cleanUrls path.
+
+<FunctionTable :params="fn16Params" :returns="fn16Returns" :type-links="typeLinks" />
+
 #### `mergeDocsNav`
 
 ```ts
@@ -2167,7 +2187,7 @@ mergeDocsNav(base?: Record<string, DocsNavItem[]>, generated?: Record<string, Do
 
 Merge base navigation with generated `docs.site.output.nav`, appending per locale.
 
-<FunctionTable :params="fn15Params" :returns="fn15Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn17Params" :returns="fn17Returns" :type-links="typeLinks" />
 
 #### `readDocsNav`
 
@@ -2177,7 +2197,7 @@ readDocsNav(file: string | URL): Record<string, DocsNavItem[]>
 
 Read generated `nav.json`; return an empty object when missing or invalid.
 
-<FunctionTable :params="fn16Params" :returns="fn16Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn18Params" :returns="fn18Returns" :type-links="typeLinks" />
 
 #### `docsMarkdownConfig`
 
@@ -2187,7 +2207,7 @@ docsMarkdownConfig(overrides?: Record<string, unknown>): Record<string, unknown>
 
 Build the docs Markdown config.
 
-<FunctionTable :params="fn17Params" :returns="fn17Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn19Params" :returns="fn19Returns" :type-links="typeLinks" />
 
 #### `docsLocaleThemeConfig`
 
@@ -2197,7 +2217,7 @@ docsLocaleThemeConfig(locale?: string, overrides?: Record<string, unknown>): Rec
 
 Build VitePress theme config for a locale.
 
-<FunctionTable :params="fn18Params" :returns="fn18Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn20Params" :returns="fn20Returns" :type-links="typeLinks" />
 
 #### `docsSiteSwitcher`
 
@@ -2207,7 +2227,7 @@ docsSiteSwitcher(siteId: DocSiteId, locale: string): DocsNavItem
 
 Build a docs site switcher nav item.
 
-<FunctionTable :params="fn19Params" :returns="fn19Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn21Params" :returns="fn21Returns" :type-links="typeLinks" />
 
 #### `defineDocsSiteConfig`
 
@@ -2217,7 +2237,7 @@ defineDocsSiteConfig(options: DocsSiteConfigOptions): DocsSiteConfigResult
 
 Define a VitePress docs site config.
 
-<FunctionTable :params="fn20Params" :returns="fn20Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn22Params" :returns="fn22Returns" :type-links="typeLinks" />
 
 #### `defineUiloConfig`
 
@@ -2227,7 +2247,7 @@ defineUiloConfig<T extends UiloConfig>(config: T): T
 
 Define a `uilo.config` object with type inference.
 
-<FunctionTable :params="fn21Params" :returns="fn21Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn23Params" :returns="fn23Returns" :type-links="typeLinks" />
 
 #### `findUiloConfig`
 
@@ -2237,7 +2257,7 @@ findUiloConfig(root: string): string | null
 
 Find `uilo.config.*` in the given directory without searching parents.
 
-<FunctionTable :params="fn22Params" :returns="fn22Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn24Params" :returns="fn24Returns" :type-links="typeLinks" />
 
 #### `loadUiloConfig`
 
@@ -2247,7 +2267,7 @@ loadUiloConfig(root: string, options?: { fresh?: boolean }): LoadedUiloConfig
 
 Load and validate `uilo.config.*` from the given directory with cache and warnings.
 
-<FunctionTable :params="fn23Params" :returns="fn23Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn25Params" :returns="fn25Returns" :type-links="typeLinks" />
 
 #### `clearUiloConfigCache`
 
@@ -2257,7 +2277,7 @@ clearUiloConfigCache(root?: string): void
 
 Clear config cache for one root or all roots.
 
-<FunctionTable :params="fn24Params" :returns="fn24Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn26Params" :returns="fn26Returns" :type-links="typeLinks" />
 
 #### `validateUiloConfig`
 
@@ -2267,7 +2287,7 @@ validateUiloConfig(config: UiloConfig): string[]
 
 Validate `uilo.config` and return error messages.
 
-<FunctionTable :params="fn25Params" :returns="fn25Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn27Params" :returns="fn27Returns" :type-links="typeLinks" />
 
 #### `getDocsSite`
 
@@ -2277,7 +2297,7 @@ getDocsSite(siteId: DocSiteId, overrides?: Partial<DocsSiteDefinition>): DocsSit
 
 Read a docs site definition with overrides.
 
-<FunctionTable :params="fn26Params" :returns="fn26Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn28Params" :returns="fn28Returns" :type-links="typeLinks" />
 
 #### `siteUrl`
 
@@ -2287,7 +2307,7 @@ siteUrl(siteId: DocSiteId, pathName?: string, locale?: string, overrides?: Parti
 
 Build a docs site URL.
 
-<FunctionTable :params="fn27Params" :returns="fn27Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn29Params" :returns="fn29Returns" :type-links="typeLinks" />
 
 #### `componentSelfAlias`
 
@@ -2295,7 +2315,7 @@ Build a docs site URL.
 componentSelfAlias(): Record<string, string>
 ```
 
-<FunctionTable :params="fn28Params" :returns="fn28Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn30Params" :returns="fn30Returns" :type-links="typeLinks" />
 
 #### `defineComponentConfig`
 
@@ -2305,7 +2325,7 @@ defineComponentConfig(options?: ComponentConfigOptions): UserConfig
 
 Shared Vite library build and Vitest config for components.
 
-<FunctionTable :params="fn29Params" :returns="fn29Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn31Params" :returns="fn31Returns" :type-links="typeLinks" />
 
 #### `defineLibraryConfig`
 
@@ -2315,7 +2335,7 @@ defineLibraryConfig(options?: LibraryConfigOptions): UserConfig
 
 Shared test config for libraries and hooks.
 
-<FunctionTable :params="fn30Params" :returns="fn30Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn32Params" :returns="fn32Returns" :type-links="typeLinks" />
 
 #### `defineTokensConfig`
 
@@ -2325,7 +2345,7 @@ defineTokensConfig(options?: TokensConfigOptions): UserConfig
 
 Shared Vite build and test config for tokens packages.
 
-<FunctionTable :params="fn31Params" :returns="fn31Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn33Params" :returns="fn33Returns" :type-links="typeLinks" />
 
 #### `defineVitestConfig`
 
@@ -2335,7 +2355,7 @@ defineVitestConfig(options?: VitestConfigOptions): UserConfig
 
 Standalone Vitest config for packages keeping vitest.config.ts.
 
-<FunctionTable :params="fn32Params" :returns="fn32Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn34Params" :returns="fn34Returns" :type-links="typeLinks" />
 
 #### `defineRulesConfig`
 
@@ -2345,7 +2365,7 @@ defineRulesConfig<T extends RulesConfig>(config: T): T
 
 Define a rules config with type inference.
 
-<FunctionTable :params="fn33Params" :returns="fn33Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn35Params" :returns="fn35Returns" :type-links="typeLinks" />
 
 #### `resolveDomain`
 
@@ -2355,7 +2375,7 @@ resolveDomain(rel: string): string | null
 
 Resolve the rule domain for a relative path.
 
-<FunctionTable :params="fn34Params" :returns="fn34Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn36Params" :returns="fn36Returns" :type-links="typeLinks" />
 
 #### `defineNodeTestConfig`
 
@@ -2365,7 +2385,7 @@ defineNodeTestConfig(options?: Record<string, unknown>): Record<string, unknown>
 
 Build Node test config.
 
-<FunctionTable :params="fn35Params" :returns="fn35Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn37Params" :returns="fn37Returns" :type-links="typeLinks" />
 
 #### `defineE2EConfig`
 
@@ -2375,7 +2395,7 @@ defineE2EConfig(options?: E2EConfigOptions): Record<string, unknown>
 
 Build Playwright E2E config.
 
-<FunctionTable :params="fn36Params" :returns="fn36Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn38Params" :returns="fn38Returns" :type-links="typeLinks" />
 
 ### Variables
 
@@ -4634,6 +4654,26 @@ docsSiteLink(siteId: DocSiteId, locale?: string): string
 
 <FunctionTable :params="fn14Params" :returns="fn14Returns" :type-links="typeLinks" />
 
+#### `docsPagePath`
+
+```ts
+docsPagePath(relativePath?: string): string
+```
+
+把仓库内 Markdown 相对路径转换为站点页面路径（目录索引保留尾部斜杠）。
+
+<FunctionTable :params="fn15Params" :returns="fn15Returns" :type-links="typeLinks" />
+
+#### `docsPageUrl`
+
+```ts
+docsPageUrl(siteId: DocSiteId, relativePath?: string): string
+```
+
+生成站点页面的绝对地址（含 locale 前缀与 cleanUrls 路径）。
+
+<FunctionTable :params="fn16Params" :returns="fn16Returns" :type-links="typeLinks" />
+
 #### `mergeDocsNav`
 
 ```ts
@@ -4642,7 +4682,7 @@ mergeDocsNav(base?: Record<string, DocsNavItem[]>, generated?: Record<string, Do
 
 合并基础导航与生成的 `docs.site.output.nav`，按语言追加。
 
-<FunctionTable :params="fn15Params" :returns="fn15Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn17Params" :returns="fn17Returns" :type-links="typeLinks" />
 
 #### `readDocsNav`
 
@@ -4652,7 +4692,7 @@ readDocsNav(file: string | URL): Record<string, DocsNavItem[]>
 
 读取生成的 `nav.json`；文件缺失或格式非法时返回空对象。
 
-<FunctionTable :params="fn16Params" :returns="fn16Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn18Params" :returns="fn18Returns" :type-links="typeLinks" />
 
 #### `docsMarkdownConfig`
 
@@ -4662,7 +4702,7 @@ docsMarkdownConfig(overrides?: Record<string, unknown>): Record<string, unknown>
 
 生成文档站 Markdown 配置。
 
-<FunctionTable :params="fn17Params" :returns="fn17Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn19Params" :returns="fn19Returns" :type-links="typeLinks" />
 
 #### `docsLocaleThemeConfig`
 
@@ -4672,7 +4712,7 @@ docsLocaleThemeConfig(locale?: string, overrides?: Record<string, unknown>): Rec
 
 生成指定语言的 VitePress 主题配置。
 
-<FunctionTable :params="fn18Params" :returns="fn18Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn20Params" :returns="fn20Returns" :type-links="typeLinks" />
 
 #### `docsSiteSwitcher`
 
@@ -4682,7 +4722,7 @@ docsSiteSwitcher(siteId: DocSiteId, locale: string): DocsNavItem
 
 生成站点切换导航项。
 
-<FunctionTable :params="fn19Params" :returns="fn19Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn21Params" :returns="fn21Returns" :type-links="typeLinks" />
 
 #### `defineDocsSiteConfig`
 
@@ -4692,7 +4732,7 @@ defineDocsSiteConfig(options: DocsSiteConfigOptions): DocsSiteConfigResult
 
 定义 VitePress 文档站配置。
 
-<FunctionTable :params="fn20Params" :returns="fn20Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn22Params" :returns="fn22Returns" :type-links="typeLinks" />
 
 #### `defineUiloConfig`
 
@@ -4702,7 +4742,7 @@ defineUiloConfig<T extends UiloConfig>(config: T): T
 
 定义 `uilo.config` 的类型辅助函数，原样返回配置。
 
-<FunctionTable :params="fn21Params" :returns="fn21Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn23Params" :returns="fn23Returns" :type-links="typeLinks" />
 
 #### `findUiloConfig`
 
@@ -4712,7 +4752,7 @@ findUiloConfig(root: string): string | null
 
 在指定目录查找 `uilo.config.*`，不向父目录搜索。
 
-<FunctionTable :params="fn22Params" :returns="fn22Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn24Params" :returns="fn24Returns" :type-links="typeLinks" />
 
 #### `loadUiloConfig`
 
@@ -4722,7 +4762,7 @@ loadUiloConfig(root: string, options?: { fresh?: boolean }): LoadedUiloConfig
 
 在指定目录查找、加载并校验 `uilo.config.*`，带缓存与兼容警告。
 
-<FunctionTable :params="fn23Params" :returns="fn23Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn25Params" :returns="fn25Returns" :type-links="typeLinks" />
 
 #### `clearUiloConfigCache`
 
@@ -4732,7 +4772,7 @@ clearUiloConfigCache(root?: string): void
 
 清除指定目录或全部配置加载缓存。
 
-<FunctionTable :params="fn24Params" :returns="fn24Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn26Params" :returns="fn26Returns" :type-links="typeLinks" />
 
 #### `validateUiloConfig`
 
@@ -4742,7 +4782,7 @@ validateUiloConfig(config: UiloConfig): string[]
 
 校验 `uilo.config` 结构，返回错误信息列表。
 
-<FunctionTable :params="fn25Params" :returns="fn25Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn27Params" :returns="fn27Returns" :type-links="typeLinks" />
 
 #### `getDocsSite`
 
@@ -4752,7 +4792,7 @@ getDocsSite(siteId: DocSiteId, overrides?: Partial<DocsSiteDefinition>): DocsSit
 
 读取站点定义并合并覆盖项。
 
-<FunctionTable :params="fn26Params" :returns="fn26Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn28Params" :returns="fn28Returns" :type-links="typeLinks" />
 
 #### `siteUrl`
 
@@ -4762,7 +4802,7 @@ siteUrl(siteId: DocSiteId, pathName?: string, locale?: string, overrides?: Parti
 
 生成文档站目标 URL。
 
-<FunctionTable :params="fn27Params" :returns="fn27Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn29Params" :returns="fn29Returns" :type-links="typeLinks" />
 
 #### `componentSelfAlias`
 
@@ -4772,7 +4812,7 @@ componentSelfAlias(): Record<string, string>
 
 把组件自身包名指向源码，示例可直接按包名导入而无需先构建。
 
-<FunctionTable :params="fn28Params" :returns="fn28Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn30Params" :returns="fn30Returns" :type-links="typeLinks" />
 
 #### `defineComponentConfig`
 
@@ -4782,7 +4822,7 @@ defineComponentConfig(options?: ComponentConfigOptions): UserConfig
 
 基础组件统一的 Vite 库构建与 Vitest 配置。
 
-<FunctionTable :params="fn29Params" :returns="fn29Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn31Params" :returns="fn31Returns" :type-links="typeLinks" />
 
 #### `defineLibraryConfig`
 
@@ -4792,7 +4832,7 @@ defineLibraryConfig(options?: LibraryConfigOptions): UserConfig
 
 函数与 hooks 的统一测试配置；构建由子仓 tsc 或 Vite 自行选择。
 
-<FunctionTable :params="fn30Params" :returns="fn30Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn32Params" :returns="fn32Returns" :type-links="typeLinks" />
 
 #### `defineTokensConfig`
 
@@ -4802,7 +4842,7 @@ defineTokensConfig(options?: TokensConfigOptions): UserConfig
 
 tokens 样式库的统一 Vite 构建与测试配置。
 
-<FunctionTable :params="fn31Params" :returns="fn31Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn33Params" :returns="fn33Returns" :type-links="typeLinks" />
 
 #### `defineVitestConfig`
 
@@ -4812,7 +4852,7 @@ defineVitestConfig(options?: VitestConfigOptions): UserConfig
 
 独立 Vitest 配置，供保留 vitest.config.ts 的子仓使用。
 
-<FunctionTable :params="fn32Params" :returns="fn32Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn34Params" :returns="fn34Returns" :type-links="typeLinks" />
 
 #### `defineRulesConfig`
 
@@ -4822,7 +4862,7 @@ defineRulesConfig<T extends RulesConfig>(config: T): T
 
 定义规则配置的类型辅助函数。
 
-<FunctionTable :params="fn33Params" :returns="fn33Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn35Params" :returns="fn35Returns" :type-links="typeLinks" />
 
 #### `resolveDomain`
 
@@ -4832,7 +4872,7 @@ resolveDomain(rel: string): string | null
 
 根据相对路径解析所属规则域。
 
-<FunctionTable :params="fn34Params" :returns="fn34Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn36Params" :returns="fn36Returns" :type-links="typeLinks" />
 
 #### `defineNodeTestConfig`
 
@@ -4842,7 +4882,7 @@ defineNodeTestConfig(options?: Record<string, unknown>): Record<string, unknown>
 
 生成 Node 测试配置。
 
-<FunctionTable :params="fn35Params" :returns="fn35Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn37Params" :returns="fn37Returns" :type-links="typeLinks" />
 
 #### `defineE2EConfig`
 
@@ -4852,7 +4892,7 @@ defineE2EConfig(options?: E2EConfigOptions): Record<string, unknown>
 
 生成 Playwright E2E 测试配置。
 
-<FunctionTable :params="fn36Params" :returns="fn36Returns" :type-links="typeLinks" />
+<FunctionTable :params="fn38Params" :returns="fn38Returns" :type-links="typeLinks" />
 
 ### 变量
 

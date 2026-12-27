@@ -9,7 +9,13 @@ const generatedNav = readDocsNav(new URL('./nav.json', import.meta.url));
 export default defineDocsSiteConfig({
   siteId: 'cli',
   title: 'Uilo CLI',
-  description: 'Uilo command line tools and engineering libraries.',
+  description: {
+    'en-US': 'Uilo command line tools and engineering libraries.',
+    'zh-CN': 'Uilo 命令行工具与工程库。',
+  },
+  share: {
+    image: { 'en-US': 'og-image.png', 'zh-CN': 'zh-CN/og-image.png' },
+  },
   editLink: false,
   nav: mergeDocsNav(
     {
