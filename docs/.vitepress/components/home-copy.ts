@@ -259,7 +259,7 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         demo: {
           eyebrow: 'AGENTS.md Builder 演示',
           title: '从 Markdown 文档源，到 Agent 真正遵循的规则。',
-          body: '先用说明动画看清规则膨胀、三层读取与 rules.limit 正文预算，再进入隔离的 VS Code / Kilo Code 真实会话，观察 Agent 按必读门禁与按需索引检查 0.3.0 发布条件。',
+          body: '先用说明动画看清规则膨胀、三层读取与 rules.limit 正文预算，再进入隔离的 VS Code / Kilo Code 真实会话，观察 Agent 按必读门禁与按需索引检查发布条件。',
           meta: '1 分 55 秒 · 说明动画 + 真实 Kilo Code 会话 · 中文解说',
           link: { label: '打开 AGENTS.md Builder 指南', link: rulesGuide },
         },
@@ -527,7 +527,7 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         demo: {
           eyebrow: 'AGENTS.md Builder demo',
           title: 'From Markdown sources to rules an agent actually follows.',
-          body: 'Start with an explainer on rule bloat, the three read levels, and the rules.limit body budget, then watch an isolated VS Code / Kilo Code session inspect a 0.3.0 release against the required gate and on-demand index.',
+          body: 'Start with an explainer on rule bloat, the three read levels, and the rules.limit body budget, then watch an isolated VS Code / Kilo Code session inspect a release against the required gate and on-demand index.',
           meta: '1m 35s · explainer animation + real Kilo Code session · narrated',
           link: { label: 'Open AGENTS.md Builder guide', link: rulesGuide },
         },

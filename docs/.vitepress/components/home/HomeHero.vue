@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { docsSiteBrand } from '@uilo/docs-theme/brand';
 
-import cliPackage from '../../../../package.json';
 import { useLocalePath } from '../use-locale-path';
 
 import type { HomeCopy } from '../home-copy';
@@ -14,7 +13,6 @@ const localePath = useLocalePath();
 const { logo } = docsSiteBrand('cli');
 const markLight = logo.light;
 const markDark = logo.dark;
-const version = cliPackage.version;
 </script>
 
 <template>
@@ -38,7 +36,6 @@ const version = cliPackage.version;
           height="24"
         />
         <p class="home-eyebrow">{{ copy.eyebrow }}</p>
-        <span class="home-hero__version">v{{ version }}</span>
       </div>
       <h1 class="home-hero__title">{{ copy.title }}</h1>
       <p class="home-hero__lead">{{ copy.body }}</p>
@@ -125,15 +122,6 @@ const version = cliPackage.version;
 
 :global(html.dark) .home-hero__mark--dark {
   display: inline-block;
-}
-
-.home-hero__version {
-  padding: var(--uilo-space-1) var(--uilo-space-2);
-  border: 1px solid var(--uilo-color-border-default);
-  border-radius: var(--uilo-radius-full);
-  color: var(--uilo-color-text-muted);
-  font-size: var(--uilo-font-size-12);
-  line-height: var(--uilo-line-height-normal);
 }
 
 .home-hero__title {
