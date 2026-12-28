@@ -139,7 +139,10 @@ const guideHome = '/guide/';
 const githubRepo = 'https://github.com/UiloOrg/cli';
 const rulesInstall = 'pnpm add -D @uilo/cli-agents-md @uilo/config';
 const docsInstall = 'pnpm add -D @uilo/cli-press';
-const introFacts = ['AGENTS.md / CLAUDE.md', 'README / API / VitePress', '中文 / English'];
+const introFacts = {
+  zh: ['AGENTS.md / CLAUDE.md', 'README / API / VitePress', '中文 / 英文'],
+  en: ['AGENTS.md / CLAUDE.md', 'README / API / VitePress', 'Chinese / English'],
+};
 const rulesAnchor = '#tool-rules';
 const docsAnchor = '#tool-docs';
 const rulesBuildCommand = 'uilo-agents-md build';
@@ -155,7 +158,7 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
       secondary: { label: '查看 Uilo Press', link: docsAnchor },
       guide: { label: '浏览全部指南', link: guideHome },
       github: { label: 'GitHub', link: githubRepo },
-      facts: [...introFacts],
+      facts: [...introFacts.zh],
       directoryLabel: '工具目录',
       directoryBody: '按顺序查看功能与常用命令。',
       links: [
@@ -181,12 +184,12 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         index: '01',
         name: rulesPackage,
         eyebrow: 'AGENTS.md Builder',
-        title: '把仓库 Markdown 变成 Agent 可遵循的规则。',
-        body: '规则越积越多时，全部塞进 AGENTS.md 会占用上下文、稀释重点；直接移到 docs/ 又会让 Agent 找不到。uilo-agents-md 把必须常驻的约束留在正文，操作前必读的规则放入门禁，其余长文保留为带说明的按需索引。',
+        title: '把仓库 Markdown 变成智能体可遵循的规则。',
+        body: '规则越积越多时，全部塞进 AGENTS.md 会占用上下文、稀释重点；直接移到 docs/ 又会让智能体找不到。uilo-agents-md 把必须常驻的约束留在正文，操作前必读的规则放入门禁，其余长文保留为带说明的按需索引。',
         features: [
           {
             title: '统一文档源',
-            body: '规则、项目说明与 Skill 共用一套配置模型。',
+            body: '规则、项目说明与技能包共用一套配置模型。',
           },
           {
             title: '入口保持精炼',
@@ -194,7 +197,7 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
           },
           {
             title: '下沉后仍可发现',
-            body: '按需索引保留分组、基准目录与 description，长文只在任务命中时读取。',
+            body: '按需索引保留分组、基准目录与描述，长文只在任务命中时读取。',
           },
           {
             title: '仓库与 CI',
@@ -227,12 +230,12 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         context: {
           eyebrow: '上下文层级',
           title: '不是所有规则都应该塞进系统提示。',
-          body: '把低频规则移到文档目录只能缩短入口；如果入口不再说明有哪些文档、何时该读，Agent 仍然不会主动去找。uilo-agents-md 在入口保留分组索引、基准目录与 description，让大块内容离开常驻上下文，但仍可被发现。',
+          body: '把低频规则移到文档目录只能缩短入口；如果入口不再说明有哪些文档、何时该读，智能体仍然不会主动去找。uilo-agents-md 在入口保留分组索引、基准目录与描述，让大块内容离开常驻上下文，但仍可被发现。',
           link: { label: '理解读取层级', link: '/guide/agents-md/context' },
           levels: [
             {
               index: 'L1',
-              label: 'INLINE',
+              label: '常驻',
               title: '直接进入入口文档',
               retention: '最高优先级 · 普通上下文压缩不会移除',
               body: '短规则、项目说明与关键红线直接写入 AGENTS.md / CLAUDE.md 正文。',
@@ -240,26 +243,26 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
             },
             {
               index: 'L2',
-              label: 'ALWAYS',
+              label: '必读',
               title: '行动前必须读取',
               retention: '由工具读取 · 可能被总结或裁剪',
-              body: '必读门禁列出绝对路径，要求 Agent 在行动前用文件工具完整读取。',
+              body: '必读门禁列出绝对路径，要求智能体在行动前用文件工具完整读取。',
               bestFor: '适合：较长的检查清单与必须先读的流程。',
             },
             {
               index: 'L3',
-              label: 'ON DEMAND',
+              label: '按需',
               title: '按需索引，命中才读',
-              retention: '未命中不加载 · 按 description 判断',
-              body: '每份文档以 id + description 出现在基准目录下，Agent 判断相关后才打开。',
-              bestFor: '适合：大型规则集、Skill 与领域参考资料。',
+              retention: '未命中不加载 · 按描述判断',
+              body: '每份文档以 id + 描述出现在基准目录下，智能体判断相关后才打开。',
+              bestFor: '适合：大型规则集、技能包与领域参考资料。',
             },
           ],
         },
         demo: {
           eyebrow: 'AGENTS.md Builder 演示',
-          title: '从 Markdown 文档源，到 Agent 真正遵循的规则。',
-          body: '先用说明动画看清规则膨胀、三层读取与 rules.limit 正文预算，再进入隔离的 VS Code / Kilo Code 真实会话，观察 Agent 按必读门禁与按需索引检查发布条件。',
+          title: '从 Markdown 文档源，到智能体真正遵循的规则。',
+          body: '先用说明动画看清规则膨胀、三层读取与 rules.limit 正文预算，再进入隔离的 VS Code / Kilo Code 真实会话，观察智能体按必读门禁与按需索引检查发布条件。',
           meta: '1 分 55 秒 · 说明动画 + 真实 Kilo Code 会话 · 中文解说',
           link: { label: '打开 AGENTS.md Builder 指南', link: rulesGuide },
         },
@@ -311,7 +314,7 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
             body: '暴露缺失翻译、模板错误与失效链接。',
           },
           {
-            title: 'Agent 索引',
+            title: '智能体索引',
             body: '站点构建自动产出 llms.txt 与 llms-full.txt。',
           },
         ],
@@ -336,7 +339,7 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
           outputs: [
             { name: 'README + API', note: '由类型与内容源生成' },
             { name: 'VitePress 页面', note: '导航与搜索就绪' },
-            { name: 'llms.txt', note: '面向 Agent 的文档索引' },
+            { name: 'llms.txt', note: '面向智能体的文档索引' },
           ],
         },
         demo: {
@@ -395,7 +398,7 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
         {
           tag: '文档站插件',
           name: '@uilo/cli-docs-plugins',
-          body: '官方 changelog、测试报告与演练场元数据插件。',
+          body: '官方更新日志、测试报告与演练场元数据插件。',
           link: { label: '文档站插件', link: '/packages/cli-docs-plugins' },
         },
         {
@@ -423,7 +426,7 @@ export const homeCopy: Record<'zh' | 'en', HomeCopy> = {
       secondary: { label: 'View Uilo Press', link: docsAnchor },
       guide: { label: 'Browse all guides', link: guideHome },
       github: { label: 'GitHub', link: githubRepo },
-      facts: [...introFacts],
+      facts: [...introFacts.en],
       directoryLabel: 'Tools',
       directoryBody: 'Read each tool and its common command in order.',
       links: [
