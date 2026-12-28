@@ -9,11 +9,11 @@ importers:
   .:
     dependencies:
       '@uilo/cli-agents-md':
-        specifier: 1.0.0
-        version: 1.0.0(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(typescript@6.0.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))
+        specifier: 1.0.1
+        version: 1.0.1(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(typescript@6.0.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))
       '@uilo/cli-press':
-        specifier: 1.0.0
-        version: 1.0.0(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))
+        specifier: 1.0.1
+        version: 1.0.1(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))
       '@uilo/config':
         specifier: 1.0.1
         version: 1.0.1(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(typescript@6.0.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))
@@ -948,14 +948,28 @@ packages:
     engines: {node: '>=24'}
     hasBin: true
 
+  '@uilo/cli-agents-md@1.0.1':
+    resolution: {integrity: sha512-fM+GEtt+MQJdA97o6G87dyNPIrPjE6v09ws0K/jqe1O9Dd1uZJRTdmMPOBfVJvvB0iDpWOJqp6hXF7XnYmHdqw==}
+    engines: {node: '>=24'}
+    hasBin: true
+
   '@uilo/cli-i18n@1.0.1':
     resolution: {integrity: sha512-nk5DDpBClpRmHDOufhD+j7UzYE+8NKRxySwbKWMhthSHZXHMNXGIxTd9uuItz5j3FYV5nTaWmeJEeYHJ3G1rXA==}
     engines: {node: '>=24'}
 
-  '@uilo/cli-press@1.0.0':
-    resolution: {integrity: sha512-kruBzOgrDyIb6ltRbIhIK66WsGym6CqHsqYa0a6GydnI+hkO4HNxzjTeXcMLdqcXEYazRdVMdEtdoycAdqybyQ==}
+  '@uilo/cli-press@1.0.1':
+    resolution: {integrity: sha512-tDf1rrGE0nglMOgoQ4/louqg1+b+V3NGdKKlHoiBRScmN6knR6tKAmZ9pscvA204n360wlcH6vSFfTfJUIyCIA==}
     engines: {node: '>=24'}
     hasBin: true
+
+  '@uilo/config@1.0.0':
+    resolution: {integrity: sha512-ZDMAbJeRzMdcfu2oaoukNET3H3oNJnHkp108IBkdWhsZtkEAeVIIWBCs1I0DmlL09KXtyq1y5twA4ZadrVEpeg==}
+    engines: {node: '>=24'}
+    peerDependencies:
+      '@playwright/test': ^1.49.1
+      '@vitejs/plugin-vue': ^5.2.1
+      vite: ^6.0.5
+      vitest: ^2.1.8
 
   '@uilo/config@1.0.1':
     resolution: {integrity: sha512-hTepHVuyrl5hJyzS4/rZEOimMy9qaLdf5BHdQgl7d4Cye+bUtz7r/Mn8EnNhUmOcwXpNunGPX7QPbcVbL7Xh9Q==}
@@ -3951,7 +3965,7 @@ snapshots:
   '@uilo/cli-agents-md@1.0.0(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(typescript@5.9.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))':
     dependencies:
       '@uilo/cli-i18n': 1.0.1
-      '@uilo/config': 1.0.1(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(typescript@5.9.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))
+      '@uilo/config': 1.0.0(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(typescript@5.9.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))
       commander: 12.1.0
     transitivePeerDependencies:
       - '@playwright/test'
@@ -3967,10 +3981,10 @@ snapshots:
       - vite
       - vitest
 
-  '@uilo/cli-agents-md@1.0.0(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(typescript@6.0.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))':
+  '@uilo/cli-agents-md@1.0.1(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(typescript@6.0.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))':
     dependencies:
       '@uilo/cli-i18n': 1.0.1
-      '@uilo/config': 1.0.1(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(typescript@6.0.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))
+      '@uilo/config': 1.0.0(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(typescript@6.0.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))
       commander: 12.1.0
     transitivePeerDependencies:
       - '@playwright/test'
@@ -3990,11 +4004,11 @@ snapshots:
     dependencies:
       '@uilo/i18n': 1.0.0
 
-  '@uilo/cli-press@1.0.0(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))':
+  '@uilo/cli-press@1.0.1(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))':
     dependencies:
       '@uilo/cli-agents-md': 1.0.0(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(typescript@5.9.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))
       '@uilo/cli-i18n': 1.0.1
-      '@uilo/config': 1.0.1(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(typescript@5.9.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))
+      '@uilo/config': 1.0.0(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(typescript@5.9.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))
       ejs: 3.1.10
       typescript: 5.9.3
     transitivePeerDependencies:
@@ -4010,7 +4024,7 @@ snapshots:
       - vite
       - vitest
 
-  '@uilo/config@1.0.1(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(typescript@5.9.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))':
+  '@uilo/config@1.0.0(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(typescript@5.9.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))':
     dependencies:
       '@eslint/js': 9.39.5
       '@playwright/test': 1.66.1
@@ -4031,6 +4045,41 @@ snapshots:
       stylelint-declaration-strict-value: 1.13.0(stylelint@16.26.1(supports-color@7.2.0)(typescript@6.0.3))
       stylelint-order: 6.0.4(stylelint@16.26.1(supports-color@7.2.0)(typescript@6.0.3))
       typescript-eslint: 8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@5.9.3)
+      v8-to-istanbul: 9.3.0
+      vite: 6.4.6(yaml@2.9.1)
+      vite-plugin-lib-inject-css: 2.2.2(vite@6.4.6(yaml@2.9.1))
+      vitest: 2.1.9(supports-color@7.2.0)
+    transitivePeerDependencies:
+      - '@typescript-eslint/parser'
+      - '@typescript-eslint/utils'
+      - '@typescript/native'
+      - eslint-import-resolver-node
+      - jiti
+      - supports-color
+      - tsrs
+      - typescript
+
+  '@uilo/config@1.0.0(@playwright/test@1.66.1)(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@vitejs/plugin-vue@5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3)))(supports-color@7.2.0)(typescript@6.0.3)(vite@6.4.6(yaml@2.9.1))(vitest@2.1.9(supports-color@7.2.0))':
+    dependencies:
+      '@eslint/js': 9.39.5
+      '@playwright/test': 1.66.1
+      '@vitejs/plugin-vue': 5.2.4(vite@6.4.6(yaml@2.9.1))(vue@3.5.13(typescript@6.0.3))
+      conventional-changelog-conventionalcommits: 10.4.3
+      eslint: 9.39.4(supports-color@7.2.0)
+      eslint-config-prettier: 9.1.2(eslint@9.39.4(supports-color@7.2.0))
+      eslint-plugin-import-x: 4.20.4(@typescript-eslint/parser@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(@typescript-eslint/utils@8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3))(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)
+      eslint-plugin-promise: 7.3.0(eslint@9.39.4(supports-color@7.2.0))
+      eslint-plugin-sonarjs: 4.2.3(eslint@9.39.4(supports-color@7.2.0))
+      eslint-plugin-unicorn: 56.0.1(eslint@9.39.4(supports-color@7.2.0))
+      eslint-plugin-vue: 9.33.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)
+      globals: 15.15.0
+      postcss-html: 1.8.1
+      prettier: 3.10.3
+      stylelint: 16.26.1(supports-color@7.2.0)(typescript@6.0.3)
+      stylelint-config-standard: 36.0.1(stylelint@16.26.1(supports-color@7.2.0)(typescript@6.0.3))
+      stylelint-declaration-strict-value: 1.13.0(stylelint@16.26.1(supports-color@7.2.0)(typescript@6.0.3))
+      stylelint-order: 6.0.4(stylelint@16.26.1(supports-color@7.2.0)(typescript@6.0.3))
+      typescript-eslint: 8.77.0(eslint@9.39.4(supports-color@7.2.0))(supports-color@7.2.0)(typescript@6.0.3)
       v8-to-istanbul: 9.3.0
       vite: 6.4.6(yaml@2.9.1)
       vite-plugin-lib-inject-css: 2.2.2(vite@6.4.6(yaml@2.9.1))
