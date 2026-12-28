@@ -24,22 +24,22 @@
     "release": "uilo-release"
   },
   "dependencies": {
-    "@uilo/cli-build": "^0.1.2",
-    "@uilo/cli-create": "^0.1.2",
-    "@uilo/cli-dev": "^0.1.2",
-    "@uilo/cli-press": "^0.5.1",
-    "@uilo/cli-i18n": "^0.1.0",
-    "@uilo/cli-publish": "^0.1.2",
-    "@uilo/cli-agents-md": "^0.4.3",
-    "@uilo/cli-validate": "^0.1.2",
-    "@uilo/config": "^0.2.20",
+    "@uilo/cli-build": "^1.0.0",
+    "@uilo/cli-create": "^1.0.0",
+    "@uilo/cli-dev": "^1.0.0",
+    "@uilo/cli-press": "^1.0.0",
+    "@uilo/cli-i18n": "^1.0.0",
+    "@uilo/cli-publish": "^1.0.0",
+    "@uilo/cli-agents-md": "^1.0.0",
+    "@uilo/cli-validate": "^1.0.0",
+    "@uilo/config": "^1.0.0",
     "commander": "^12.1.0"
   },
   "devDependencies": {
-    "@uilo/cli-publish": "^0.1.2",
-    "@uilo/cli-agents-md": "^0.4.3",
-    "@uilo/config": "^0.2.20",
-    "@uilo/docs-theme": "^0.1.13",
+    "@uilo/cli-publish": "^1.0.0",
+    "@uilo/cli-agents-md": "^1.0.0",
+    "@uilo/config": "^1.0.0",
+    "@uilo/docs-theme": "^1.0.0",
     "eslint": "^9.17.0",
     "lint-staged": "^15.2.11",
     "prettier": "^3.4.2",
@@ -48,7 +48,7 @@
     "typescript": "^5.7.2",
     "vitepress": "^1.6.4",
     "vitest": "^2.1.8",
-    "@uilo/cli-ci": "^0.1.0"
+    "@uilo/cli-ci": "^1.0.0"
   },
   "simple-git-hooks": {
     "pre-commit": "pnpm exec lint-staged"
