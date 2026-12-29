@@ -24,7 +24,7 @@
 
 ## 正文预算：`rules.limit`
 
-入口正文预算包括生成说明、必读门禁与所有 inline 正文，默认 **16384 字节**；按需索引不计入。预算用于防止正文型膨胀，可在 `rules` 配置中按项目规模调整：
+入口正文预算包括生成说明、必读门禁与所有 inline 正文，默认 **16384 字节**；按需索引不计入。预算用于防止正文型膨胀，可在 `rules` 配置中按项目规模调整；`rules.totalLimit`（默认 32KB）限制生成总大小，`rules.indexLimit`（默认 120）限制规则索引条目，`rules.purity` 可选拒绝规则文档中的状态/记录标记：
 
 按需索引虽然不计入预算，但仍会随 `AGENTS.md` / `CLAUDE.md` 进入上下文并占用上下文，因此索引条目数量与 `description` 长度仍需控制；不要把 `rules.limit` 当作整个入口文档的总上下文上限。
 
@@ -59,7 +59,9 @@ rules: defineRulesConfig({
 
 ## 文档源与冲突规则
 
-- `sources` 支持 `{ name, desc?, glob, exclude?, inline?, optional? }`，不区分规则、Skill 或其他 Markdown。
+- `sources` 支持 `{ name, desc?, glob, exclude?, inline?, custom?, optional?, kind?, index? }`；`kind` 默认 `rule`，区分规则与 `reference` / `runbook` / `record`，不按 Skill 类型特判。
+- 非规则源必须有 `desc` 与独立 `.md` `index`，不支持 `inline` / `custom`；其文档必须用 `relatedRules` 指向已存在规则 ID，关联指针挂在规则索引条目下，独立索引按需读取（`record` 还需 `updated` / `verify`）。
+- 非规则文档区分共享与本机：`docs/reference|runbooks|records` 提交入库，生成对应 `docs/<kind>/index.md`；设备/环境专属内容放 `docs/reference.local|runbooks.local|records.local`，不提交；生成索引路径自动排除出扫描，不得手写，共享索引应加入忽略列表。
 - 文档 ID = `glob` 通配符匹配到的路径段（去 `.md`）；每组只声明一次绝对基准目录。
 - 同一 source 内 inline 命中后自动退出索引；跨 source 重复命中或与 `always` 冲突会报错。
 - 显式 `sources` 完整替换默认源；缺省时使用内置默认源。

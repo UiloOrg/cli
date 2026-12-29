@@ -6,9 +6,9 @@ Browse Uilo CLIs and engineering libraries by category to find the right tool fo
 
 ### [AGENTS.md Builder](/cli/cli-agents-md) `CLI`
 
-Builds AGENTS.md / CLAUDE.md rule documents from configured generic document sources (inline bodies, required-reading gate, grouped on-demand index and absolute base directories) and provides rule and component structure checks.
+Builds AGENTS.md / CLAUDE.md rule documents from configured document sources (inline bodies, required-reading gate, rule on-demand index, subordinate pointers for non-rule documents and separate generated indexes) and provides rule and component structure checks.
 
-**When to use**: Use to build rule documents, adopt public rule themes or onboard an existing project, index existing Skill or document directories, sync sub-repository indexes, or check conventions before commits or in CI.
+**When to use**: Use to build rule documents, adopt public rule themes or onboard an existing project, manage reference/runbook/record documents by layer, index existing Skill or document directories, sync sub-repository indexes, or check conventions before commits or in CI.
 
 ### [Skeleton Generator](/cli/cli-skeleton) `CLI`
 

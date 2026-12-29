@@ -37,7 +37,8 @@ export default defineUiloConfig({
 });
 ```
 
-- 省略 `sources` 时使用内置默认源（项目说明、公共规则、项目规则、本地说明、本地规则）。
+- 省略 `sources` 时使用内置默认源（规则源 + 共享/本机非规则源：`docs/reference|runbooks|records` 与 `docs/reference.local|runbooks.local|records.local`）。
+- 非规则文档（`reference` / `runbook` / `record`）用 `kind` + 独立 `index` + 必填 `relatedRules`，挂在对应规则条目下，独立索引（`docs/<kind>/index.md`，本机为 `docs/<kind>.local/index.md`）按需读取；生成索引路径自动排除出扫描，共享索引应加入忽略列表，`*.local` 内容不提交。
 - 需要修改默认源时使用 `composeConfig(defaultRules, ...)` 与 `ops(append(...))`（见参考文档）。
 
 ## 构建与校验
@@ -59,6 +60,10 @@ pnpm exec uilo-agents-md check --workspace
 ```gitignore
 /AGENTS.md
 /CLAUDE.md
+/docs/reference/index.md
+/docs/runbooks/index.md
+/docs/records/index.md
+/docs/*.local/
 ```
 
 ## 下一步

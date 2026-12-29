@@ -4,7 +4,7 @@
 
 ## en-US
 
-- [AGENTS.md Builder · CLI](https://uiloorg.github.io/cli/cli/cli-agents-md): Builds AGENTS.md / CLAUDE.md rule documents from configured generic document sources (inline bodies, required-reading gate, grouped on-demand index and absolute base directories) and provides rule and component structure checks.
+- [AGENTS.md Builder · CLI](https://uiloorg.github.io/cli/cli/cli-agents-md): Builds AGENTS.md / CLAUDE.md rule documents from configured document sources (inline bodies, required-reading gate, rule on-demand index, subordinate pointers for non-rule documents and separate generated indexes) and provides rule and component structure checks.
 - [Uilo Press · CLI](https://uiloorg.github.io/cli/cli/cli-press): Generates component, library, CLI and guide docs from config, TSDoc and content sources, validating READMEs, templates and missing i18n.
 - [Skeleton Generator · CLI](https://uiloorg.github.io/cli/cli/cli-skeleton): Extracts visible layout shapes from a real page DOM and emits JSON or a ready-to-mount USkeleton Vue skeleton component.
 - [Docs Plugins](https://uiloorg.github.io/cli/packages/cli-docs-plugins): Official docs-site plugins for changelogs, test reports and playground metadata.
@@ -14,7 +14,7 @@
 
 ## zh-CN
 
-- [AGENTS.md Builder · CLI](https://uiloorg.github.io/cli/zh-CN/cli/cli-agents-md): 按配置的通用文档源构建 AGENTS.md / CLAUDE.md 规则文档（inline 正文、必读门禁、按组按需索引与绝对基准目录），并提供规则与组件结构校验。
+- [AGENTS.md Builder · CLI](https://uiloorg.github.io/cli/zh-CN/cli/cli-agents-md): 按配置的文档源构建 AGENTS.md / CLAUDE.md 规则文档（inline 正文、必读门禁、规则按需索引、非规则文档从属指针与独立生成索引），并提供规则与组件结构校验。
 - [Uilo Press · CLI](https://uiloorg.github.io/cli/zh-CN/cli/cli-press): 从配置、TSDoc 与内容源生成组件、函数库、CLI 和指南文档，校验 README、模板与 i18n 缺失。
 - [骨架屏生成器 · CLI](https://uiloorg.github.io/cli/zh-CN/cli/cli-skeleton): 从真实页面 DOM 提取可见布局形状，生成 JSON 或可直接挂载的 USkeleton Vue 骨架屏组件。
 - [文档站插件集](https://uiloorg.github.io/cli/zh-CN/packages/cli-docs-plugins): 为文档站提供 changelog、测试报告与演练场元数据等官方插件。

@@ -37,7 +37,7 @@ export default defineUiloConfig({
 });
 ```
 
-- Omitting `sources` uses the built-in defaults, which already cover `docs/agents`, `docs/agents.custom`, `docs/agents.custom/private`, `docs/agents.project`, `docs/agents.project.custom` and local rule directories.
+- Omitting `sources` uses the built-in defaults, which already cover `docs/agents`, `docs/agents.custom`, `docs/agents.custom/private`, `docs/agents.project`, `docs/agents.project.custom`, local rule directories, and shared/local non-rule directories (`docs/reference|runbooks|records` and `docs/*.local`). Generated non-rule indexes are excluded from scanning automatically and should be gitignored; local directories are not committed.
 - If `core` is not mounted or no startup gate is needed, set `always` to existing document IDs or `[]`; unmatched `always` selectors are skipped, but keeping the list accurate is still recommended.
 - Keep using the `rules` section of `uilo.config.*`; legacy `rules.config.*` / `resident` / `skills` configurations are no longer supported.
 

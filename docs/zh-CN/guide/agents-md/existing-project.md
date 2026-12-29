@@ -37,7 +37,7 @@ export default defineUiloConfig({
 });
 ```
 
-- 省略 `sources` 即使用默认源，已覆盖 `docs/agents`、`docs/agents.custom`、`docs/agents.custom/private`、`docs/agents.project`、`docs/agents.project.custom` 与本地规则目录。
+- 省略 `sources` 即使用默认源，已覆盖 `docs/agents`、`docs/agents.custom`、`docs/agents.custom/private`、`docs/agents.project`、`docs/agents.project.custom`、本地规则目录，以及共享/本机非规则目录（`docs/reference|runbooks|records` 与 `docs/*.local`）；非规则生成索引自动排除出扫描，共享索引应加入忽略列表，本机目录不提交。
 - 未挂载 `core` 或不需要启动必读时，将 `always` 改为实际存在的文档 ID 或 `[]`；未命中的 `always` 选择器会跳过，但仍建议保持清单准确。
 - 继续使用 `uilo.config.*` 的 `rules` 段；旧 `rules.config.*` / `resident` / `skills` 配置不再支持。
 

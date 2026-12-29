@@ -24,7 +24,7 @@ The three levels of `uilo-agents-md` differ not only in generation but also in w
 
 ## Body budget: `rules.limit`
 
-The entry body budget covers the build note, required-reading gate, and all inline bodies. It defaults to **16384 bytes**; the on-demand index is excluded. The budget guards against body growth and can be adjusted per project:
+The entry body budget covers the build note, required-reading gate, and all inline bodies. It defaults to **16384 bytes**; the on-demand index is excluded. The budget guards against body growth and can be adjusted per project; `rules.totalLimit` (default 32KB) bounds total generated size, `rules.indexLimit` (default 120) bounds rule index entries, and `rules.purity` optionally rejects status/record markers in rules:
 
 The on-demand index does not count toward the budget, but it still enters context with `AGENTS.md` / `CLAUDE.md`. Control the number of index entries and `description` length separately; do not treat `rules.limit` as a total context cap for the entry document.
 
@@ -59,7 +59,9 @@ For repository rules and workflows with a manageable size and exact requirements
 
 ## Sources and conflicts
 
-- `sources` accepts `{ name, desc?, glob, exclude?, inline?, optional? }` and does not distinguish rules, Skills or other Markdown.
+- `sources` accepts `{ name, desc?, glob, exclude?, inline?, custom?, optional?, kind?, index? }`; `kind` defaults to `rule` and separates rules from `reference` / `runbook` / `record` (Skills are not special-cased).
+- Non-rule sources require `desc` and a separate `.md` `index`, reject `inline` / `custom`, and their documents require `relatedRules` pointing to existing rule IDs; related pointers appear under matching rule index entries and generated indexes are read on demand (records also require `updated` / `verify`).
+- Non-rule documents distinguish shared and machine-local scope: `docs/reference|runbooks|records` are committed with generated `docs/<kind>/index.md`; machine-specific content goes under `docs/reference.local|runbooks.local|records.local` and is not committed. Generated index paths are automatically excluded from scanning and should not be hand-written; shared indexes should be gitignored.
 - Document IDs are the wildcard-matched path segments of `glob` (without `.md`); each group declares its absolute base directory once.
 - Inline matches within one source exit the index automatically; cross-source duplicates or conflicts with `always` fail.
 - Explicit `sources` fully replaces defaults; omitting it uses built-in defaults.

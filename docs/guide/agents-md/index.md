@@ -37,7 +37,8 @@ export default defineUiloConfig({
 });
 ```
 
-- Omitting `sources` uses built-in defaults (project note, public rules, project rules, local note, local rules).
+- Omitting `sources` uses built-in defaults (rule sources plus shared/local non-rule sources: `docs/reference|runbooks|records` and `docs/reference.local|runbooks.local|records.local`).
+- Non-rule documents (`reference` / `runbook` / `record`) use `kind` + a separate `index` + required `relatedRules`; they attach below matching rule entries and their generated indexes (`docs/<kind>/index.md`, or `docs/<kind>.local/index.md` for machine-local docs) are read on demand. Generated index paths are automatically excluded from scanning; shared indexes should be gitignored, and `*.local` content is not committed.
 - To modify defaults, use `composeConfig(defaultRules, ...)` with `ops(append(...))` (see Reference).
 
 ## Build and check
@@ -59,6 +60,10 @@ Add generated files to `.gitignore` (commit config and sources, regenerate on th
 ```gitignore
 /AGENTS.md
 /CLAUDE.md
+/docs/reference/index.md
+/docs/runbooks/index.md
+/docs/records/index.md
+/docs/*.local/
 ```
 
 ## Next
