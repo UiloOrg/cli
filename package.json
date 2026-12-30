@@ -21,7 +21,10 @@
     "docs:build": "pnpm docs:gen && vitepress build docs",
     "ci": "uilo-ci",
     "test:rules": "uilo-agents-md check",
-    "release": "uilo-release"
+    "release": "uilo-release",
+    "subrepo:sync": "uilo-subrepo sync --recursive",
+    "prepack": "pnpm run build",
+    "prepublishOnly": "pnpm test"
   },
   "dependencies": {
     "@uilo/cli-build": "^1.0.0",
@@ -31,6 +34,7 @@
     "@uilo/cli-i18n": "^1.0.0",
     "@uilo/cli-publish": "^1.0.0",
     "@uilo/cli-agents-md": "^1.0.0",
+    "@uilo/cli-subrepo-manager": "^0.1.0",
     "@uilo/cli-validate": "^1.0.0",
     "@uilo/config": "^1.0.0",
     "commander": "^12.1.0"
@@ -51,7 +55,8 @@
     "@uilo/cli-ci": "^1.0.0"
   },
   "simple-git-hooks": {
-    "pre-commit": "pnpm exec lint-staged"
+    "pre-commit": "pnpm exec lint-staged && node -e \"const {execFileSync}=require('node:child_process');const s=execFileSync('git',['show',':AGENTS.md'],{encoding:'utf8'});if(!s.includes('[BOOTSTRAP.md]'))process.exit(1)\"",
+    "pre-push": "pnpm run ci"
   },
   "engines": {
     "node": ">=24"
