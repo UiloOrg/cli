@@ -17,7 +17,7 @@ import { defineUiloConfig } from '@uilo/config/docs';
 
 export default defineUiloConfig({
   rules: {
-    always: ['core/规则体系'],
+    always: ['core/document-system'],
     outputs: ['AGENTS.md', 'CLAUDE.md'],
     sources: [
       { name: '项目说明', glob: 'AGENTS.project.md', inline: true },
@@ -38,7 +38,7 @@ export default defineUiloConfig({
 ```
 
 - 省略 `sources` 时使用内置默认源（规则源 + 共享/本机非规则源：`docs/reference|runbooks|records` 与 `docs/reference.local|runbooks.local|records.local`）。
-- 非规则文档（`reference` / `runbook` / `record`）用 `kind` + 独立 `index` + 必填 `relatedRules`，挂在对应规则条目下，独立索引（`docs/<kind>/index.md`，本机为 `docs/<kind>.local/index.md`）按需读取；生成索引路径自动排除出扫描，共享索引应加入忽略列表，`*.local` 内容不提交。
+- 非规则文档通过声明独立 `index` 与必填 `relatedRules` 接入（`kind` 字段已移除），挂在对应规则条目下，独立索引（`docs/reference|runbooks|records|archive/index.md`，本机为 `docs/reference.local|runbooks.local|records.local/index.md`）按需读取；生成索引路径自动排除出扫描，共享索引应加入忽略列表，`*.local` 内容不提交。
 - 需要修改默认源时使用 `composeConfig(defaultRules, ...)` 与 `ops(append(...))`（见参考文档）。
 
 ## 构建与校验

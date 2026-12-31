@@ -8,7 +8,7 @@
 
 | 项目情况                             | 建议主题                                                                     |
 | ------------------------------------ | ---------------------------------------------------------------------------- |
-| 任意仓库                             | `core`：架构与仓库边界、代码与函数规范、版本与兼容、配置与规则体系           |
+| 任意仓库                             | `core`：架构与仓库边界、代码与函数规范、版本与兼容、配置与文档体系           |
 | 有单元测试、集成测试、E2E 或 CI 门禁 | `testing`：测试框架、测试环境与纪律、覆盖率、发布前必测                      |
 | 浏览器前端、页面或组件库             | `frontend`：样式、组件、文档与示例、国际化、页面、浮层、移动端、状态与骨架屏 |
 | 发布 npm 包、应用版本或部署流程      | `release`：发布与更新、运维与发布                                            |
@@ -31,7 +31,7 @@ import { defineRulesConfig } from '@uilo/config/rules';
 
 export default defineUiloConfig({
   rules: defineRulesConfig({
-    always: ['core/规则体系'],
+    always: ['core/document-system'],
     outputs: ['AGENTS.md', 'CLAUDE.md'],
   }),
 });
@@ -107,7 +107,7 @@ docs/agents.project/<topic>.md                  # 本仓独立规则
 docs/agents.project.custom/<topic>.md           # 项目规则定制（target = 项目规则）
 ```
 
-项目差异示例 `docs/agents.custom/core/规则体系.md`：
+项目差异示例 `docs/agents.custom/core/document-system.md`：
 
 ```md
 ---
@@ -115,13 +115,13 @@ name: core-rules-custom
 description: 项目差异：在新会话开始、规则冲突或修改规则时使用。
 ---
 
-# 规则体系（项目差异）
+# 文档体系（项目差异）
 
 只写本项目相对公共规则的差异。
 ```
 
 - 差异文件必须与公共规则同相对路径、同文档 ID，`description` 严格为 `项目差异：` + 公共规则原始 `description`。
-- `always` 按文档 ID 命中所有分组；`always: ['core/规则体系']` 会把公共规则与项目差异同时放入必读门禁。
+- `always` 按文档 ID 命中所有分组；`always: ['core/document-system']` 会把公共规则与项目差异同时放入必读门禁。
 - 构建器会在按需索引下自动生成强制绑定文本，不需要手工维护。
 
 ## 5. 脚本、忽略与 CI

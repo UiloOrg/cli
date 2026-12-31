@@ -31,7 +31,7 @@ import { defineRulesConfig } from '@uilo/config/rules';
 
 export default defineUiloConfig({
   rules: defineRulesConfig({
-    always: ['core/规则体系'],
+    always: ['core/document-system'],
     outputs: ['AGENTS.md', 'CLAUDE.md'],
   }),
 });
@@ -107,7 +107,7 @@ docs/agents.project/<topic>.md                  # repository-specific rules
 docs/agents.project.custom/<topic>.md           # project-rule overrides (target = 项目规则)
 ```
 
-Example override `docs/agents.custom/core/规则体系.md`:
+Example override `docs/agents.custom/core/document-system.md`:
 
 ```md
 ---
@@ -115,13 +115,13 @@ name: core-rules-custom
 description: 项目差异：在新会话开始、规则冲突或修改规则时使用。
 ---
 
-# 规则体系（项目差异）
+# 文档体系（项目差异）
 
 Only describe this project's differences from the public rule.
 ```
 
 - An override must share the public rule's relative path and document ID, and its `description` must be exactly `项目差异：` plus the original public `description`.
-- `always` matches by document ID across groups; `always: ['core/规则体系']` puts both the public rule and the project override into the required-reading gate.
+- `always` matches by document ID across groups; `always: ['core/document-system']` puts both the public rule and the project override into the required-reading gate.
 - The builder emits the mandatory pairing text automatically under the on-demand index; do not maintain it by hand.
 
 ## 5. Scripts, ignore rules and CI

@@ -17,7 +17,7 @@ import { defineUiloConfig } from '@uilo/config/docs';
 
 export default defineUiloConfig({
   rules: {
-    always: ['core/规则体系'],
+    always: ['core/document-system'],
     outputs: ['AGENTS.md', 'CLAUDE.md'],
     sources: [
       { name: '项目说明', glob: 'AGENTS.project.md', inline: true },
@@ -38,7 +38,7 @@ export default defineUiloConfig({
 ```
 
 - Omitting `sources` uses built-in defaults (rule sources plus shared/local non-rule sources: `docs/reference|runbooks|records` and `docs/reference.local|runbooks.local|records.local`).
-- Non-rule documents (`reference` / `runbook` / `record`) use `kind` + a separate `index` + required `relatedRules`; they attach below matching rule entries and their generated indexes (`docs/<kind>/index.md`, or `docs/<kind>.local/index.md` for machine-local docs) are read on demand. Generated index paths are automatically excluded from scanning; shared indexes should be gitignored, and `*.local` content is not committed.
+- Non-rule documents declare a separate `index` and required `relatedRules` (the `kind` field has been removed); they attach below matching rule entries and their generated indexes (`docs/reference|runbooks|records|archive/index.md`, or `docs/reference.local|runbooks.local|records.local/index.md` for machine-local docs) are read on demand. Generated index paths are automatically excluded from scanning; shared indexes should be gitignored, and `*.local` content is not committed.
 - To modify defaults, use `composeConfig(defaultRules, ...)` with `ops(append(...))` (see Reference).
 
 ## Build and check

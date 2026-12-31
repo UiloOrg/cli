@@ -36,10 +36,10 @@ The entry body budget defaults to 16384 bytes and can be changed with `rules.lim
 
 ## Core advantages
 
-- **Typed document sources**: `rules.sources` scans rules, references, runbooks and records together; `kind?` (default `rule`) separates rules from `reference` / `runbook` / `record`, while `name` groups, `desc?` guides agent usage, `glob` / `exclude?` define scope, `inline?` chooses inlining, `custom?` marks a project customization layer and `index?` sets generated index paths for non-rule sources; non-rule documents distinguish shared and `*.local` machine-local layers; Skills are not special-cased.
+- **Layered document sources**: `rules.sources` scans rules and non-rule documents together; `name` groups, `desc?` guides agent usage, `glob` / `exclude?` define scope, `inline?` chooses inlining, `custom?` marks a project customization layer, and `index?` declares a separate generated index and marks an external-index non-rule document; non-rule documents distinguish shared and `*.local` machine-local layers; Skills are not special-cased.
 - **Zero config works out of the box**: omitting `sources` uses built-in defaults (project note, public rules, project customization, private rules, project rules, project rule customization, local note, local rules, plus shared/local non-rule sources); defaults may be absent without failing, and local files appear automatically when present.
 - **On-demand reading saves context**: document IDs use wildcard segments of `glob`; each group declares its absolute base directory once and entries keep only `id — description`; the index does not count toward the `rules.limit` body budget (default 16KB); generated non-rule indexes are on-demand too.
-- **Non-rule documents are subordinate to rules**: non-rule sources stay out of the rule index; each document declares `relatedRules` (existing rule IDs), and the builder adds an aggregated pointer under matching rule index entries (`↳ Reference/runbook/record: <index path> (N related)`); no top-level document catalog is generated; missing/dangling relations fail, and `record` requires `updated` and `verify`.
+- **Non-rule documents are subordinate to rules**: external-index sources (declaring `index`) stay out of the rule index; each document declares `relatedRules` (existing rule IDs), and the builder adds an aggregated pointer under matching rule index entries (`↳ Reference/runbook/record: <index path> (N related)`); no top-level document catalog is generated; missing/dangling relations fail.
 - **Portable config with absolute outputs**: config and rule sources prefer repository-relative paths; gitignored `AGENTS.md` / `CLAUDE.md` contain absolute paths without writing machine paths back into sources or config.
 - **Three read levels**: `always` builds the top required-reading gate; `inline` (`true` or selector array) emits bodies; the rest enter the on-demand index.
 - **Preflight validation and reproducibility**: config, scan, frontmatter, duplicates/conflicts, base directories, escapes, unmatched sources and body budget fail during `build` preflight and `check`; writes are atomic and idempotent, and `check` is read-only.
@@ -48,14 +48,14 @@ The entry body budget defaults to 16384 bytes and can be changed with `rules.lim
 
 The three levels differ not only in generation but also in when documents enter agent context and how long they survive:
 
-| Level                       | Generated location                                         | How it enters context                                                                 | Compression and retention                                                             | Best for                                                                   |
-| --------------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| Inline (`inline`)           | Written directly into `AGENTS.md` / `CLAUDE.md` body       | Enters the system prompt / high-priority context with the entry rule document         | **Highest priority**; most agents do not drop it during normal context compression    | Short always-on rules, project notes and critical red lines                |
-| Required reading (`always`) | Top required-reading gate + absolute file paths            | The agent reads files with ordinary file tools, so the content enters as tool results | Subject to context compression and may be summarized or trimmed in long sessions      | Rule systems and workflows required before actions but not always resident |
-| On demand (index)           | Grouped index `id — description` + absolute base directory | Read only after the agent judges relevance from `description`                         | Not read when unmatched; matched content enters as tool results and may be compressed | Large component, domain and reference document sets                        |
-| Non-rule docs (`kind`)      | Aggregated pointer under matching rule entries; separate generated index read on demand | After a related rule matches, read the generated index on demand, then the document | Same on-demand behavior; index carries related rules, questions/keywords, updated and verify metadata | Current implementation/API references, runbooks, status records |
+| Level                       | Generated location                                                                      | How it enters context                                                                 | Compression and retention                                                                             | Best for                                                                   |
+| --------------------------- | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| Inline (`inline`)           | Written directly into `AGENTS.md` / `CLAUDE.md` body                                    | Enters the system prompt / high-priority context with the entry rule document         | **Highest priority**; most agents do not drop it during normal context compression                    | Short always-on rules, project notes and critical red lines                |
+| Required reading (`always`) | Top required-reading gate + absolute file paths                                         | The agent reads files with ordinary file tools, so the content enters as tool results | Subject to context compression and may be summarized or trimmed in long sessions                      | Rule systems and workflows required before actions but not always resident |
+| On demand (index)           | Grouped index `id — description` + absolute base directory                              | Read only after the agent judges relevance from `description`                         | Not read when unmatched; matched content enters as tool results and may be compressed                 | Large component, domain and reference document sets                        |
+| Non-rule docs (`index`)     | Aggregated pointer under matching rule entries; separate generated index read on demand | After a related rule matches, read the generated index on demand, then the document   | Same on-demand behavior; index carries related rules, updated and verify metadata                    | Current implementation/API references, runbooks, status records            |
 
-Use `inline` for the most critical constraints that must stay active; use `always` for rules the agent should read proactively but need not keep resident; keep large or task-filtered documents indexed and read on demand. The `rules.limit` body budget covers inline bodies, the required-reading gate and the build note; it excludes the on-demand index. Non-rule documents (`reference` / `runbook` / `record`) stay out of the rule index and never outrank it; they are subordinate references under their related rule entries pointing to separate generated indexes.
+Use `inline` for the most critical constraints that must stay active; use `always` for rules the agent should read proactively but need not keep resident; keep large or task-filtered documents indexed and read on demand. The `rules.limit` body budget covers inline bodies, the required-reading gate and the build note; it excludes the on-demand index. External-index non-rule documents stay out of the rule index and never outrank it; they are subordinate references under their related rule entries pointing to separate generated indexes.
 
 ## On-demand reading boundaries and vector search
 
@@ -67,7 +67,7 @@ For repository rules and workflows with a manageable size and exact requirements
 
 ## Design rationale
 
-- **One model with explicit types**: every document shares the same `sources` scan, frontmatter, ID, index and validation pipeline; `kind` only separates rules from references/runbooks/records, with no separate branches for Skills or notes.
+- **One model**: every document shares the same `sources` scan, frontmatter, ID, index and validation pipeline; declaring `index` decides whether a source is a rule source or an external-index non-rule source, with no separate branches for Skills or notes.
 - **Defaults work out of the box; explicit config is complete**: omitting `sources` uses defaults; explicit `sources` takes full control with no implicit merge; customize defaults through `composeConfig(defaultRules, ...)` plus `ops` / `customize`.
 - **Predictable context budget**: IDs keep only wildcard path segments and each group writes its base directory once; required-reading and inline bodies stay within `rules.limit` (default 16KB) while large documents remain indexed.
 - **Stable standard outputs**: only `AGENTS.md` / `CLAUDE.md` are generated instead of tracking private tool formats; compose with rulesync / Ruler when native distribution is needed.
@@ -150,7 +150,7 @@ import { defineRulesConfig } from '@uilo/config/rules';
 
 export default defineUiloConfig({
   rules: defineRulesConfig({
-    always: ['core/rules'],
+    always: ['core/document-system'],
     outputs: ['AGENTS.md', 'CLAUDE.md'],
   }),
 });
@@ -173,16 +173,19 @@ Put project-specific diffs in `AGENTS.project.md`; shared cross-project override
 
 The `rules` section is read from the first existing file in the repository root by `uilo.config.ts` > `uilo.config.mjs` > `uilo.config.js` > `uilo.config.json` order, without searching parent directories; missing all files means empty config:
 
-| Field     | Description                                                                                                                                                                                                                             |
-| --------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `always`  | Required-reading selectors: document ID, repository-relative path or repository-contained absolute path; rendered as the gate with absolute paths and excluded from the index; duplicate IDs match all; unmatched selectors are skipped |
-| `outputs` | Rule documents to build, only `AGENTS.md` / `CLAUDE.md`; defaults to `['AGENTS.md']`; invalid, empty or duplicate values fail validation                                                                                                |
-| `sources` | Document sources: `{ name, desc?, glob, exclude?, inline?, custom?, optional?, kind?, index? }[]`; built-in defaults are used when omitted                                                                                               |
-| `limit`   | Rule entry body budget in UTF-8 bytes (positive integer); defaults to `16384`; counts the build note, required-reading gate and inline bodies only                                                                                      |
-| `totalLimit` | Total generated rule document budget in UTF-8 bytes (positive integer, includes indices and related pointers); defaults to `32768`                                                                                                    |
-| `indexLimit` | Max rule on-demand index entries (positive integer); defaults to `120`                                                                                                                                                              |
-| `purity` | Whether to reject status/record markers in rule documents (current implementation, pending, TODO, not connected, dates, last updated, etc.); boolean, defaults to `false`                                                                  |
-| `error`   | Config load/validation error in the read result; null on success                                                                                                                                                                        |
+| Field        | Description                                                                                                                                                                                                                             |
+| ------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `always`     | Required-reading selectors: document ID, repository-relative path or repository-contained absolute path; rendered as the gate with absolute paths and excluded from the index; duplicate IDs match all; unmatched selectors are skipped |
+| `outputs`    | Rule documents to build, only `AGENTS.md` / `CLAUDE.md`; defaults to `['AGENTS.md']`; invalid, empty or duplicate values fail validation                                                                                                |
+| `sources`    | Document sources: `{ name, desc?, glob, exclude?, inline?, custom?, optional?, index?, relatedRules? }[]`; built-in defaults are used when omitted                                                                                  |
+| `limit`      | Rule entry body budget in UTF-8 bytes (positive integer); defaults to `16384`; counts the build note, required-reading gate and inline bodies only                                                                                      |
+| `totalLimit` | Total generated rule document budget in UTF-8 bytes (positive integer, includes indices and related pointers); defaults to `32768`                                                                                                      |
+| `indexLimit` | Max rule on-demand index entries (positive integer); defaults to `120`                                                                                                                                                                  |
+| `purity`     | Whether to reject status/record markers in rule documents (current implementation, pending, TODO, not connected, dates, last updated, etc.); boolean, defaults to `false`                                                               |
+| `locale`     | Optional current rule locale declaration (e.g. `zh-CN` / `en-US`); declarative only, never scans other locale directories implicitly                                                                                                       |
+| `selectorAliases` | Map from canonical selectors (ID / `.md` path / glob) to actual selectors in the current locale; values may be strings or string arrays (one-to-many)                                                                              |
+| `pathAliases` | Map from canonical repository paths to actual paths in the current locale; applies to `always` / `inline`, source `glob` / `exclude` / `index` and `relatedRules`                                                                    |
+| `error`      | Config load/validation error in the read result; null on success                                                                                                                                                                        |
 
 The rule document body budget defaults to 16384 bytes and can be changed with `rules.limit`; `build` preflight and `check --only rules` fail when exceeded and report per-inline-source bytes. The on-demand index does not count toward the body budget, but it still enters context with the entry document; `rules.totalLimit` (default 32KB) bounds total generated bytes, `rules.indexLimit` (default 120) bounds rule index entries, and `rules.purity: true` rejects status/record markers in rule documents.
 
@@ -196,7 +199,7 @@ rules: defineRulesConfig({
 
 ### Document sources `rules.sources`
 
-`sources` uses `kind` to separate rules from non-rule documents (default `rule`); every source is still scanned by glob. Non-rule documents (`reference` / `runbook` / `record`) stay out of the rule index, attach to matching rule index entries via `relatedRules`, and get a separate on-demand generated index:
+`sources` uses whether `index` is declared to separate rule sources from external-index non-rule sources; every source is still scanned by glob. Non-rule documents stay out of the rule index, attach to matching rule index entries via `relatedRules`, and get a separate on-demand generated index:
 
 ```ts
 import { defineRulesConfig } from '@uilo/config/rules';
@@ -227,7 +230,6 @@ rules: defineRulesConfig({
       name: 'Project References',
       desc: 'Use when checking architecture, APIs, inventories or current implementation (not rules).',
       glob: 'docs/reference/**/*.md',
-      kind: 'reference',
       index: 'docs/reference/index.md',
       optional: true,
     },
@@ -235,7 +237,6 @@ rules: defineRulesConfig({
       name: 'Project Records',
       desc: 'Use only for progress, readiness, gaps or current status (not rules).',
       glob: 'docs/records/**/*.md',
-      kind: 'record',
       index: 'docs/records/index.md',
       optional: true,
     },
@@ -245,10 +246,10 @@ rules: defineRulesConfig({
 
 - `name` is required and globally unique; it is the index group heading.
 - `desc` is optional: when omitted the group inherits the shared default guidance (judge relevance by description, then read the matching file under the base directory); set it only when usage differs (for example Skills); non-rule sources require `desc` as the trigger.
-- `kind` defaults to `rule`; `reference` / `runbook` / `record` make a non-rule source: it requires `desc` and a repo-relative `.md` `index` path (no globs or `..`), does not support `inline` / `custom`, never enters the rule index, never participates in `always` and cannot be a `custom` target.
+- Declaring `index` makes an external-index non-rule source: it requires `desc` and a repo-relative `.md` `index` path (no globs or `..`), does not support `inline` / `custom`, never enters the rule index, never participates in `always` and cannot be a `custom` target; the `kind` field has been removed.
 - Non-rule documents distinguish shared and machine-local scope: cross-device implementations, APIs, runbooks and status belong under `docs/reference|runbooks|records` and are committed; device paths, accounts, environment differences and local state belong under `docs/reference.local|runbooks.local|records.local`, are not committed and should be ignored locally; shared documents must not contain machine-specific details.
-- Non-rule documents require `relatedRules` (non-empty existing rule IDs; otherwise build fails) in addition to `name` + `description`; optional fields are `questions`, `keywords`, `updated`, `source`, `verify`; `record` requires `updated` and `verify`.
-- Non-rule documents appear only as aggregated pointers under matching rule index entries (`↳ Reference/runbook/record: <index path> (N related)`, counted per rule), never as a top-level document catalog; the generated index contains related rules, questions, keywords, updated/source/verify metadata; `build` writes it and `check --only agents` verifies missing/stale indexes; every configured `index` path is automatically excluded from scanning, and generated indexes are not hand-written or committed.
+- Non-rule documents follow Agent Skills frontmatter and declare at least one existing rule ID through `metadata.relatedRules` (or source-level `relatedRules`; otherwise build fails); `metadata.updated`, `metadata.source` and `metadata.verify` are optional for records and verification.
+- Non-rule documents appear only as aggregated pointers under matching rule index entries (`↳ Reference/runbook/record: <index path> (N related)`, counted per rule), never as a top-level document catalog; the generated index contains related rules, updated/source/verify metadata; `build` writes it and `check --only agents` verifies missing/stale indexes; every configured `index` path is automatically excluded from scanning, and generated indexes are not hand-written or committed.
 - `glob` is required (non-empty string or string array); `exclude` is optional (string or string array); `*`, `**`, `?` and `{a,b}` are supported.
 - `glob` / `exclude` accept repository-relative or repository-contained absolute patterns; `~`, `..` and escaping the repository root are rejected; absolute patterns escaping the root fail.
 - Sources that produce indexed documents (`inline !== true`) must contain a wildcard, and multiple globs in one source must share one absolute base directory (the static prefix before the first wildcard); otherwise validation fails.
@@ -258,6 +259,24 @@ rules: defineRulesConfig({
 - A document has exactly one owner: inline matches within one source exit the index automatically; the same document matched by multiple inline sources, multiple indexed sources, or `always` is an error.
 - An explicitly configured source that matches no `.md` file fails by default; set `optional: true` to allow absence (all built-in default sources are optional).
 - `custom` marks a project customization layer: `true` targets the built-in public-rules source, `{ target: 'source-name' }` targets another source; it is mutually exclusive with `inline`, and the target must exist, be a non-custom, non-inline rule source with matched documents; non-rule sources cannot be targets. See the next section for the full workflow.
+
+### Cross-locale adaptation (`rules.locale` / `selectorAliases` / `pathAliases`)
+
+Default configs always use canonical English IDs / paths / globs and never rely on `name` for cross-locale matching (`name` may be Chinese/localized and is used only for in-locale references/display). When actual rule paths or locale selectors differ, use `selectorAliases` to map canonical selectors to actual selectors in the current locale (strings or string arrays, one-to-many) and `pathAliases` to map canonical paths; `locale` is declarative only and never scans other locale directories implicitly. Resolution order: match canonical English selectors first, then expand locale aliases, then apply built-in legacy Chinese ID compatibility aliases; unmatched `optional` sources are skipped while non-optional sources fail.
+
+```ts
+rules: defineRulesConfig({
+  locale: 'zh-CN',
+  selectorAliases: {
+    'core/document-system': ['core/localized-document-system'],
+    'docs/agents/core/*': ['docs/agents/core/*.md'],
+  },
+  pathAliases: {
+    'docs/agents/core/task-execution.md': 'docs/agents/core/localized-task-execution.md',
+    'docs/reference/index.md': 'docs/reference-local/index.md',
+  },
+});
+```
 
 ### Project customization and integration (`rules.custom`)
 
@@ -403,12 +422,12 @@ When `sources` is omitted, built-in default sources are used:
 | 6     | Project rule overrides | `docs/agents.project.custom/**/*.md` | `custom` targeting the project-rules source; excludes README / AGENTS |
 | 7     | Local notes            | `AGENTS.local.md`                    | `inline: true`, emitted verbatim                                      |
 | 8     | Local rules            | `docs/agents.local/**/*.md`          | excludes `README.md` / `AGENTS.md`                                    |
-| 9     | Project references     | `docs/reference/**/*.md`             | `kind: 'reference'`; generates `docs/reference/index.md`               |
-| 10    | Runbooks               | `docs/runbooks/**/*.md`              | `kind: 'runbook'`; generates `docs/runbooks/index.md`                  |
-| 11    | Project records        | `docs/records/**/*.md`               | `kind: 'record'`; generates `docs/records/index.md`                    |
-| 12    | Local references       | `docs/reference.local/**/*.md`       | local only, not committed; generates `docs/reference.local/index.md`   |
-| 13    | Local runbooks         | `docs/runbooks.local/**/*.md`        | local only, not committed; generates `docs/runbooks.local/index.md`    |
-| 14    | Local records          | `docs/records.local/**/*.md`         | local only, not committed; generates `docs/records.local/index.md`     |
+| 9     | Project references     | `docs/reference/**/*.md`             | declares `index`; generates `docs/reference/index.md`                 |
+| 10    | Runbooks               | `docs/runbooks/**/*.md`              | declares `index`; generates `docs/runbooks/index.md`                  |
+| 11    | Project records        | `docs/records/**/*.md`               | declares `index`; generates `docs/records/index.md`                   |
+| 12    | Local references       | `docs/reference.local/**/*.md`       | local only, not committed; generates `docs/reference.local/index.md`  |
+| 13    | Local runbooks         | `docs/runbooks.local/**/*.md`        | local only, not committed; generates `docs/runbooks.local/index.md`   |
+| 14    | Local records          | `docs/records.local/**/*.md`         | local only, not committed; generates `docs/records.local/index.md`    |
 
 Built-in default source names are localized (Chinese in the default rule set); the labels in the table describe their roles. When authoring English rule documents, use explicit `sources` with your own English names and explicit `custom: { target: ... }` values. The rules source repository (`package.json` name `agent-rules`) defaults to `**/*.md` excluding `README.md` / `AGENTS.md`. Built-in sources are optional and absent files do not fail; generated non-rule index paths are automatically excluded from scanning, shared indexes should be gitignored, and local directories are not committed.
 
@@ -529,13 +548,13 @@ Commands are limited to `build` (default) and `check`; config fields are `always
 
 | Field           | Required | Constraints                     | Purpose                                             |
 | --------------- | -------- | ------------------------------- | --------------------------------------------------- |
-| `name`          | Yes      | lowercase kebab-case, ≤64 chars | Unique document name for cross-source deduplication |
+| `name`          | Yes      | ≤64 chars; kebab-case recommended | Unique document name; may be localized and must not contain whitespace/path separators/control characters |
 | `description`   | Yes      | ≤1024 chars                     | Index copy that lets agents judge relevance         |
 | `license`       | No       | top-level field                 | License identifier                                  |
 | `compatibility` | No       | top-level field                 | Compatibility declaration                           |
 | `metadata`      | No       | top-level field                 | The only place for extension fields                 |
 
-- **Document sources**: all scanned documents share frontmatter validation; duplicate `name`, duplicate ID inside a group, the same document matched by multiple indexed sources and missing frontmatter all fail; inline sources validate and strip frontmatter when present; non-rule sources additionally validate `kind/index/relatedRules`, and records validate `updated/verify`.
+- **Document sources**: all scanned documents share frontmatter validation; duplicate `name`, duplicate ID inside a group, the same document matched by multiple indexed sources and missing frontmatter all fail; inline sources validate and strip frontmatter when present; external-index sources additionally validate `index/relatedRules` (`kind` has been removed).
 - **Rule document generation**: `build` generates each `AGENTS.md` / `CLAUDE.md` configured by `rules.outputs` from the build note, gate (`always`), inline bodies and source-grouped rule on-demand index (non-rule documents only add aggregated related pointers under rule entries), and writes each non-rule source's separate generated index; changed files are written to temp files and atomically replaced. Idempotent, and `--dry-run` never writes.
 - **Index base directories**: each source group appears once with its absolute base directory and entries only carry document ID + description; distinct groups are never merged even under the same parent.
 - **Read-only boundary**: `check` never modifies `AGENTS.md` / `CLAUDE.md`, generated non-rule indexes or other version-controlled outputs; missing or stale rule documents or generated indexes are errors.
@@ -581,7 +600,7 @@ buildRuleDocuments(process.cwd(), entries, config);
 
 - `parseFrontmatter(text)`: parse `---` frontmatter and return `{ meta, body, hash }` or `null`.
 - `isRulesRepo(root)`: detect the rules source repository (`package.json` name `agent-rules`).
-- `collectRuleSources(root, config?, options?)`: scan configured `rules.sources`, returning `{ config, groups, auxiliaryGroups, inlineBlocks, entries, auxiliaryEntries, alwaysEntries, missing, errors, stats }`; rule groups have `name`, optional `desc`, a unified absolute `baseDir` and `entries` sorted by ID / path, while non-rule groups also carry `kind`/`index`; entries have `id`, `name`, `description`, `title`, `path`, `absPath`, `source`, and non-rule entries add `kind`, `relatedRules`, `questions`, `keywords`, `updated`, `docSource`, `verify`.
+- `collectRuleSources(root, config?, options?)`: scan configured `rules.sources`, returning `{ config, groups, auxiliaryGroups, inlineBlocks, entries, auxiliaryEntries, alwaysEntries, missing, errors, stats }`; rule groups have `name`, optional `desc`, a unified absolute `baseDir` and `entries` sorted by ID / path, while non-rule groups also carry `index`; entries have `id`, `name`, `description`, `title`, `path`, `absPath`, `source`, and non-rule entries add `relatedRules` plus optional `updated`, `docSource`, `verify`.
 - `collectRules(root, options?)`: scan indexed documents (excluding inline source bodies), returning `{ rules, missing, stats }`; options include `stateDir` and `useCache`.
 - `readRulesConfig(root)`: read and normalize the `rules` section of `uilo.config.*`, returning `{ always, outputs, sources, limit, totalLimit, indexLimit, purity, error }`; omitted `sources` expands to built-in defaults; `limit` defaults to `16384`, `totalLimit` to `32768`, `indexLimit` to `120`, `purity` to `false`.
 - `ruleOutputFiles(config)`: return configured rule document outputs, falling back to `['AGENTS.md']`.
@@ -594,7 +613,7 @@ buildRuleDocuments(process.cwd(), entries, config);
 - `buildRuleDocuments(root, rules, config, options?)`: preflight config, sources, budgets and relations, then build configured documents (or `options.files` override) and non-rule generated indexes, returning changed files; `dryRun: true` writes nothing.
 - `writeAgentsIndex(root, rules, config, file?)`: compatibility single-file writer that atomically writes `AGENTS.md` (or the given file) and returns the absolute path.
 - `DEFAULT_RULE_LIMIT`: default rule-entry body budget `16384` bytes; `DEFAULT_TOTAL_LIMIT` is `32768` and `DEFAULT_INDEX_LIMIT` is `120`.
-- `RULE_SOURCE_KINDS`: supported source kinds `['rule', 'reference', 'runbook', 'record']`; `DEFAULT_PURITY_PATTERNS` holds the default purity patterns.
+- `RULE_SOURCE_KINDS`: retained compatibility source-kind constant; `DEFAULT_PURITY_PATTERNS` holds the default purity patterns.
 - `RULE_DOCUMENT_FILES`: supported rule document names `['AGENTS.md', 'CLAUDE.md']`.
 - `RULE_THEME_NAMES`: built-in rule theme directory names. See the API reference for types such as `RuleSource`, `NormalizedRuleSource`, `RuleEntry`, `RuleSourceGroup`, `InlineSourceBlock`, `CollectRuleSourcesResult`, `RulesConfigResult`.
 
@@ -630,7 +649,7 @@ pnpm exec uilo-agents-md build --workspace
 
 **Body exceeds `rules.limit`**: the build note, `always` gate and all inline bodies count toward the budget, which defaults to 16384 bytes and can be changed with `rules.limit` (UTF-8 bytes). First trim inline sources or move them to indexed sources (omit `inline` or set `false`), keeping only entry points in the gate; raise `rules.limit` when the project genuinely needs more. The on-demand index does not count toward the budget, but it still enters context with the entry document. Adjust `rules.totalLimit` / `rules.indexLimit` when total size or index entries exceed limits; move status/record terms out of rules or disable `rules.purity` as appropriate.
 
-**Non-rule document/index errors**: `kind: reference/runbook/record` requires `desc` and a separate `index` path; non-rule frontmatter requires `relatedRules` pointing to existing rule IDs; `record` also needs `updated` and `verify`. Run `uilo-agents-md build` after source changes to rebuild generated indexes; `check --only agents` validates missing or stale indexes.
+**Non-rule document/index errors**: external-index sources (declaring `index`) require `desc` and a separate `index` path; non-rule frontmatter requires `relatedRules` pointing to existing rule IDs (`kind` has been removed). Run `uilo-agents-md build` after source changes to rebuild generated indexes; `check --only agents` validates missing or stale indexes.
 
 **Claude Code does not read `AGENTS.md`**: Claude Code prefers `CLAUDE.md` when both files exist in the same directory; set `outputs` to `['AGENTS.md', 'CLAUDE.md']` and ensure generated files are where the agent reads.
 
@@ -641,7 +660,7 @@ pnpm exec uilo-agents-md build --workspace
 - Rule documents follow the Agent Skills spec; extension fields belong in `metadata`.
 - Prefer repository-relative paths in config and rule sources; generated `AGENTS.md` / `CLAUDE.md` are local gitignored outputs and contain absolute paths (gate and index base directories), never written back to rule sources or config.
 - Output files are determined only by `rules.outputs` (`AGENTS.md` / `CLAUDE.md`); do not replace the build with scripts or manual copies.
-- `sources` separates rules (default `kind: rule`) from non-rule documents (`reference` / `runbook` / `record`) via `kind`: non-rule sources require `desc` + `index`, reject `inline`/`custom`, and documents attach to matching rule index entries via `relatedRules` while getting a separate on-demand index; Skills are not special-cased, copied, installed or distributed.
+- `sources` separates rules from external-index non-rule sources by whether `index` is declared: non-rule sources require `desc` + `index`, reject `inline`/`custom`, and documents attach to matching rule index entries via `relatedRules` while getting a separate on-demand index; Skills are not special-cased, copied, installed or distributed.
 - Skipped directories: `node_modules`, `.git`, `dist`, `build`, `coverage`, `.vitepress`, `.turbo`, `.cache` and `templates`.
 
 ## Commands
@@ -781,7 +800,10 @@ Compose all non-rule index files in config order.
 #### `ruleIndexEntryCount`
 
 ```ts
-ruleIndexEntryCount(scan: { groups: RuleSourceGroup[]; alwaysEntries?: RuleEntry[] }): number
+ruleIndexEntryCount(scan: {
+  groups: RuleSourceGroup[];
+  alwaysEntries?: RuleEntry[];
+}): number
 ```
 
 Count rule index entries (excluding always and inline).
@@ -1519,11 +1541,11 @@ It solves the problem of "the page already exists, but a hand-written skeleton d
 - **Use it** when you have a reachable local/preview page and need a loading placeholder that matches the real layout for a page or page region, and want JSON or a Vue SFC rendered by `@uilo/kit-skeleton`.
 - **Not for** loading states inside a button or form control (use `USkeleton` directly), pixel-perfect screenshot placeholders, generating unified components for frameworks other than Vue, or source-only pages without a rendered DOM.
 
-| Approach | Layout source | Consistency with the live page | Good for |
-| --- | --- | --- | --- |
-| This tool (DOM extraction) | Visible leaf nodes of the real page | Tracks current DOM and viewport | Page or region placeholders on existing pages |
-| Hand-written `USkeleton` shapes | Manual estimation | Drifts when the page changes | Small, fixed loading states |
-| Screenshot/image placeholder | Image | Pixel-identical but heavy and rigid | Image previews or transition artwork |
+| Approach                        | Layout source                       | Consistency with the live page      | Good for                                      |
+| ------------------------------- | ----------------------------------- | ----------------------------------- | --------------------------------------------- |
+| This tool (DOM extraction)      | Visible leaf nodes of the real page | Tracks current DOM and viewport     | Page or region placeholders on existing pages |
+| Hand-written `USkeleton` shapes | Manual estimation                   | Drifts when the page changes        | Small, fixed loading states                   |
+| Screenshot/image placeholder    | Image                               | Pixel-identical but heavy and rigid | Image previews or transition artwork          |
 
 ## Core advantages
 
@@ -1571,7 +1593,9 @@ pnpm exec uilo-skeleton --url http://localhost:6069/page --selector '.page' --fo
 <div id="card" style="width: 320px; padding: 16px">
   <div style="width: 48px; height: 48px; border-radius: 50%"></div>
   <h3 style="font-size: 16px; line-height: 24px">Card title</h3>
-  <p style="font-size: 14px; line-height: 20px">A short description that wraps to multiple lines.</p>
+  <p style="font-size: 14px; line-height: 20px">
+    A short description that wraps to multiple lines.
+  </p>
   <button style="width: 120px; height: 32px; border-radius: 6px">Action</button>
 </div>
 ```
@@ -1602,17 +1626,17 @@ const component = renderVue(result.shapes);
 
 ## Options and conventions
 
-| Option | Description | Default |
-| --- | --- | --- |
-| `-u, --url <url>` | Target page URL; use either this or `--content` | — |
-| `-c, --content <file>` | Read HTML content from a local file | — |
-| `-s, --selector <css>` | Target container CSS selector (required) | — |
-| `-o, --out <file>` | Write to a file; prints to stdout when omitted | — |
-| `-f, --format <json\|vue>` | Output format | `json` |
-| `-v, --viewport <WxH>` | Browser viewport | `1280x800` |
-| `-w, --wait <ms>` | Extra wait after the target becomes visible | `300` |
-| `-e, --exclude <list>` | Comma-separated selectors to exclude | — |
-| `-l, --lang <locale>` | CLI output language (`en-US` / `zh-CN`) | `en-US` |
+| Option                     | Description                                     | Default    |
+| -------------------------- | ----------------------------------------------- | ---------- |
+| `-u, --url <url>`          | Target page URL; use either this or `--content` | —          |
+| `-c, --content <file>`     | Read HTML content from a local file             | —          |
+| `-s, --selector <css>`     | Target container CSS selector (required)        | —          |
+| `-o, --out <file>`         | Write to a file; prints to stdout when omitted  | —          |
+| `-f, --format <json\|vue>` | Output format                                   | `json`     |
+| `-v, --viewport <WxH>`     | Browser viewport                                | `1280x800` |
+| `-w, --wait <ms>`          | Extra wait after the target becomes visible     | `300`      |
+| `-e, --exclude <list>`     | Comma-separated selectors to exclude            | —          |
+| `-l, --lang <locale>`      | CLI output language (`en-US` / `zh-CN`)         | `en-US`    |
 
 - Mark decorative elements or ad slots with `data-skeleton-ignore` to skip them without maintaining a separate selector list.
 - The selector must match a visible element; missing selectors, missing `url` / `content`, or timeouts fail immediately.
@@ -1938,18 +1962,20 @@ import { component } from '@uilo/config/rules';
 export default { rules: component };
 ```
 
-The `rules` section supports `always` (document ID or path), `outputs` (`AGENTS.md` / `CLAUDE.md`, defaulting to `['AGENTS.md']`), optional `sources`, and `limit` / `totalLimit` / `indexLimit` / `purity` budgets and checks; rule documents and non-rule generated indexes are built by `uilo-agents-md build` from `@uilo/cli-agents-md`.
+The `rules` section supports `always` (document ID or path), `outputs` (`AGENTS.md` / `CLAUDE.md`, defaulting to `['AGENTS.md']`), optional `sources`, and `limit` / `totalLimit` / `indexLimit` / `purity` budgets and checks; optional `locale`, `selectorAliases` and `pathAliases` provide cross-locale selector/path adaptation; rule documents and non-rule generated indexes are built by `uilo-agents-md build` from `@uilo/cli-agents-md`.
 
-`sources` is document-source config: each item is `{ name, desc?, glob, exclude?, inline?, custom?, optional?, kind?, index? }`; `kind` defaults to `rule` and may be `reference` / `runbook` / `record` (non-rule sources require `desc` and a repo-relative `.md` `index`, reject `inline` / `custom`, stay out of the rule index, never participate in `always` and cannot be `custom` targets); Skills are not special-cased. `name` groups and optional `desc` overrides the default usage guidance; `inline: true` inlines the whole group, while a string array selects a subset by document ID / repository-relative or absolute `.md` path / glob; inlined documents stay out of the index and remaining rule documents join the on-demand index grouped by `name`. Non-rule documents require `relatedRules` (existing rule IDs) in addition to `name` + `description`, with optional `questions`, `keywords`, `updated`, `source`, `verify` (`record` requires `updated` and `verify`); the builder adds aggregated related pointers under matching rule index entries and writes each document's metadata/relations into its separate generated index; every configured `index` path is automatically excluded from scanning, and generated indexes are neither hand-written nor committed. `custom` is a boolean or `{ target?: string }`; `true` targets the built-in public-rules source, while `{ target: 'source-name' }` targets another custom-capable source. It marks a customization layer whose files share the target source's document IDs and prefix their `description` with the customization marker required by the builder; it is mutually exclusive with `inline`. `glob` / `exclude` accept repository-relative or repository-contained absolute patterns (`..` and escaping the repository are rejected); `optional: true` allows a source to be absent. Omitting `sources` uses built-in defaults (rule sources plus shared/local non-rule sources).
+`sources` is document-source config: each item is `{ name, desc?, glob, exclude?, inline?, custom?, optional?, index?, relatedRules? }`; declaring `index` makes an external-index non-rule source (it requires `desc` and a repo-relative `.md` `index`, rejects `inline` / `custom`, stays out of the rule index, never participates in `always` and cannot be a `custom` target), and `kind` has been removed; Skills are not special-cased. `name` groups and optional `desc` overrides the default usage guidance; `inline: true` inlines the whole group, while a string array selects a subset by document ID / repository-relative or absolute `.md` path / glob; inlined documents stay out of the index and remaining rule documents join the on-demand index grouped by `name`. Non-rule documents follow Agent Skills frontmatter and declare existing rule IDs via `metadata.relatedRules` (or source-level `relatedRules`); `metadata.updated`, `metadata.source` and `metadata.verify` are optional for records and verification; the builder adds aggregated related pointers under matching rule index entries and writes relations/metadata into each document's separate generated index; every configured `index` path is automatically excluded from scanning, and generated indexes are neither hand-written nor committed. `custom` is a boolean or `{ target?: string }`; `true` targets the built-in public-rules source, while `{ target: 'source-name' }` targets another custom-capable source. It marks a customization layer whose files share the target source's document IDs and prefix their `description` with the customization marker required by the builder; it is mutually exclusive with `inline`; targets with inline selectors sync matching custom docs inline. `glob` / `exclude` accept repository-relative or repository-contained absolute patterns (`..` and escaping the repository are rejected); `optional: true` allows a source to be absent. Omitting `sources` uses built-in defaults (rule sources plus shared/local non-rule sources).
 
-Built-in defaults (used when `sources` is omitted): project note (`AGENTS.project.md` inline), public rules (`docs/agents/**/*.md`), project customization (`docs/agents.custom/**/*.md`, `custom: true`, excluding `private/`), private rules (`docs/agents.custom/private/**/*.md`), project rules (`docs/agents.project/**/*.md`), project rule customization (`docs/agents.project.custom/**/*.md`, targeting the built-in project-rules source), local note (`AGENTS.local.md` inline) and local rules (`docs/agents.local/**/*.md`); shared non-rule sources are project references (`docs/reference/**/*.md`, `reference`, index `docs/reference/index.md`), runbooks (`docs/runbooks/**/*.md`, `runbook`, index `docs/runbooks/index.md`) and project records (`docs/records/**/*.md`, `record`, index `docs/records/index.md`); local non-rule sources are local references (`docs/reference.local/**/*.md`, `reference`, index `docs/reference.local/index.md`), local runbooks (`docs/runbooks.local/**/*.md`, `runbook`, index `docs/runbooks.local/index.md`) and local records (`docs/records.local/**/*.md`, `record`, index `docs/records.local/index.md`). All default sources are optional; local non-rule directories and generated indexes are not committed, shared indexes are gitignored, and generated index paths are automatically excluded from scanning. `@uilo/config/rules` exports defaults as `defaultRules` (regular projects, including default sources and `limit: 16384` / `totalLimit: 32768` / `indexLimit: 120` / `purity: false`) and `defaultRulesRepo` (rule source repository, rule sources only); customize defaults with `composeConfig(defaultRules, ...)` plus `ops` (`append` / `removeBy` / `map`, etc.) or `customize`. Writing `sources` without basing on the defaults fully replaces them. Built-in default source names are localized (Chinese in the default rule set); the labels here describe their roles.
+Cross-locale adaptation: default configs use canonical English IDs/paths/globs and never rely on `name` for cross-locale matching. `selectorAliases` maps canonical selectors to actual selectors in the current locale (ID / `.md` path / glob; values may be a string or string array with one-to-many expansion); `pathAliases` maps canonical repository paths to actual paths and applies to `always` / `inline`, source `glob` / `exclude` / `index` and `relatedRules`; `locale` is declarative and never scans other locale directories implicitly. Resolution tries canonical English selectors first, then expands locale aliases and built-in legacy Chinese ID aliases; unmatched `optional` sources are skipped, while non-optional sources fail.
+
+Built-in defaults (used when `sources` is omitted): project note (`AGENTS.project.md` inline), public rules (`docs/agents/**/*.md`), project customization (`docs/agents.custom/**/*.md`, `custom: true`, excluding `private/`), private rules (`docs/agents.custom/private/**/*.md`), project rules (`docs/agents.project/**/*.md`), project rule customization (`docs/agents.project.custom/**/*.md`, targeting the built-in project-rules source), local note (`AGENTS.local.md` inline) and local rules (`docs/agents.local/**/*.md`); shared non-rule sources are project references (`docs/reference/**/*.md`, index `docs/reference/index.md`), runbooks (`docs/runbooks/**/*.md`, index `docs/runbooks/index.md`), project records (`docs/records/**/*.md`, index `docs/records/index.md`) and archive (`docs/archive/**/*.md`, index `docs/archive/index.md`); local non-rule sources are local references (`docs/reference.local/**/*.md`, index `docs/reference.local/index.md`), local runbooks (`docs/runbooks.local/**/*.md`, index `docs/runbooks.local/index.md`) and local records (`docs/records.local/**/*.md`, index `docs/records.local/index.md`). All default sources are optional; local non-rule directories and generated indexes are not committed, shared indexes are gitignored, and generated index paths are automatically excluded from scanning. `@uilo/config/rules` exports defaults as `defaultRules` (regular projects, including default sources and `limit: 16384` / `totalLimit: 32768` / `indexLimit: 120` / `purity: false`) and `defaultRulesRepo` (rule source repository, rule sources only); customize defaults with `composeConfig(defaultRules, ...)` plus `ops` (`append` / `removeBy` / `map`, etc.) or `customize`. Writing `sources` without basing on the defaults fully replaces them. Built-in default source names are localized (Chinese in the default rule set); the labels here describe their roles.
 
 ```ts
 import { composeConfig, ops, append, removeBy } from '@uilo/config';
 import { defaultRules } from '@uilo/config/rules';
 
 rules: composeConfig(defaultRules, {
-  always: ['core/rules'],
+  always: ['core/document-system'],
   sources: ops(
     removeBy('glob', 'docs/agents.local/**/*.md'),
     append({ name: 'Project Skills', glob: 'skills/*/SKILL.md' }),
@@ -1960,7 +1986,7 @@ rules: composeConfig(defaultRules, {
 ```json
 {
   "rules": {
-    "always": ["core/rules"],
+    "always": ["core/document-system"],
     "outputs": ["AGENTS.md", "CLAUDE.md"],
     "sources": [
       { "name": "Project Notes", "glob": "AGENTS.project.md", "inline": true },
@@ -2593,10 +2619,10 @@ pnpm add @uilo/cli-agents-md
 
 ## 核心优势
 
-- **文档源与类型分层**：`rules.sources` 统一扫描规则、参考、手册和记录；`kind?`（默认 `rule`）区分规则与 `reference` / `runbook` / `record`，`name` 分组、`desc?` 指导代理使用、`glob` / `exclude?` 控制范围、`inline?` 控制内联、`custom?` 标记项目定制层、`index?` 指定非规则源的生成索引路径；非规则文档区分共享与 `*.local` 本机层；不按 Skill 类型特判。
+- **文档源与索引分层**：`rules.sources` 统一扫描规则与非规则文档；`name` 分组、`desc?` 指导代理使用、`glob` / `exclude?` 控制范围、`inline?` 控制内联、`custom?` 标记项目定制层、`index?` 声明独立生成索引路径并标识外置索引非规则文档；非规则文档区分共享与 `*.local` 本机层；不按 Skill 类型特判。
 - **零配置即可使用**：省略 `sources` 使用内置默认源（项目说明、公共规则、项目定制、私有规则、项目规则、项目规则定制、本地说明、本地规则，以及共享/本机非规则源）；默认源缺失不报错，本机内容仅在本地存在时自动包含。
 - **按需读取，节省上下文**：文档 ID 取 `glob` 通配符路径段；每组只声明一次绝对基准目录，条目只写 `id — description`；按需索引不计入 `rules.limit` 正文预算（默认 16KB）；非规则文档的独立生成索引同样按需读取。
-- **非规则文档从属规则**：非规则源不进入规则索引；每篇非规则文档通过 `relatedRules` 关联规则 ID，构建器在对应规则索引条目下生成聚合指针（`↳ 参考/手册/记录：<index 路径>（相关 N 项）`），不生成前置文档总入口；无关联/悬空关联失败，`record` 必须有 `updated` 与 `verify`。
+- **非规则文档从属规则**：声明 `index` 的外置索引源不进入规则索引；每篇非规则文档通过 `relatedRules` 关联规则 ID，构建器在对应规则索引条目下生成聚合指针（`↳ 参考/手册/记录：<index 路径>（相关 N 项）`），不生成前置文档总入口；无关联/悬空关联失败。
 - **配置可移植，产物含绝对路径**：配置与规则源推荐仓库相对路径；gitignored 的 `AGENTS.md` / `CLAUDE.md` 输出绝对路径，不把机器路径写回源或配置。
 - **三级读取职责**：`always` 生成顶部必读门禁；`inline`（`true` 或选择器数组）直接输出正文；其余进入按需索引。
 - **集中预检、可复现**：配置、扫描、frontmatter、重复/冲突、基准目录、越界、未匹配与正文预算在 `build` 预检与 `check` 中报错；原子写入、幂等，`check` 只读。
@@ -2605,14 +2631,14 @@ pnpm add @uilo/cli-agents-md
 
 三种层级不仅决定生成方式，也决定文档进入 agent 上下文的时机与存活时间：
 
-| 层级             | 生成位置                                   | 进入上下文的方式                                             | 压缩与保留                                                  | 适用内容                                     |
-| ---------------- | ------------------------------------------ | ------------------------------------------------------------ | ----------------------------------------------------------- | -------------------------------------------- |
-| 内联（`inline`） | 直接写入 `AGENTS.md` / `CLAUDE.md` 正文    | 随入口规则文档进入系统提示/高优先级上下文                    | **优先级最高**；在多数 agent 中不会被普通的上下文压缩裁剪掉 | 必须始终生效的短规则、项目说明、关键红线     |
-| 必读（`always`） | 顶部必读门禁 + 绝对文件路径                | agent 按门禁使用普通文件读取工具读取，作为工具结果进入上下文 | 会参与上下文压缩，可能在长会话中被摘要或裁剪                | 操作前必读、但不必常驻上下文的规则体系与流程 |
-| 按需（索引）     | 分组索引 `id — description` + 绝对基准目录 | agent 根据 `description` 判断与当前任务相关后才读取          | 未命中不读取；命中后同样作为工具结果，可能被压缩            | 大量组件、领域规则与参考资料                 |
-| 非规则文档（`kind`） | 规则索引条目下的聚合关联指针；独立生成索引按需读取 | 命中关联规则后，先按需读取对应生成索引再读文档全文        | 与按需规则相同；索引带关联规则、问题/关键词、更新时间与核验信息 | 当前实现/接口参考、操作手册、状态记录       |
+| 层级                 | 生成位置                                           | 进入上下文的方式                                             | 压缩与保留                                                      | 适用内容                                     |
+| -------------------- | -------------------------------------------------- | ------------------------------------------------------------ | --------------------------------------------------------------- | -------------------------------------------- |
+| 内联（`inline`）     | 直接写入 `AGENTS.md` / `CLAUDE.md` 正文            | 随入口规则文档进入系统提示/高优先级上下文                    | **优先级最高**；在多数 agent 中不会被普通的上下文压缩裁剪掉     | 必须始终生效的短规则、项目说明、关键红线     |
+| 必读（`always`）     | 顶部必读门禁 + 绝对文件路径                        | agent 按门禁使用普通文件读取工具读取，作为工具结果进入上下文 | 会参与上下文压缩，可能在长会话中被摘要或裁剪                    | 操作前必读、但不必常驻上下文的文档体系与流程 |
+| 按需（索引）         | 分组索引 `id — description` + 绝对基准目录         | agent 根据 `description` 判断与当前任务相关后才读取          | 未命中不读取；命中后同样作为工具结果，可能被压缩                | 大量组件、领域规则与参考资料                 |
+| 非规则文档（`index`） | 规则索引条目下的聚合关联指针；独立生成索引按需读取 | 命中关联规则后，先按需读取对应生成索引再读文档全文           | 与按需规则相同；索引带关联规则、更新时间与核验信息               | 当前实现/接口参考、操作手册、状态记录        |
 
-因此：最关键、必须持续生效的约束放 `inline`；需要 agent 主动读取但不必常驻的规则放 `always`；体积大、按任务筛选的文档保持索引并按需读取。`rules.limit` 正文预算针对内联正文、必读门禁与构建说明，不包含按需索引。非规则文档（`reference` / `runbook` / `record`）不进入规则索引、不抢占规则层级，只作为其关联规则条目下的从属引用指向独立生成索引。
+因此：最关键、必须持续生效的约束放 `inline`；需要 agent 主动读取但不必常驻的规则放 `always`；体积大、按任务筛选的文档保持索引并按需读取。`rules.limit` 正文预算针对内联正文、必读门禁与构建说明，不包含按需索引。外置索引非规则文档不进入规则索引、不抢占规则层级，只作为其关联规则条目下的从属引用指向独立生成索引。
 
 ## 按需读取的边界与向量检索
 
@@ -2624,7 +2650,7 @@ pnpm add @uilo/cli-agents-md
 
 ## 设计思路
 
-- **统一模型 + 显式类型**：所有文档共用 `sources` 扫描、frontmatter、ID、索引与校验流程；`kind` 只在规则/参考/手册/记录之间划定语义与入口层级，不为 Skill 或说明文件维护多套扫描分支。
+- **统一模型**：所有文档共用 `sources` 扫描、frontmatter、ID、索引与校验流程；是否声明 `index` 决定规则文档或外置索引非规则文档，不为 Skill 或说明文件维护多套扫描分支。
 - **默认开箱即用，显式即全量**：不写 `sources` 使用默认源；显式 `sources` 完整接管，不做隐式合并；修改默认用 `composeConfig(defaultRules, ...)` 与 `ops` / `customize` 表达。
 - **可预测的上下文预算**：ID 只保留通配符路径段，每组基准目录只写一次；必读与 inline 正文受 `rules.limit`（默认 16KB）约束，大文档留给按需索引。
 - **稳定标准输出**：只生成 `AGENTS.md` / `CLAUDE.md`，不跟随各工具私有格式扩散；需要原生分发时与 rulesync / Ruler 组合。
@@ -2651,7 +2677,7 @@ pnpm exec uilo-agents-md check
 
 | 项目情况                             | 建议接入的主题                                                               |
 | ------------------------------------ | ---------------------------------------------------------------------------- |
-| 任意仓库                             | `core`：架构与仓库边界、代码与函数规范、版本与兼容、配置与规则体系           |
+| 任意仓库                             | `core`：架构与仓库边界、代码与函数规范、版本与兼容、配置与文档体系           |
 | 有单元测试、集成测试、E2E 或 CI 门禁 | `testing`：测试框架、测试环境与纪律、覆盖率、发布前必测                      |
 | 浏览器前端、页面或组件库             | `frontend`：样式、组件、文档与示例、国际化、页面、浮层、移动端、状态与骨架屏 |
 | 发布 npm 包、应用版本或部署流程      | `release`：发布与更新、运维与发布                                            |
@@ -2685,9 +2711,9 @@ project/
 ├── AGENTS.md                    # 由 uilo-agents-md build 生成（默认输出）
 ├── CLAUDE.md                    # 可选：配置 outputs 后生成
 ├── docs/agents/
-│   └── core/规则体系.md
+│   └── core/document-system.md
 ├── docs/agents.custom/          # 可选：项目定制（与公共规则同 ID 的差异）
-│   ├── core/规则体系.md
+│   ├── core/document-system.md
 │   └── private/                 # 可选：无公开基线的完整私有规则
 ├── docs/agents.project/         # 可选：项目独立规则
 ├── docs/agents.project.custom/  # 可选：项目规则定制（target = 项目规则）
@@ -2707,7 +2733,7 @@ import { defineRulesConfig } from '@uilo/config/rules';
 
 export default defineUiloConfig({
   rules: defineRulesConfig({
-    always: ['core/规则体系'],
+    always: ['core/document-system'],
     outputs: ['AGENTS.md', 'CLAUDE.md'],
   }),
 });
@@ -2716,10 +2742,10 @@ export default defineUiloConfig({
 ```md
 ---
 name: core-rules
-description: 在任何操作前读取的规则体系说明。
+description: 在任何操作前读取的文档体系说明。
 ---
 
-# 规则体系
+# 文档体系
 
 正文内容。
 ```
@@ -2730,16 +2756,19 @@ description: 在任何操作前读取的规则体系说明。
 
 在仓库根按 `uilo.config.ts` > `uilo.config.mjs` > `uilo.config.js` > `uilo.config.json` 顺序读取第一个存在的文件的 `rules` 段，不向父目录搜索；都缺失时视为空配置：
 
-| 字段      | 说明                                                                                                                                |
-| --------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-| `always`  | 必读选择器数组：文档 ID、仓库根相对路径或仓库内绝对路径；生成“必读门禁”并输出绝对文件路径，不进入索引；重复 ID 全部命中；未命中跳过 |
-| `outputs` | 构建输出的规则文档，仅支持 `AGENTS.md` / `CLAUDE.md`；省略默认 `['AGENTS.md']`，非法、空数组或重复会校验失败                        |
-| `sources` | 文档源数组，每项 `{ name, desc?, glob, exclude?, inline?, custom?, optional?, kind?, index? }`；省略时使用内置默认源                 |
-| `limit`   | 规则入口正文预算（UTF-8 字节，正整数）；省略默认 `16384`；只统计生成说明、必读门禁与 inline 正文                                    |
-| `totalLimit` | 生成规则文档总大小预算（UTF-8 字节，正整数，含索引与关联指针）；省略默认 `32768`                                                  |
-| `indexLimit` | 规则按需索引条目数上限（正整数）；省略默认 `120`                                                                                  |
-| `purity` | 是否校验规则文档不含状态/记录性标记（当前实现、待实现、待办、未接入、日期、最后更新等）；布尔值，默认 `false`                         |
-| `error`   | 读取结果中的加载/配置错误；成功为 `null`                                                                                            |
+| 字段         | 说明                                                                                                                                |
+| ------------ | ----------------------------------------------------------------------------------------------------------------------------------- |
+| `always`     | 必读选择器数组：文档 ID、仓库根相对路径或仓库内绝对路径；生成“必读门禁”并输出绝对文件路径，不进入索引；重复 ID 全部命中；未命中跳过 |
+| `outputs`    | 构建输出的规则文档，仅支持 `AGENTS.md` / `CLAUDE.md`；省略默认 `['AGENTS.md']`，非法、空数组或重复会校验失败                        |
+| `sources`    | 文档源数组，每项 `{ name, desc?, glob, exclude?, inline?, custom?, optional?, index?, relatedRules? }`；省略时使用内置默认源      |
+| `limit`      | 规则入口正文预算（UTF-8 字节，正整数）；省略默认 `16384`；只统计生成说明、必读门禁与 inline 正文                                    |
+| `totalLimit` | 生成规则文档总大小预算（UTF-8 字节，正整数，含索引与关联指针）；省略默认 `32768`                                                    |
+| `indexLimit` | 规则按需索引条目数上限（正整数）；省略默认 `120`                                                                                    |
+| `purity`     | 是否校验规则文档不含状态/记录性标记（当前实现、待实现、待办、未接入、日期、最后更新等）；布尔值，默认 `false`                       |
+| `locale`     | 可选当前规则语言声明（如 `zh-CN` / `en-US`）；仅声明，不隐式扫描其他语言目录                                                         |
+| `selectorAliases` | 规范选择器（ID / `.md` 路径 / glob）到当前语言实际选择器的映射；值可为字符串或字符串数组（一对多）                             |
+| `pathAliases` | 规范仓库路径到当前语言实际路径的映射；作用于 `always` / `inline`、source `glob` / `exclude` / `index` 与 `relatedRules`              |
+| `error`      | 读取结果中的加载/配置错误；成功为 `null`                                                                                            |
 
 规则文档正文预算默认 16384 字节，可通过 `rules.limit` 调整；`build` 预检与 `check --only rules` 超限时按 inline 源提示体积明细并失败。按需索引不计入正文预算，但仍随入口文档进入上下文并占用上下文；`rules.totalLimit`（默认 32KB）限制生成总大小，`rules.indexLimit`（默认 120）限制规则索引条目数，`rules.purity: true` 时规则文档出现状态/记录性标记会失败。
 
@@ -2747,19 +2776,19 @@ description: 在任何操作前读取的规则体系说明。
 rules: defineRulesConfig({
   // 可选：入口正文预算（UTF-8 字节），默认 16384；不含按需索引
   limit: 24 * 1024,
-  always: ['core/规则体系'],
+  always: ['core/document-system'],
 });
 ```
 
 ### 文档源 `rules.sources`
 
-`sources` 通过 `kind` 区分规则与非规则文档（默认 `rule`），统一按 glob 扫描；非规则文档（`reference` / `runbook` / `record`）不进入规则索引，而是挂到 `relatedRules` 指向的规则索引条目下，并生成独立按需索引：
+`sources` 通过是否声明 `index` 区分规则文档与外置索引非规则文档，统一按 glob 扫描；外置索引非规则文档不进入规则索引，而是挂到 `relatedRules` 指向的规则索引条目下，并生成独立按需索引：
 
 ```ts
 import { defineRulesConfig } from '@uilo/config/rules';
 
 rules: defineRulesConfig({
-  always: ['core/规则体系', 'docs/agents/core/代码规范.md'],
+  always: ['core/document-system', 'docs/agents/engineering/code-style.md'],
   outputs: ['AGENTS.md', 'CLAUDE.md'],
   sources: [
     { name: '项目说明', glob: 'AGENTS.project.md', inline: true },
@@ -2784,7 +2813,6 @@ rules: defineRulesConfig({
       name: '项目参考',
       desc: '核对架构、接口、清单与当前实现时使用（非规则）。',
       glob: 'docs/reference/**/*.md',
-      kind: 'reference',
       index: 'docs/reference/index.md',
       optional: true,
     },
@@ -2792,7 +2820,6 @@ rules: defineRulesConfig({
       name: '项目记录',
       desc: '仅查看进度、就绪度、缺口与状态时使用（非规则）。',
       glob: 'docs/records/**/*.md',
-      kind: 'record',
       index: 'docs/records/index.md',
       optional: true,
     },
@@ -2802,10 +2829,10 @@ rules: defineRulesConfig({
 
 - `name` 必填且全局唯一，是索引分组标题。
 - `desc` 可选：省略继承统一默认说明（按 description 判断相关性，命中后读取基准目录下对应文件全文）；使用方式不同（如 Skill）时覆盖该组说明；非规则源必须提供 `desc` 作为触发说明。
-- `kind` 默认 `rule`；设为 `reference` / `runbook` / `record` 时为非规则源：必须提供 `desc` 与仓库内 `.md` 相对路径 `index`（不能含通配符或 `..`），不支持 `inline` / `custom`，不进入规则索引、不参与 `always`、不能作为 `custom` target。
+- 声明 `index` 时为外置索引非规则源：必须提供 `desc` 与仓库内 `.md` 相对路径 `index`（不能含通配符或 `..`），不支持 `inline` / `custom`，不进入规则索引、不参与 `always`、不能作为 `custom` target；`kind` 字段已移除。
 - 非规则文档区分共享与本机：跨设备通用的实现、接口、流程与状态放 `docs/reference|runbooks|records` 并提交；设备路径、账号、环境差异、本机状态等放 `docs/reference.local|runbooks.local|records.local`，不提交并加入本机 ignore；共享文档不得写本机专属内容。
-- 非规则文档 frontmatter 除 `name` + `description` 外必须提供 `relatedRules`（至少一个已存在规则 ID；否则构建失败），可选 `questions`、`keywords`、`updated`、`source`、`verify`；`record` 必须提供 `updated` 与 `verify`。
-- 非规则文档只以关联指针形式出现在匹配规则的索引条目下（`↳ 参考/手册/记录：<index 路径>（相关 N 项）`，按规则聚合计数）；不生成独立前置文档总入口；生成索引文件包含关联规则、适用问题、关键词、更新时间、来源与核验信息，由 `build` 自动写入，`check --only agents` 校验缺失/过期；所有配置的 `index` 路径自动排除出扫描，生成索引不手写、不提交。
+- 非规则文档 frontmatter 遵循 Agent Skills 字段，并通过 `metadata.relatedRules`（或 source 级 `relatedRules`）关联至少一个已存在规则 ID（否则构建失败）；`metadata.updated`、`metadata.source`、`metadata.verify` 可选，供记录与核验使用。
+- 非规则文档只以关联指针形式出现在匹配规则的索引条目下（`↳ 参考/手册/记录：<index 路径>（相关 N 项）`，按规则聚合计数）；不生成独立前置文档总入口；生成索引文件包含关联规则、更新时间、来源与核验信息，由 `build` 自动写入，`check --only agents` 校验缺失/过期；所有配置的 `index` 路径自动排除出扫描，生成索引不手写、不提交。
 - `glob` 必填，支持非空字符串或字符串数组；`exclude` 可选，字符串或字符串数组；支持 `*`、`**`、`?`、`{a,b}`。
 - `glob` / `exclude` 支持仓库根相对模式或仓库内绝对模式；禁止 `~`、`..` 与越出仓库根；绝对路径越界报错。
 - 产生索引的源（`inline !== true`）必须包含通配符，且同组多个 glob 必须共享同一绝对基准目录（第一个通配符之前的静态前缀）；否则报错。
@@ -2815,6 +2842,24 @@ rules: defineRulesConfig({
 - 同一文档只能有一个归属：同一 source 内 inline 命中后自动退出索引；跨 source 被多个 inline 命中、被多个索引源命中，或与 `always` 冲突时报错。
 - 显式配置的源未匹配任何 `.md` 时默认报错；设 `optional: true` 允许缺失（内置默认源均为可选）。
 - `custom` 标记项目定制层：`true` 默认对应 `公共规则`，`{ target: 'source名' }` 指向其他 source；与 `inline` 互斥，target 必须是存在、非 custom、非 inline 且命中至少一个文档的规则 source；非规则源不能作为 target。详细用法见下节。
+
+### 跨语言适配（`rules.locale` / `selectorAliases` / `pathAliases`）
+
+默认配置一律使用英文规范 ID / 路径 / glob，不依赖 `name` 跨语言匹配（`name` 允许中文/本地化且仅用于当前语言内引用）。实际规则路径或语言选择器不同时，用 `selectorAliases` 将规范选择器映射到当前语言实际选择器（值可为字符串或数组，支持一对多），用 `pathAliases` 映射规范路径；`locale` 仅作语言声明，禁止隐式扫描其他语言目录。解析顺序：先匹配规范英文选择器，未命中再展开 locale 别名，最后应用内置迁移期旧中文 ID 兼容映射；`optional` 源未命中跳过，非 `optional` 源未命中报错。
+
+```ts
+rules: defineRulesConfig({
+  locale: 'zh-CN',
+  selectorAliases: {
+    'core/document-system': ['core/文档体系'],
+    'docs/agents/core/*': ['docs/agents/core/*.md'],
+  },
+  pathAliases: {
+    'docs/agents/core/task-execution.md': 'docs/agents/core/任务执行.md',
+    'docs/reference/index.md': 'docs/参考/index.md',
+  },
+});
+```
 
 ### 项目定制与接入（`rules.custom`）
 
@@ -2951,22 +2996,22 @@ export default defineUiloConfig({
 
 省略 `sources` 时使用内置默认源：
 
-| 顺序 | `name`       | `glob`                               | 说明                                                                 |
-| ---- | ------------ | ------------------------------------ | -------------------------------------------------------------------- |
-| 1    | 项目说明     | `AGENTS.project.md`                  | `inline: true`，原样内联                                             |
-| 2    | 公共规则     | `docs/agents/**/*.md`                | 排除 `README.md`/`AGENTS.md`                                         |
-| 3    | 项目定制     | `docs/agents.custom/**/*.md`         | `custom: true`；排除 `README.md`、`AGENTS.md`、`private/`            |
-| 4    | 私有规则     | `docs/agents.custom/private/**/*.md` | 排除 `README.md`/`AGENTS.md`；普通索引源                             |
-| 5    | 项目规则     | `docs/agents.project/**/*.md`        | 排除 `README.md`/`AGENTS.md`                                         |
-| 6    | 项目规则定制 | `docs/agents.project.custom/**/*.md` | `custom: { target: '项目规则' }`；排除 `README.md`/`AGENTS.md`       |
-| 7    | 本地说明     | `AGENTS.local.md`                    | `inline: true`，原样内联                                             |
-| 8    | 本地规则     | `docs/agents.local/**/*.md`          | 排除 `README.md`/`AGENTS.md`                                         |
-| 9    | 项目参考     | `docs/reference/**/*.md`             | `kind: 'reference'`，生成 `docs/reference/index.md`                  |
-| 10   | 操作手册     | `docs/runbooks/**/*.md`              | `kind: 'runbook'`，生成 `docs/runbooks/index.md`                     |
-| 11   | 项目记录     | `docs/records/**/*.md`               | `kind: 'record'`，生成 `docs/records/index.md`                       |
-| 12   | 本地参考     | `docs/reference.local/**/*.md`       | 本机专属，不提交；生成 `docs/reference.local/index.md`               |
-| 13   | 本地手册     | `docs/runbooks.local/**/*.md`        | 本机专属，不提交；生成 `docs/runbooks.local/index.md`                |
-| 14   | 本地记录     | `docs/records.local/**/*.md`         | 本机专属，不提交；生成 `docs/records.local/index.md`                 |
+| 顺序 | `name`       | `glob`                               | 说明                                                           |
+| ---- | ------------ | ------------------------------------ | -------------------------------------------------------------- |
+| 1    | 项目说明     | `AGENTS.project.md`                  | `inline: true`，原样内联                                       |
+| 2    | 公共规则     | `docs/agents/**/*.md`                | 排除 `README.md`/`AGENTS.md`                                   |
+| 3    | 项目定制     | `docs/agents.custom/**/*.md`         | `custom: true`；排除 `README.md`、`AGENTS.md`、`private/`      |
+| 4    | 私有规则     | `docs/agents.custom/private/**/*.md` | 排除 `README.md`/`AGENTS.md`；普通索引源                       |
+| 5    | 项目规则     | `docs/agents.project/**/*.md`        | 排除 `README.md`/`AGENTS.md`                                   |
+| 6    | 项目规则定制 | `docs/agents.project.custom/**/*.md` | `custom: { target: '项目规则' }`；排除 `README.md`/`AGENTS.md` |
+| 7    | 本地说明     | `AGENTS.local.md`                    | `inline: true`，原样内联                                       |
+| 8    | 本地规则     | `docs/agents.local/**/*.md`          | 排除 `README.md`/`AGENTS.md`                                   |
+| 9    | 项目参考     | `docs/reference/**/*.md`             | 声明 `index`，生成 `docs/reference/index.md`                   |
+| 10   | 操作手册     | `docs/runbooks/**/*.md`              | 声明 `index`，生成 `docs/runbooks/index.md`                    |
+| 11   | 项目记录     | `docs/records/**/*.md`               | 声明 `index`，生成 `docs/records/index.md`                     |
+| 12   | 本地参考     | `docs/reference.local/**/*.md`       | 本机专属，不提交；生成 `docs/reference.local/index.md`         |
+| 13   | 本地手册     | `docs/runbooks.local/**/*.md`        | 本机专属，不提交；生成 `docs/runbooks.local/index.md`          |
+| 14   | 本地记录     | `docs/records.local/**/*.md`         | 本机专属，不提交；生成 `docs/records.local/index.md`           |
 
 规则源仓库（`package.json` name 为 `agent-rules`）默认源为 `**/*.md`（排除 `README.md`/`AGENTS.md`）。默认源均为可选源，缺失不报错；非规则生成索引路径自动排除出扫描，共享索引写入忽略，本机目录不入库。
 
@@ -2983,7 +3028,7 @@ export default defineUiloConfig({
   rules: composeConfig(
     defaultRules,
     defineRulesConfig({
-      always: ['core/规则体系'],
+      always: ['core/document-system'],
       sources: ops(
         removeBy('name', '本地规则'),
         map((source) =>
@@ -3011,7 +3056,7 @@ export default defineUiloConfig({
 
 - **只改某条默认源**：用 `ops(map((source) => source.name === '公共规则' ? { ...source, ... } : source))` 精确修改，不需要复制整份列表。
 - **追加 / 删除 / 排序**：用 `ops(append(...))`、`ops(removeBy('name', '本地规则'))`、`ops(prepend(...))` 或 `customize((sources) => ...)`；数组顺序决定 inline 正文顺序与索引分组顺序。
-- **只内联组内部分文档**：在 `map` 中给目标源设置 `inline: ['security/安全基线', 'docs/agents/core/函数拆分规范.md', 'docs/agents/testing/*.md']`；未选中的文档继续进入按需索引。
+- **只内联组内部分文档**：在 `map` 中给目标源设置 `inline: ['security/baseline', 'docs/agents/engineering/function-split.md', 'docs/agents/testing/*.md']`；未选中的文档继续进入按需索引。
 - **整组内联**：把目标源改为 `inline: true`（或追加 `{ name: '常驻规则', glob: 'docs/agents/security/*.md', inline: true }`）。
 - **改必读或输出目标**：直接覆盖 `always`（ID、仓库相对路径或仓库内绝对路径）与 `outputs`（`AGENTS.md` / `CLAUDE.md`）；`defaultRules` 中 `always` 为 `[]`、`outputs` 为 `['AGENTS.md']`，并携带默认 `limit` / `totalLimit` / `indexLimit` / `purity`（`16384` / `32768` / `120` / `false`）。
 - `defaultRules` 的默认源带 `optional: true`（缺失不报错），经 `composeConfig` 修改后仍保持；新追加的源默认必填、未匹配会报错。若完全自定义 `sources`（不基于 `defaultRules`），则以书写的 `sources` 完整替换默认源。
@@ -3029,9 +3074,9 @@ export default defineUiloConfig({
 
 开始任何工作前必须按顺序执行，违反视为任务未完成：
 
-1. 先输出必读清单（`core/规则体系`），再开始任何操作。
+1. 先输出必读清单（`core/document-system`），再开始任何操作。
 2. 用读取工具逐个读取下列文件全文（不是摘要、不是目录、不是“系统提示里已有”）：
-   - `/abs/project/docs/agents/core/规则体系.md` — 启动必读全文。
+   - `/abs/project/docs/agents/core/document-system.md` — 启动必读全文。
 3. 上下文压缩、会话恢复或发现遗漏时，必须重新读取。
 
 ## 按需索引
@@ -3042,8 +3087,8 @@ export default defineUiloConfig({
 
 > 基准目录：`/abs/project/docs/agents`
 
-- `core/代码规范` — 写代码与提交前检查时读取
-- `core/规则体系` — 在新会话开始、规则冲突或修改规则时使用
+- `engineering/code-style` — 写代码与提交前检查时读取
+- `core/document-system` — 在新会话开始、规则冲突或修改规则时使用
 
 ### 项目规则
 
@@ -3119,13 +3164,13 @@ uilo-agents-md check [options] # 只读：运行当前目标适用的全部校�
 
 | 字段            | 必填 | 约束                    | 说明                           |
 | --------------- | ---- | ----------------------- | ------------------------------ |
-| `name`          | 是   | 小写 kebab-case，≤64 字 | 文档唯一名称，用于跨源去重     |
+| `name`          | 是   | ≤64 字；推荐 kebab-case | 文档唯一名称，可按语言本地化，不能含空白/路径分隔符/控制字符 |
 | `description`   | 是   | ≤1024 字                | 按需索引文案，供代理判断相关性 |
 | `license`       | 否   | 顶层字段                | 许可标识                       |
 | `compatibility` | 否   | 顶层字段                | 兼容性声明                     |
 | `metadata`      | 否   | 顶层字段                | 扩展字段唯一允许位置           |
 
-- **通用文档源**：全部扫描文档统一校验 frontmatter，重复 `name`、组内重复 ID、同一文档跨索引源重复、缺少 frontmatter 均报错；inline 源有 frontmatter 时同样校验并剥离；非规则源额外校验 `kind/index/relatedRules`，记录校验 `updated/verify`。
+- **通用文档源**：全部扫描文档统一校验 frontmatter，重复 `name`、组内重复 ID、同一文档跨索引源重复、缺少 frontmatter 均报错；inline 源有 frontmatter 时同样校验并剥离；外置索引源额外校验 `index/relatedRules`（`kind` 已移除）。
 - **规则文档生成**：`build` 按 `rules.outputs` 逐个生成 `AGENTS.md` / `CLAUDE.md`，内容为生成说明、必读门禁（`always`）、inline 正文与按 `sources` 分组的规则按需索引（非规则文档只生成规则条目下的聚合关联指针），并同步写入各非规则源的独立生成索引；所有变化文件先写临时文件再原子替换，幂等且 `--dry-run` 不落盘。
 - **索引基准目录**：每个 source 分组只出现一次绝对基准目录，条目只写文档 ID + description；不同分组即使同父目录也不合并。
 - **只读边界**：`check` 不修改 `AGENTS.md` / `CLAUDE.md`、非规则生成索引或其他受版本控制的生成物；配置的规则文档或生成索引缺失/不一致按错误处理。
@@ -3171,7 +3216,7 @@ buildRuleDocuments(process.cwd(), entries, config);
 
 - `parseFrontmatter(text)`：解析 `---` frontmatter，返回 `{ meta, body, hash }` 或 `null`。
 - `isRulesRepo(root)`：判断是否为规则源仓库（`package.json` name 为 `agent-rules`）。
-- `collectRuleSources(root, config?, options?)`：按 `rules.sources` 扫描，返回 `{ config, groups, auxiliaryGroups, inlineBlocks, entries, auxiliaryEntries, alwaysEntries, missing, errors, stats }`；规则组含 `name`、可选 `desc`、统一绝对 `baseDir` 与按 ID / 路径排序的 `entries`，非规则组另含 `kind`/`index`；`entries` 含 `id`、`name`、`description`、`title`、`path`、`absPath`、`source`，非规则条目另含 `kind`、`relatedRules`、`questions`、`keywords`、`updated`、`docSource`、`verify`。
+- `collectRuleSources(root, config?, options?)`：按 `rules.sources` 扫描，返回 `{ config, groups, auxiliaryGroups, inlineBlocks, entries, auxiliaryEntries, alwaysEntries, missing, errors, stats }`；规则组含 `name`、可选 `desc`、统一绝对 `baseDir` 与按 ID / 路径排序的 `entries`，非规则组另含 `index`；`entries` 含 `id`、`name`、`description`、`title`、`path`、`absPath`、`source`，非规则条目另含 `relatedRules`，并可选带 `updated`、`docSource`、`verify`。
 - `collectRules(root, options?)`：扫描配置的索引文档（不含 inline 源正文），返回 `{ rules, missing, stats }`；`options` 支持 `stateDir`、`useCache`。
 - `readRulesConfig(root)`：读取并规范化 `uilo.config.*` 的 `rules` 段，返回 `{ always, outputs, sources, limit, totalLimit, indexLimit, purity, error }`；`sources` 省略时展开为内置默认源，`limit` 默认 `16384`、`totalLimit` 默认 `32768`、`indexLimit` 默认 `120`、`purity` 默认 `false`。
 - `ruleOutputFiles(config)`：返回配置的规则文档输出列表，未配置时回退 `['AGENTS.md']`。
@@ -3184,7 +3229,7 @@ buildRuleDocuments(process.cwd(), entries, config);
 - `buildRuleDocuments(root, rules, config, options?)`：预检配置、sources、预算与关联后按配置（或 `options.files` 覆盖）构建规则文档与非规则生成索引，返回变化文件列表；`dryRun: true` 不写盘。
 - `writeAgentsIndex(root, rules, config, file?)`：兼容的单文件写入 API，原子写入 `AGENTS.md`（或指定文件）并返回绝对路径。
 - `DEFAULT_RULE_LIMIT`：规则入口正文默认预算常量 `16384`（字节）；`DEFAULT_TOTAL_LIMIT` 为 `32768`，`DEFAULT_INDEX_LIMIT` 为 `120`。
-- `RULE_SOURCE_KINDS`：支持的文档源类型 `['rule', 'reference', 'runbook', 'record']`；`DEFAULT_PURITY_PATTERNS` 为默认规则纯度检测模式。
+- `RULE_SOURCE_KINDS`：兼容保留的文档源类型常量；`DEFAULT_PURITY_PATTERNS` 为默认规则纯度检测模式。
 - `RULE_DOCUMENT_FILES`：支持的规则文档文件名常量 `['AGENTS.md', 'CLAUDE.md']`。
 - `RULE_THEME_NAMES`：内置规则主题目录名常量。类型 `RuleSource`、`NormalizedRuleSource`、`RuleEntry`、`RuleSourceGroup`、`InlineSourceBlock`、`CollectRuleSourcesResult`、`RulesConfigResult` 等见 API 参考。
 
@@ -3220,7 +3265,7 @@ pnpm exec uilo-agents-md build --workspace
 
 **正文超过 `rules.limit`**：生成说明、`always` 门禁与所有 inline 正文计入预算，默认 16384 字节，可在 `rules` 配置中调整 `limit`（UTF-8 字节）；超限时先精简 inline 源或改为索引源（`inline` 省略或 `false`），只在必读门禁保留入口文件，确有需要再调高 `rules.limit`。按需索引不计入预算，但仍随入口文档进入上下文。总大小/索引条目超限分别调整 `rules.totalLimit` / `rules.indexLimit`，规则出现状态/记录词时移入非规则文档或关闭 `rules.purity`。
 
-**非规则文档/索引报错**：`kind: reference/runbook/record` 必须配置 `desc` 与独立的 `index`，文档 frontmatter 必须有 `relatedRules` 且指向已存在规则 ID；`record` 还需 `updated` 与 `verify`。修改源后运行 `uilo-agents-md build` 重建独立索引，`check --only agents` 会校验生成索引缺失或过期。
+**非规则文档/索引报错**：声明 `index` 的外置索引源必须配置 `desc` 与独立的 `index`，文档 frontmatter 必须有 `relatedRules` 且指向已存在规则 ID（`kind` 字段已移除）。修改源后运行 `uilo-agents-md build` 重建独立索引，`check --only agents` 会校验生成索引缺失或过期。
 
 **Claude Code 没读 `AGENTS.md`**：Claude Code 在同目录存在 `CLAUDE.md` 时优先读 `CLAUDE.md`；把 `outputs` 配成 `['AGENTS.md', 'CLAUDE.md']`，并确认生成物未被忽略到读取范围之外。
 
@@ -3231,7 +3276,7 @@ pnpm exec uilo-agents-md build --workspace
 - 规则正文遵循 Agent Skills 规范，扩展字段只能放入 `metadata`。
 - 配置与规则源推荐使用仓库根相对路径；生成的 `AGENTS.md` / `CLAUDE.md` 为本地 gitignored 产物，输出绝对路径（必读门禁与索引基准目录），不写回规则源或配置。
 - 输出文件仅由配置 `rules.outputs` 决定（`AGENTS.md` / `CLAUDE.md`），不要用脚本或手工复制替代构建。
-- `sources` 通过 `kind` 区分规则（默认 `rule`）与非规则文档（`reference` / `runbook` / `record`）：非规则源必须有 `desc` + `index`、不能 `inline`/`custom`，文档通过 `relatedRules` 挂到规则索引条目下并生成独立按需索引；不按 Skill 类型特判，不复制、不安装、不分发 Skill。
+- `sources` 通过是否声明 `index` 区分规则与外置索引非规则文档：非规则源必须有 `desc` + `index`、不能 `inline`/`custom`，文档通过 `relatedRules` 挂到规则索引条目下并生成独立按需索引；不按 Skill 类型特判，不复制、不安装、不分发 Skill。
 - 跳过扫描目录 `node_modules`、`.git`、`dist`、`build`、`coverage`、`.vitepress`、`.turbo`、`.cache` 与 `templates`。
 
 ## 命令
@@ -3371,7 +3416,10 @@ composeAuxiliaryIndexes(root: string, groups: RuleSourceGroup[]): AuxiliaryIndex
 #### `ruleIndexEntryCount`
 
 ```ts
-ruleIndexEntryCount(scan: { groups: RuleSourceGroup[]; alwaysEntries?: RuleEntry[] }): number
+ruleIndexEntryCount(scan: {
+  groups: RuleSourceGroup[];
+  alwaysEntries?: RuleEntry[];
+}): number
 ```
 
 规则按需索引条目数（不含 always 与 inline）。
@@ -4109,11 +4157,11 @@ pnpm add @uilo/cli-skeleton
 - **适合**：已有可访问的本地/预览页面，需要为页面或页面区域快速生成与真实布局一致的加载占位；希望产物是 JSON 或 Vue SFC，并交给 `@uilo/kit-skeleton` 渲染时。
 - **不适合**：只想要按钮、表单内部的加载态（直接使用 `USkeleton` 组件即可）；需要像素级截图占位、跨框架直接生成本项目以外的统一组件，或页面没有可运行 DOM、只存在静态源码时。
 
-| 方式 | 布局来源 | 与真实页面的一致性 | 适用场景 |
-| --- | --- | --- | --- |
-| 本工具（DOM 提取） | 真实页面可见叶子节点 | 随当前页面 DOM 与视口变化 | 已有页面的首屏/区域加载占位 |
-| 手写 `USkeleton` 形状 | 人工估算 | 容易随页面改版失真 | 简单、固定的小组件加载态 |
-| 页面截图/图片占位 | 图片 | 像素一致但体积大、主题和尺寸适配差 | 图片预览或过渡动画场景 |
+| 方式                  | 布局来源             | 与真实页面的一致性                 | 适用场景                    |
+| --------------------- | -------------------- | ---------------------------------- | --------------------------- |
+| 本工具（DOM 提取）    | 真实页面可见叶子节点 | 随当前页面 DOM 与视口变化          | 已有页面的首屏/区域加载占位 |
+| 手写 `USkeleton` 形状 | 人工估算             | 容易随页面改版失真                 | 简单、固定的小组件加载态    |
+| 页面截图/图片占位     | 图片                 | 像素一致但体积大、主题和尺寸适配差 | 图片预览或过渡动画场景      |
 
 ## 核心优势
 
@@ -4161,7 +4209,9 @@ pnpm exec uilo-skeleton --url http://localhost:6069/page --selector '.page' --fo
 <div id="card" style="width: 320px; padding: 16px">
   <div style="width: 48px; height: 48px; border-radius: 50%"></div>
   <h3 style="font-size: 16px; line-height: 24px">Card title</h3>
-  <p style="font-size: 14px; line-height: 20px">A short description that wraps to multiple lines.</p>
+  <p style="font-size: 14px; line-height: 20px">
+    A short description that wraps to multiple lines.
+  </p>
   <button style="width: 120px; height: 32px; border-radius: 6px">Action</button>
 </div>
 ```
@@ -4192,17 +4242,17 @@ const component = renderVue(result.shapes);
 
 ## 选项与约定
 
-| 选项 | 说明 | 默认值 |
-| --- | --- | --- |
-| `-u, --url <url>` | 目标页面地址，与 `--content` 二选一 | — |
-| `-c, --content <file>` | 从本地 HTML 文件读取内容 | — |
-| `-s, --selector <css>` | 目标容器 CSS 选择器，必填 | — |
-| `-o, --out <file>` | 写入文件；省略时把结果打印到 stdout | — |
-| `-f, --format <json\|vue>` | 输出格式 | `json` |
-| `-v, --viewport <WxH>` | 浏览器视口 | `1280x800` |
-| `-w, --wait <ms>` | 目标容器可见后的额外等待时间 | `300` |
-| `-e, --exclude <list>` | 排除的选择器列表，逗号分隔 | — |
-| `-l, --lang <locale>` | CLI 输出语言（`en-US` / `zh-CN`） | `en-US` |
+| 选项                       | 说明                                | 默认值     |
+| -------------------------- | ----------------------------------- | ---------- |
+| `-u, --url <url>`          | 目标页面地址，与 `--content` 二选一 | —          |
+| `-c, --content <file>`     | 从本地 HTML 文件读取内容            | —          |
+| `-s, --selector <css>`     | 目标容器 CSS 选择器，必填           | —          |
+| `-o, --out <file>`         | 写入文件；省略时把结果打印到 stdout | —          |
+| `-f, --format <json\|vue>` | 输出格式                            | `json`     |
+| `-v, --viewport <WxH>`     | 浏览器视口                          | `1280x800` |
+| `-w, --wait <ms>`          | 目标容器可见后的额外等待时间        | `300`      |
+| `-e, --exclude <list>`     | 排除的选择器列表，逗号分隔          | —          |
+| `-l, --lang <locale>`      | CLI 输出语言（`en-US` / `zh-CN`）   | `en-US`    |
 
 - 使用 `data-skeleton-ignore` 属性可以直接在页面中标记不参与骨架的装饰元素或广告位，无需重复维护选择器。
 - 目标选择器需要匹配到可见元素；超时、缺少选择器、缺少 `url` / `content` 会直接失败。
@@ -4530,18 +4580,20 @@ import { component } from '@uilo/config/rules';
 export default { rules: component };
 ```
 
-`rules` 段支持 `always`（文档 ID 或路径）、`outputs`（`AGENTS.md` / `CLAUDE.md`，省略默认 `['AGENTS.md']`）、可选 `sources` 文档源，以及 `limit` / `totalLimit` / `indexLimit` / `purity` 预算与校验配置；由 `@uilo/cli-agents-md` 的 `uilo-agents-md build` 构建规则文档与非规则生成索引。
+`rules` 段支持 `always`（文档 ID 或路径）、`outputs`（`AGENTS.md` / `CLAUDE.md`，省略默认 `['AGENTS.md']`）、可选 `sources` 文档源，以及 `limit` / `totalLimit` / `indexLimit` / `purity` 预算与校验配置；可选 `locale`、`selectorAliases`、`pathAliases` 用于跨语言选择器/路径适配；由 `@uilo/cli-agents-md` 的 `uilo-agents-md build` 构建规则文档与非规则生成索引。
 
-`sources` 是文档源配置：每项 `{ name, desc?, glob, exclude?, inline?, custom?, optional?, kind?, index? }`；`kind` 默认 `rule`，可选 `reference` / `runbook` / `record`（非规则源必须提供 `desc` 与仓库内 `.md` 相对路径 `index`，不支持 `inline` / `custom`，不进入规则索引、不参与 `always`、不能作为 `custom` target）；不按 Skill 类型特判。`name` 分组，`desc` 可选覆盖默认使用说明；`inline` 为 `true` 时整组内联，为字符串数组时按文档 ID／仓库内相对或绝对 `.md` 路径／glob 只内联组内部分文档，内联文档不进索引，规则源其余文档按 `name` 分组进入按需索引。非规则文档 frontmatter 必须提供 `relatedRules`（指向已存在规则 ID），可选 `questions`、`keywords`、`updated`、`source`、`verify`（`record` 必须有 `updated` 与 `verify`）；构建器在匹配规则索引条目下生成聚合关联指针，并在独立索引文件中写入文档元数据与关联信息；所有配置的 `index` 路径自动排除出扫描，生成索引不手写、不提交。`custom` 为布尔值或 `{ target?: string }`（默认 target `公共规则`），标记项目定制层，文件与目标规则同 ID 且 `description` 为 `项目差异：` + 目标描述；与 `inline` 互斥。`glob` / `exclude` 支持仓库根相对或仓库内绝对模式（禁止 `..` 与越界）；`optional: true` 允许源缺失。省略 `sources` 使用内置默认源（规则源 + 共享/本机非规则源）。
+`sources` 是文档源配置：每项 `{ name, desc?, glob, exclude?, inline?, custom?, optional?, index?, relatedRules? }`；声明 `index` 即外置索引非规则文档源（必须提供 `desc` 与仓库内 `.md` 相对路径 `index`，不支持 `inline` / `custom`，不进入规则索引、不参与 `always`、不能作为 `custom` target），`kind` 字段已移除；不按 Skill 类型特判。`name` 分组，`desc` 可选覆盖默认使用说明；`inline` 为 `true` 时整组内联，为字符串数组时按文档 ID／仓库内相对或绝对 `.md` 路径／glob 只内联组内部分文档，内联文档不进索引，规则源其余文档按 `name` 分组进入按需索引。非规则文档遵循 Agent Skills frontmatter，并通过 `metadata.relatedRules`（或 source 级 `relatedRules`）关联已存在规则 ID；`metadata.updated`、`metadata.source`、`metadata.verify` 可选，供记录与核验使用；构建器在匹配规则索引条目下生成聚合关联指针，并在独立索引文件中写入关联与元数据信息；所有配置的 `index` 路径自动排除出扫描，生成索引不手写、不提交。`custom` 为布尔值或 `{ target?: string }`（默认 target `公共规则`），标记项目定制层，文件与目标规则同 ID 且 `description` 为 `项目差异：` + 目标描述；与 `inline` 互斥；target 可含 inline 选择器且同 ID 定制自动同步内联。`glob` / `exclude` 支持仓库根相对或仓库内绝对模式（禁止 `..` 与越界）；`optional: true` 允许源缺失。省略 `sources` 使用内置默认源（规则源 + 共享/本机非规则源）。
 
-内置默认源（省略 `sources` 时生效）为：项目说明（`AGENTS.project.md` inline）、公共规则（`docs/agents/**/*.md`）、项目定制（`docs/agents.custom/**/*.md`，`custom: true`，排除 `private/`）、私有规则（`docs/agents.custom/private/**/*.md`）、项目规则（`docs/agents.project/**/*.md`）、项目规则定制（`docs/agents.project.custom/**/*.md`，`custom: { target: '项目规则' }`）、本地说明（`AGENTS.local.md` inline）、本地规则（`docs/agents.local/**/*.md`）；共享非规则源为项目参考（`docs/reference/**/*.md`，`reference`，索引 `docs/reference/index.md`）、操作手册（`docs/runbooks/**/*.md`，`runbook`，索引 `docs/runbooks/index.md`）、项目记录（`docs/records/**/*.md`，`record`，索引 `docs/records/index.md`）；本机非规则源为本地参考（`docs/reference.local/**/*.md`，`reference`，索引 `docs/reference.local/index.md`）、本地手册（`docs/runbooks.local/**/*.md`，`runbook`，索引 `docs/runbooks.local/index.md`）、本地记录（`docs/records.local/**/*.md`，`record`，索引 `docs/records.local/index.md`）。所有默认源均可缺失；本机非规则目录与生成索引不提交，共享索引写入忽略，生成索引路径自动排除出扫描。`@uilo/config/rules` 以 `defaultRules`（普通项目，含默认源与默认 `limit: 16384` / `totalLimit: 32768` / `indexLimit: 120` / `purity: false`）与 `defaultRulesRepo`（规则源仓库，仅规则源）导出默认配置，修改默认值应使用 `composeConfig(defaultRules, ...)` 搭配 `ops`（`append` / `removeBy` / `map` 等）或 `customize`；不基于默认值直接写 `sources` 时才完整替换默认源。
+跨语言适配：默认配置一律使用英文规范 ID/path/glob，不依赖 `name` 跨语言匹配。`selectorAliases` 将规范选择器映射到当前语言实际选择器（`id` / `.md` 路径 / glob，值可为字符串或字符串数组，支持一对多）；`pathAliases` 映射规范仓库路径到实际路径，并作用于 `always` / `inline`、source 的 `glob` / `exclude` / `index` 与 `relatedRules`；`locale` 仅作语言声明，不隐式扫描其他语言目录。解析顺序为：先按规范英文选择器匹配，未命中再展开 locale 别名与内置迁移期旧中文 ID 兼容映射；未命中时 `optional` 源跳过，非 `optional` 源报错。
+
+内置默认源（省略 `sources` 时生效）为：项目说明（`AGENTS.project.md` inline）、公共规则（`docs/agents/**/*.md`）、项目定制（`docs/agents.custom/**/*.md`，`custom: true`，排除 `private/`）、私有规则（`docs/agents.custom/private/**/*.md`）、项目规则（`docs/agents.project/**/*.md`）、项目规则定制（`docs/agents.project.custom/**/*.md`，`custom: { target: '项目规则' }`）、本地说明（`AGENTS.local.md` inline）、本地规则（`docs/agents.local/**/*.md`）；共享非规则源为项目参考（`docs/reference/**/*.md`，索引 `docs/reference/index.md`）、操作手册（`docs/runbooks/**/*.md`，索引 `docs/runbooks/index.md`）、项目记录（`docs/records/**/*.md`，索引 `docs/records/index.md`）与归档（`docs/archive/**/*.md`，索引 `docs/archive/index.md`）；本机非规则源为本地参考（`docs/reference.local/**/*.md`，索引 `docs/reference.local/index.md`）、本地手册（`docs/runbooks.local/**/*.md`，索引 `docs/runbooks.local/index.md`）与本地记录（`docs/records.local/**/*.md`，索引 `docs/records.local/index.md`）。所有默认源均可缺失；本机非规则目录与生成索引不提交，共享索引写入忽略，生成索引路径自动排除出扫描。`@uilo/config/rules` 以 `defaultRules`（普通项目，含默认源与默认 `limit: 16384` / `totalLimit: 32768` / `indexLimit: 120` / `purity: false`）与 `defaultRulesRepo`（规则源仓库，仅规则源）导出默认配置，修改默认值应使用 `composeConfig(defaultRules, ...)` 搭配 `ops`（`append` / `removeBy` / `map` 等）或 `customize`；不基于默认值直接写 `sources` 时才完整替换默认源。
 
 ```ts
 import { composeConfig, ops, append, removeBy } from '@uilo/config';
 import { defaultRules } from '@uilo/config/rules';
 
 rules: composeConfig(defaultRules, {
-  always: ['core/规则体系'],
+  always: ['core/document-system'],
   sources: ops(
     removeBy('name', '本地规则'),
     append({ name: '项目 Skill', glob: 'skills/*/SKILL.md' }),
@@ -4552,7 +4604,7 @@ rules: composeConfig(defaultRules, {
 ```json
 {
   "rules": {
-    "always": ["core/规则体系"],
+    "always": ["core/document-system"],
     "outputs": ["AGENTS.md", "CLAUDE.md"],
     "sources": [
       { "name": "项目说明", "glob": "AGENTS.project.md", "inline": true },

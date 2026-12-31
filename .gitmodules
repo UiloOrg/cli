@@ -107,3 +107,12 @@
 	path = packages/subrepo-manager
 	url = https://github.com/UiloOrg/cli-subrepo-manager.git
 	branch = main
+
+[submodule "docs/agents/engineering"]
+	path = docs/agents/engineering
+	url = https://github.com/UiloOrg/agent-rules-engineering-zh.git
+
+[submodule "docs/agents.custom/engineering"]
+	path = docs/agents.custom/engineering
+	url = https://github.com/UiloOrg/agent-rules-engineering-custom.git
+	update = none

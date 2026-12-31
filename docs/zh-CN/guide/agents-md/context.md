@@ -11,7 +11,7 @@
 | 层级             | 生成位置                                   | 进入上下文的方式                                           | 压缩与保留                                            | 适用内容                                     |
 | ---------------- | ------------------------------------------ | ---------------------------------------------------------- | ----------------------------------------------------- | -------------------------------------------- |
 | 内联（`inline`） | 直接写入 `AGENTS.md` / `CLAUDE.md` 正文    | 随入口规则文档进入系统提示/高优先级上下文                  | **优先级最高**；多数 agent 中不会被普通上下文压缩裁剪 | 必须始终生效的短规则、项目说明、关键红线     |
-| 必读（`always`） | 顶部必读门禁 + 绝对文件路径                | agent 按门禁用普通文件读取工具读取，作为工具结果进入上下文 | 会参与上下文压缩，长会话中可能被摘要或裁剪            | 操作前必读、但不必常驻上下文的规则体系与流程 |
+| 必读（`always`） | 顶部必读门禁 + 绝对文件路径                | agent 按门禁用普通文件读取工具读取，作为工具结果进入上下文 | 会参与上下文压缩，长会话中可能被摘要或裁剪            | 操作前必读、但不必常驻上下文的文档体系与流程 |
 | 按需（索引）     | 分组索引 `id — description` + 绝对基准目录 | agent 根据 `description` 判断相关后才读取                  | 未命中不读；命中后同样可能被压缩                      | 大量组件、领域规则与参考资料                 |
 
 `uilo-agents-md` 解决的不是“规则写不下”，而是“规则变多后，如何只把此刻需要的内容放进上下文，同时让其余规则保持可发现”。
@@ -32,7 +32,7 @@
 rules: defineRulesConfig({
   // 可选：UTF-8 字节，默认 16384
   limit: 24 * 1024,
-  always: ['core/规则体系'],
+  always: ['core/document-system'],
 });
 ```
 
@@ -59,9 +59,9 @@ rules: defineRulesConfig({
 
 ## 文档源与冲突规则
 
-- `sources` 支持 `{ name, desc?, glob, exclude?, inline?, custom?, optional?, kind?, index? }`；`kind` 默认 `rule`，区分规则与 `reference` / `runbook` / `record`，不按 Skill 类型特判。
-- 非规则源必须有 `desc` 与独立 `.md` `index`，不支持 `inline` / `custom`；其文档必须用 `relatedRules` 指向已存在规则 ID，关联指针挂在规则索引条目下，独立索引按需读取（`record` 还需 `updated` / `verify`）。
-- 非规则文档区分共享与本机：`docs/reference|runbooks|records` 提交入库，生成对应 `docs/<kind>/index.md`；设备/环境专属内容放 `docs/reference.local|runbooks.local|records.local`，不提交；生成索引路径自动排除出扫描，不得手写，共享索引应加入忽略列表。
+- `sources` 支持 `{ name, desc?, glob, exclude?, inline?, custom?, optional?, index?, relatedRules? }`；声明 `index` 即外置索引非规则源（`kind` 已移除），不按 Skill 类型特判。
+- 非规则源必须有 `desc` 与独立 `.md` `index`，不支持 `inline` / `custom`；其文档必须用 `relatedRules` 指向已存在规则 ID，关联指针挂在规则索引条目下，独立索引按需读取。
+- 非规则文档区分共享与本机：`docs/reference|runbooks|records|archive` 提交入库，生成对应 `docs/reference|runbooks|records|archive/index.md`；设备/环境专属内容放 `docs/reference.local|runbooks.local|records.local`，不提交；生成索引路径自动排除出扫描，不得手写，共享索引应加入忽略列表。
 - 文档 ID = `glob` 通配符匹配到的路径段（去 `.md`）；每组只声明一次绝对基准目录。
 - 同一 source 内 inline 命中后自动退出索引；跨 source 重复命中或与 `always` 冲突会报错。
 - 显式 `sources` 完整替换默认源；缺省时使用内置默认源。
