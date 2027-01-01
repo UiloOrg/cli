@@ -24,7 +24,7 @@
     "release": "uilo-release",
     "subrepo:sync": "uilo-subrepo sync --recursive",
     "prepack": "pnpm run build",
-    "prepublishOnly": "pnpm test"
+    "prepublishOnly": "uilo-release prepublish-guard"
   },
   "dependencies": {
     "@uilo/cli-build": "^1.0.0",
